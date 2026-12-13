@@ -1,0 +1,417 @@
+/// <summary>
+/// Configuración de KOSMOS Fiscal AI. Arriba, la lista de verificación para arrancar; el botón «Cargar configuración
+/// inicial» deja todo listo (bancos, reglas, niveles de aprobación, diario y permiso de administrador).
+/// </summary>
+page 50500 "KFA Setup"
+{
+    Caption = 'Configuración de KOSMOS Fiscal AI';
+    PageType = Card;
+    SourceTable = "KFA Setup";
+    ApplicationArea = All;
+    UsageCategory = Administration;
+    InsertAllowed = false;
+    DeleteAllowed = false;
+
+    layout
+    {
+        area(Content)
+        {
+            group(Checklist)
+            {
+                Caption = 'Para empezar';
+                InstructionalText = 'Sigue los pasos en orden. Todo lo que esté en «No» se resuelve con las acciones de arriba.';
+                field(EditionText; EditionText)
+                {
+                    Caption = 'Edición';
+                    ToolTip = 'Lite usa la IA de KOSMOS TEK incluida en tu plan. Completa usa la IA que tu empresa contrata y administra.';
+                    Editable = false;
+                }
+                field(DefaultsLoaded; DefaultsLoaded)
+                {
+                    Caption = '1. Configuración inicial cargada';
+                    ToolTip = 'Bancos de México, reglas de conceptos, niveles de aprobación y diario KFA-BANCOS. Usa «Cargar configuración inicial».';
+                    Editable = false;
+                    Style = Favorable;
+                    StyleExpr = DefaultsLoaded;
+                }
+                field(AIReady; AIReady)
+                {
+                    Caption = '2. Conexión con la IA lista';
+                    ToolTip = 'En Lite captura la llave de licencia; en Completa, la llave de tu proveedor de IA. Luego usa «Probar conexión».';
+                    Editable = false;
+                    Style = Favorable;
+                    StyleExpr = AIReady;
+                }
+                field(ApproversReady; ApproversReady)
+                {
+                    Caption = '3. Aprobadores asignados';
+                    ToolTip = 'Opcional. Si no asignas aprobador a un nivel, puede aprobar cualquier persona con el permiso KFA APPROVER (nunca quien solicitó).';
+                    Editable = false;
+                    Style = Favorable;
+                    StyleExpr = ApproversReady;
+                }
+                field(BankAccountsReady; BankAccountsReady)
+                {
+                    Caption = '4. Cuentas bancarias con CLABE';
+                    ToolTip = 'Captura la CLABE (18 dígitos) en el campo IBAN de cada cuenta bancaria. Así se valida que el PDF sea de la cuenta correcta.';
+                    Editable = false;
+                    Style = Favorable;
+                    StyleExpr = BankAccountsReady;
+                }
+            }
+            group(AI)
+            {
+                Caption = 'Inteligencia artificial';
+                field(AIProvider; Rec."AI Provider")
+                {
+                    ToolTip = 'Servicio KOSMOS: la IA de KOSMOS TEK incluida en tu plan. Claude: tu propia llave (directo o en Microsoft Foundry). Azure OpenAI: sólo para sugerencias.';
+                    Visible = IsComplete;
+
+                    trigger OnValidate()
+                    begin
+                        UpdateState();
+                    end;
+                }
+                field(ServiceURL; Rec."Service URL")
+                {
+                    ToolTip = 'Dirección del servicio KOSMOS Fiscal AI. No la cambies salvo indicación de KOSMOS TEK.';
+                    Visible = UsesService;
+                }
+                field(LicenseKeyText; LicenseKeyText)
+                {
+                    Caption = 'Llave de licencia';
+                    ToolTip = 'La llave que te dio KOSMOS TEK. Se guarda cifrada y nunca se vuelve a mostrar.';
+                    Visible = UsesService;
+                    ExtendedDatatype = Masked;
+
+                    trigger OnValidate()
+                    begin
+                        Rec.SetLicenseKey(LicenseKeyText);
+                        UpdateState();
+                    end;
+                }
+                field(RequestTimeoutms; Rec."Request Timeout (ms)")
+                {
+                    ToolTip = 'Cuánto esperar a la IA. Un estado de cuenta de 30 páginas tarda de 1 a 3 minutos.';
+                }
+                field(ClaudeEndpoint; Rec."Claude Endpoint")
+                {
+                    ToolTip = 'https://api.anthropic.com/v1/messages, o la dirección de tu despliegue en Microsoft Foundry.';
+                    Visible = UsesClaude;
+                }
+                field(ClaudeKeyHeader; Rec."Claude Key Header")
+                {
+                    ToolTip = 'Encabezado de la llave: x-api-key para la API de Claude; api-key para algunos despliegues de Microsoft Foundry.';
+                    Visible = UsesClaude;
+                }
+                field(ClaudeKeyText; ClaudeKeyText)
+                {
+                    Caption = 'Llave de Claude';
+                    ToolTip = 'Llave de la API de Claude de tu empresa. Se guarda cifrada y nunca se vuelve a mostrar.';
+                    Visible = UsesClaude;
+                    ExtendedDatatype = Masked;
+
+                    trigger OnValidate()
+                    begin
+                        Rec.SetClaudeKey(ClaudeKeyText);
+                        UpdateState();
+                    end;
+                }
+                field(ReadingModel; Rec."Reading Model")
+                {
+                    ToolTip = 'Modelo que transcribe el PDF. Recomendado: claude-sonnet-5-5.';
+                    Visible = UsesClaude;
+                }
+                field(SuggestionModel; Rec."Suggestion Model")
+                {
+                    ToolTip = 'Modelo que sugiere conciliaciones dudosas.';
+                    Visible = UsesClaude;
+                }
+                field(ExceptionModel; Rec."Exception Model")
+                {
+                    ToolTip = 'Modelo para casos complejos (reservado para la siguiente versión).';
+                    Visible = UsesClaude;
+                }
+                field(AzureOpenAIEndpoint; Rec."Azure OpenAI Endpoint")
+                {
+                    ToolTip = 'Dirección de tu recurso de Azure OpenAI, por ejemplo https://mi-recurso.openai.azure.com.';
+                    Visible = UsesAzure;
+                }
+                field(AzureOpenAIDeployment; Rec."Azure OpenAI Deployment")
+                {
+                    ToolTip = 'Nombre del despliegue del modelo en Azure OpenAI.';
+                    Visible = UsesAzure;
+                }
+                field(AzureOpenAIAPIVersion; Rec."Azure OpenAI API Version")
+                {
+                    ToolTip = 'Versión de la API de Azure OpenAI.';
+                    Visible = UsesAzure;
+                }
+                field(AzureKeyText; AzureKeyText)
+                {
+                    Caption = 'Llave de Azure OpenAI';
+                    ToolTip = 'Llave de tu recurso de Azure OpenAI. Se guarda cifrada y nunca se vuelve a mostrar.';
+                    Visible = UsesAzure;
+                    ExtendedDatatype = Masked;
+
+                    trigger OnValidate()
+                    begin
+                        Rec.SetAzureKey(AzureKeyText);
+                        UpdateState();
+                    end;
+                }
+            }
+            group(Thresholds)
+            {
+                Caption = 'Certeza y conciliación';
+                InstructionalText = 'La IA nunca concilia sola si hay duda. Sube los umbrales para pedir más revisión humana; bájalos para automatizar más.';
+                field(ReadingThresholdPct; Rec."Reading Threshold %")
+                {
+                    ToolTip = 'Confianza mínima de la lectura para darla por buena sin revisión. Además, los saldos siempre deben cuadrar.';
+                }
+                field(AutoMatchEnabled; Rec."Auto Match Enabled")
+                {
+                    ToolTip = 'Permite aplicar solas las conciliaciones con un único candidato claro. Apágalo para revisar todo a mano.';
+                }
+                field(AutoMatchThresholdPct; Rec."Auto Match Threshold %")
+                {
+                    ToolTip = 'Puntaje mínimo para conciliar solo (importe 40 + fecha 25 + referencia 25 + concepto 10).';
+                }
+                field(SuggestThresholdPct; Rec."Suggest Threshold %")
+                {
+                    ToolTip = 'Puntaje mínimo para proponer un candidato a quien revisa.';
+                }
+                field(MaxAutoAmount; Rec."Max Auto Amount")
+                {
+                    ToolTip = 'Arriba de este importe nunca se concilia solo. 0 = sin límite.';
+                }
+                field(DateToleranceDays; Rec."Date Tolerance (Days)")
+                {
+                    ToolTip = 'Días de diferencia aceptados entre la fecha del banco y la de Business Central.';
+                }
+            }
+            group(Protection)
+            {
+                Caption = 'Protección y diario';
+                field(ProtectBankData; Rec."Protect Bank Data")
+                {
+                    ToolTip = 'Sólo quien tiene KFA BANK SENSITIVE cambia cuentas, CLABE y SWIFT de proveedores y de tus bancos. Los demás piden el cambio con una solicitud.';
+                }
+                field(JournalTemplateName; Rec."Journal Template Name")
+                {
+                    ToolTip = 'Libro del diario donde se proponen comisiones, IVA de comisiones, intereses e ISR retenido.';
+                }
+                field(JournalBatchName; Rec."Journal Batch Name")
+                {
+                    ToolTip = 'Sección del diario (de fábrica: KFA-BANCOS).';
+                }
+                field(DefaultsVersion; Rec."Defaults Version")
+                {
+                    ToolTip = 'Versión de la configuración inicial cargada.';
+                    Editable = false;
+                }
+                field(DefaultsLoadedAt; Rec."Defaults Loaded At")
+                {
+                    ToolTip = 'Cuándo se cargó la configuración inicial.';
+                    Editable = false;
+                }
+                field(DefaultsLoadedBy; Rec."Defaults Loaded By")
+                {
+                    ToolTip = 'Quién cargó la configuración inicial.';
+                    Editable = false;
+                }
+            }
+        }
+    }
+
+    actions
+    {
+        area(Processing)
+        {
+            action(LoadDefaults)
+            {
+                Caption = 'Cargar configuración inicial';
+                ToolTip = 'Carga bancos de México, reglas de conceptos, niveles de aprobación, el diario KFA-BANCOS y te asigna KFA ADMIN. No borra lo que ya configuraste.';
+                Image = Setup;
+
+                trigger OnAction()
+                var
+                    Defaults: Codeunit "KFA Defaults";
+                begin
+                    Defaults.Load(false);
+                    Defaults.AssignAdminToCurrentUser();
+                    CurrPage.Update(false);
+                    UpdateState();
+                    Message(LoadedMsg);
+                end;
+            }
+            action(ResetDefaults)
+            {
+                Caption = 'Restablecer valores de fábrica';
+                ToolTip = 'Vuelve a poner los umbrales, modelos y direcciones de fábrica. No borra bancos, reglas ni aprobadores.';
+                Image = Restore;
+
+                trigger OnAction()
+                var
+                    Defaults: Codeunit "KFA Defaults";
+                begin
+                    if not Confirm(ResetQst, false) then
+                        exit;
+                    Defaults.Load(true);
+                    CurrPage.Update(false);
+                    UpdateState();
+                end;
+            }
+            action(TestConnection)
+            {
+                Caption = 'Probar conexión';
+                ToolTip = 'Comprueba que la IA responde con la llave capturada.';
+                Image = TestDatabase;
+
+                trigger OnAction()
+                var
+                    AIReader: Codeunit "KFA AI Reader";
+                begin
+                    Message(AIReader.TestConnection());
+                end;
+            }
+            action(AssignAdmin)
+            {
+                Caption = 'Asignarme KFA ADMIN';
+                ToolTip = 'Te asigna el conjunto de permisos KFA ADMIN en esta empresa (necesitas poder administrar permisos).';
+                Image = Permission;
+
+                trigger OnAction()
+                var
+                    Defaults: Codeunit "KFA Defaults";
+                begin
+                    if Defaults.AssignAdminToCurrentUser() then
+                        Message(AdminMsg)
+                    else
+                        Message(NoAdminMsg);
+                end;
+            }
+            action(VerifyAudit)
+            {
+                Caption = 'Verificar bitácora';
+                ToolTip = 'Recorre la bitácora encadenada y confirma que nadie la alteró.';
+                Image = CheckList;
+
+                trigger OnAction()
+                var
+                    Audit: Codeunit "KFA Audit";
+                    BrokenAt: Integer;
+                begin
+                    BrokenAt := Audit.VerifyChain();
+                    if BrokenAt = 0 then
+                        Message(AuditOkMsg)
+                    else
+                        Message(AuditBrokenMsg, BrokenAt);
+                end;
+            }
+        }
+        area(Navigation)
+        {
+            action(Banks)
+            {
+                Caption = 'Bancos de México';
+                ToolTip = 'Catálogo de bancos por código de CLABE, con pistas para leer su formato.';
+                Image = Bank;
+                RunObject = page "KFA Mexican Banks";
+            }
+            action(Rules)
+            {
+                Caption = 'Reglas de conceptos';
+                ToolTip = 'Cómo se clasifican comisiones, IVA, intereses, SPEI y demás, y a qué cuenta contable van.';
+                Image = SetupList;
+                RunObject = page "KFA Concept Rules";
+            }
+            action(Levels)
+            {
+                Caption = 'Niveles de aprobación';
+                ToolTip = 'Quién aprueba y a partir de qué monto. Sin niveles, no se pide aprobación.';
+                Image = Approvals;
+                RunObject = page "KFA Approval Levels";
+            }
+            action(AuditLog)
+            {
+                Caption = 'Bitácora';
+                ToolTip = 'Registro inalterable de lecturas, conciliaciones, aprobaciones y cambios de cuentas.';
+                Image = Log;
+                RunObject = page "KFA Audit Log";
+            }
+        }
+        area(Promoted)
+        {
+            actionref(LoadDefaults_Promoted; LoadDefaults) { }
+            actionref(TestConnection_Promoted; TestConnection) { }
+            actionref(Levels_Promoted; Levels) { }
+        }
+    }
+
+    var
+        EditionText: Text;
+        LicenseKeyText: Text;
+        ClaudeKeyText: Text;
+        AzureKeyText: Text;
+        DefaultsLoaded: Boolean;
+        AIReady: Boolean;
+        ApproversReady: Boolean;
+        BankAccountsReady: Boolean;
+        IsComplete: Boolean;
+        UsesService: Boolean;
+        UsesClaude: Boolean;
+        UsesAzure: Boolean;
+        LoadedMsg: Label 'Listo. Se cargó la configuración inicial. Revisa los niveles de aprobación y captura la llave de la IA.';
+        ResetQst: Label '¿Restablecer umbrales, modelos y direcciones a los valores de fábrica?';
+        AdminMsg: Label 'Tienes KFA ADMIN en esta empresa.';
+        NoAdminMsg: Label 'No tienes permiso para asignar permisos. Pide a tu administrador de Business Central que te asigne KFA ADMIN.';
+        AuditOkMsg: Label 'La bitácora está íntegra.';
+        AuditBrokenMsg: Label 'La bitácora se alteró a partir del movimiento %1. Avisa a auditoría interna.', Comment = '%1 = movimiento';
+        StoredTok: Label '••••••••', Locked = true;
+
+    trigger OnOpenPage()
+    begin
+        Rec.GetRecordOnce();
+        UpdateState();
+    end;
+
+    trigger OnAfterGetRecord()
+    begin
+        UpdateState();
+    end;
+
+    local procedure UpdateState()
+    var
+        ApprovalLevel: Record "KFA Approval Level";
+        BankAccount: Record "Bank Account";
+    begin
+        EditionText := Rec.Edition();
+        IsComplete := Rec.IsCompleteEdition();
+        UsesService := Rec."AI Provider" = Rec."AI Provider"::"KOSMOS Service";
+        UsesClaude := false;
+        UsesAzure := false;
+#if KOSMOS_COMPLETA
+        UsesClaude := Rec."AI Provider" = Rec."AI Provider"::Claude;
+        UsesAzure := Rec."AI Provider" = Rec."AI Provider"::"Azure OpenAI";
+#endif
+        DefaultsLoaded := Rec."Defaults Version" > 0;
+        if UsesService then
+            AIReady := Rec.HasLicenseKey()
+        else
+            AIReady := Rec.HasClaudeKey() or Rec.HasAzureKey();
+        ApprovalLevel.SetFilter("Approver User ID", '<>%1', '');
+        ApproversReady := not ApprovalLevel.IsEmpty();
+        BankAccount.SetFilter(IBAN, '<>%1', '');
+        BankAccountsReady := not BankAccount.IsEmpty();
+        LicenseKeyText := '';
+        ClaudeKeyText := '';
+        AzureKeyText := '';
+        if Rec.HasLicenseKey() then
+            LicenseKeyText := StoredTok;
+        if Rec.HasClaudeKey() then
+            ClaudeKeyText := StoredTok;
+        if Rec.HasAzureKey() then
+            AzureKeyText := StoredTok;
+    end;
+}

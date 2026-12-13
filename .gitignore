@@ -1,0 +1,19 @@
+# Dependencias y compilados
+node_modules/
+.bc-cache/
+bc-extension/dist/
+servicio/bin/
+*.app
+!brand/**
+
+# Secretos: nunca al repositorio
+.env
+*.env
+licencias.json
+uso.jsonl
+
+# Editores
+.vscode/
+.alpackages/
+.snapshots/
+*.code-workspace

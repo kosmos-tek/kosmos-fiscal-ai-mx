@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="KOSMOS TEK SOFTWARE">
+  <title>KOSMOS TEK SOFTWARE</title>
+  <defs>
+    <linearGradient id="fill" x1="0" y1="-90" x2="0" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C9FAFF"/><stop offset=".45" stop-color="#5BE7F5"/><stop offset="1" stop-color="#1A9EC4"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="-90" x2="0" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".48" stop-color="#fff" stop-opacity=".12"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-60%" width="140%" height="220%">
+      <feGaussianBlur stdDeviation="9" result="b1"/><feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b2"/>
+      <feMerge><feMergeNode in="b1"/><feMergeNode in="b2"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowS" x="-10%" y="-80%" width="120%" height="260%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <radialGradient id="bg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#121A4A"/><stop offset="1" stop-color="#070A22"/></radialGradient>
+    <radialGradient id="gsp" cx="60%" cy="34%" r="78%">
+      <stop offset="0" stop-color="#F4F9FF"/><stop offset=".2" stop-color="#A9D0F4"/><stop offset=".55" stop-color="#3388DD"/><stop offset="1" stop-color="#0A62C8"/>
+    </radialGradient>
+    <radialGradient id="gsh"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="halo"><stop offset="0" stop-color="#22D3EE" stop-opacity=".22"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ink" x1="0" y1="-90" x2="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1B2A6B"/><stop offset="1" stop-color="#0B0F2E"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/><circle cx="512" cy="470" r="420" fill="url(#halo)"/>
+  <g>
+    <ellipse cx="512" cy="818.5" rx="176.3" ry="34.85" fill="url(#gsh)"/>
+    <circle cx="512" cy="470" r="205" fill="url(#gsp)"/>
+    <ellipse cx="513.435" cy="483.94" rx="362.645" ry="139.4" transform="rotate(0 513.435 483.94)" fill="none" stroke="#FFCC66" stroke-width="16.810000000000002"/><ellipse cx="516.1" cy="489.475" rx="362.645" ry="137.965" transform="rotate(-45.5 516.1 489.475)" fill="none" stroke="#FFCC66" stroke-width="16.810000000000002"/>
+  </g>
+</svg>

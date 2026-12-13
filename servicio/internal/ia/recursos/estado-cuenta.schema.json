@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["es_estado_de_cuenta", "banco", "numero_cuenta", "clabe", "moneda", "periodo_inicio", "periodo_fin", "saldo_inicial", "saldo_final", "total_cargos", "total_abonos", "movimientos", "advertencias"],
+  "properties": {
+    "es_estado_de_cuenta": { "type": "boolean", "description": "false si el documento no es un estado de cuenta bancario" },
+    "banco": { "type": "string", "description": "Nombre corto del banco, por ejemplo BBVA, Banorte, Santander" },
+    "numero_cuenta": { "type": "string", "description": "Número de cuenta tal como aparece (puede venir enmascarado)" },
+    "clabe": { "type": "string", "description": "CLABE de 18 dígitos o cadena vacía" },
+    "moneda": { "type": "string", "description": "MXN, USD o EUR" },
+    "periodo_inicio": { "type": "string", "description": "AAAA-MM-DD" },
+    "periodo_fin": { "type": "string", "description": "AAAA-MM-DD" },
+    "saldo_inicial": { "type": "number" },
+    "saldo_final": { "type": "number" },
+    "total_cargos": { "type": "number", "description": "Total de cargos que declara el banco en el resumen; 0 si no lo declara" },
+    "total_abonos": { "type": "number", "description": "Total de abonos que declara el banco en el resumen; 0 si no lo declara" },
+    "movimientos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fecha", "descripcion", "referencia", "cargo", "abono", "saldo", "tiene_saldo", "pagina", "confianza"],
+        "properties": {
+          "fecha": { "type": "string", "description": "AAAA-MM-DD" },
+          "descripcion": { "type": "string" },
+          "referencia": { "type": "string", "description": "Referencia, folio, clave de rastreo SPEI o cadena vacía" },
+          "cargo": { "type": "number", "description": "Retiro, positivo; 0 si es abono" },
+          "abono": { "type": "number", "description": "Depósito, positivo; 0 si es cargo" },
+          "saldo": { "type": "number", "description": "Saldo después del movimiento; 0 si el renglón no lo muestra" },
+          "tiene_saldo": { "type": "boolean" },
+          "pagina": { "type": "integer" },
+          "confianza": { "type": "integer", "description": "0 a 100: qué tan seguro estás de haber leído bien este renglón" }
+        }
+      }
+    },
+    "advertencias": { "type": "array", "items": { "type": "string" }, "description": "Dudas de lectura en español: renglones ilegibles, páginas faltantes, montos dudosos" }
+  }
+}

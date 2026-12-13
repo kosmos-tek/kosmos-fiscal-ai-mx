@@ -1,0 +1,6 @@
+{
+  "name": "kosmos-brand-tools",
+  "private": true,
+  "description": "Genera los logotipos KOSMOS TEK SOFTWARE desde Orbitron (OFL)",
+  "dependencies": { "opentype.js": "1.3.4", "playwright": "1.63.0" }
+}
