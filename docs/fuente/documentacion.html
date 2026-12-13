@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>KOSMOS Fiscal AI MX · Documentación</title>
+<style>
+@font-face { font-family: "Inter"; src: url("fuentes/Inter-Variable.woff2"); font-weight: 100 900; }
+@font-face { font-family: "JetBrains Mono"; src: url("fuentes/JetBrainsMono-Variable.woff2"); font-weight: 100 800; }
+:root {
+  --bg: #ffffff; --panel: #f4f6fb; --line: #d9deea; --text: #121735; --muted: #5a6385;
+  --ok: #0f9d6b; --warn: #c27c0e; --bad: #d23b4b; --cyan: #0891b2; --gold: #b7791f; --violet: #7c5cd6;
+  --noche: #070a22; --rfc: #22D3EE;
+}
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: "Inter", sans-serif; color: var(--text); background: var(--bg); font-size: 10.4pt; line-height: 1.5; font-feature-settings: "tnum"; }
+h1, h2, h3 { letter-spacing: -.015em; line-height: 1.2; break-after: avoid; }
+h1 { font-size: 22pt; margin: 0 0 6pt; }
+h2 { font-size: 15pt; margin: 18pt 0 6pt; color: var(--noche); border-bottom: 2px solid var(--rfc); padding-bottom: 3pt; }
+h3 { font-size: 11.5pt; margin: 12pt 0 4pt; }
+p { margin: 0 0 7pt; }
+ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+li { margin: 0 0 2pt; }
+.mono { font-family: "JetBrains Mono", monospace; font-size: .92em; }
+.salto { break-before: page; }
+.evitar { break-inside: avoid; }
+table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; font-size: 9.4pt; break-inside: avoid; }
+th, td { text-align: left; vertical-align: top; padding: 4pt 6pt; border-bottom: 1px solid var(--line); }
+th { background: var(--panel); font-weight: 650; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+.nota { background: var(--panel); border-left: 3px solid var(--cyan); padding: 7pt 10pt; margin: 6pt 0 10pt; font-size: 9.6pt; border-radius: 0 6pt 6pt 0; }
+.nota.oro { border-left-color: var(--gold); }
+.nota.rojo { border-left-color: var(--bad); }
+.chip { display: inline-block; padding: 0 6pt; border-radius: 99pt; font-size: 8.6pt; font-weight: 650; border: 1px solid currentColor; }
+.ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); } .cyan { color: var(--cyan); } .gold { color: var(--gold); } .violet { color: var(--violet); }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; }
+.dos > * { min-width: 0; }
+.tarjeta { border: 1px solid var(--line); border-radius: 8pt; padding: 8pt 10pt; break-inside: avoid; }
+.tarjeta h3 { margin-top: 0; }
+figure { margin: 6pt 0 12pt; break-inside: avoid; }
+figcaption { font-size: 8.6pt; color: var(--muted); margin-top: 3pt; }
+svg text { font-family: "Inter", sans-serif; }
+
+/* Portada */
+.portada { height: 226mm; display: flex; flex-direction: column; justify-content: space-between; }
+.portada .banda { background: radial-gradient(600px 260px at 85% 0%, rgba(34,211,238,.22), transparent 70%), var(--noche); border-radius: 14pt; padding: 26pt 24pt 22pt; color: #e9edff; }
+.portada .banda img { width: 100%; display: block; }
+.portada .titulo { font-size: 26pt; font-weight: 750; margin: 22pt 0 4pt; }
+.portada .sub { font-size: 12.5pt; color: var(--muted); max-width: 150mm; }
+.portada .meta { display: flex; justify-content: space-between; align-items: flex-end; }
+.portada .meta img { height: 46pt; }
+.portada .meta div { font-size: 9pt; color: var(--muted); text-align: right; }
+.indice { columns: 2; font-size: 10pt; margin-top: 14pt; }
+.indice li { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ============================== PORTADA ============================== -->
+<section class="portada">
+  <div>
+    <div class="banda"><img src="../../brand/producto-kosmos-fiscal-ai-neon.png" alt="KOSMOS Fiscal AI"></div>
+    <div class="titulo">KOSMOS Fiscal AI MX</div>
+    <div class="sub">Conciliación bancaria con inteligencia artificial para Microsoft Dynamics 365 Business Central en México.
+      Documentación de negocio, funcional y técnica, costos de uso y precios sugeridos.</div>
+    <ol class="indice">
+      <li>La idea</li>
+      <li>Proceso de negocio</li>
+      <li>Solución funcional</li>
+      <li>Seguridad, permisos y aprobaciones</li>
+      <li>Solución técnica</li>
+      <li>Ediciones Lite y Completa</li>
+      <li>Costos de uso de la IA</li>
+      <li>Precios sugeridos y partners</li>
+      <li>Hoja de ruta y descarga masiva de CFDI</li>
+      <li>Operación del servicio</li>
+      <li>Puesta en marcha</li>
+      <li>Supuestos y pendientes de validar</li>
+    </ol>
+  </div>
+  <div class="meta">
+    <img src="../../brand/kosmos-tek-software-horizontal-claro-leyenda.png" alt="KOSMOS TEK SOFTWARE">
+    <div>Versión 1.0 · 13 dic 2026<br>Uso interno y de partners</div>
+  </div>
+</section>
+
+<!-- ============================== 1. IDEA ============================== -->
+<section class="salto">
+<h2>1. La idea</h2>
+<p>Cada mes, tesorería y contabilidad bajan el estado de cuenta de cada banco, lo pasan a Excel y comparan renglón por
+renglón contra Business Central. En una empresa mediana son de 4 a 12 cuentas, cientos de movimientos y varios días de
+trabajo repetitivo. Además, cada banco tiene su propio formato de PDF y los layouts de importación de Business Central no
+cubren a todos.</p>
+<p><strong>KOSMOS Fiscal AI MX</strong> lee el PDF de cualquier banco con inteligencia artificial y lo convierte en
+movimientos. Business Central valida que la lectura cuadre al centavo y propone con qué movimiento contable va cada
+renglón. Lo que es claro se concilia solo. Lo dudoso lo decide una persona, con la evidencia a la vista.</p>
+
+<div class="dos">
+  <div class="tarjeta"><h3>Lo que resuelve</h3>
+    <ul>
+      <li>PDF de cualquier banco mexicano, sin layouts ni plantillas.</li>
+      <li>Conciliación sobre la <em>conciliación bancaria estándar</em> de Business Central.</li>
+      <li>Comisiones, IVA de comisiones, intereses e ISR retenido propuestos en un diario.</li>
+      <li>Pagos de KOSMOS Gastos, Nómina e Impuestos reconocidos en el estado de cuenta.</li>
+    </ul></div>
+  <div class="tarjeta"><h3>Lo que la hace distinta</h3>
+    <ul>
+      <li><strong>No asume.</strong> Si los saldos no cuadran o la IA duda, no concilia: pregunta.</li>
+      <li><strong>Umbrales configurables</strong> con valores de fábrica razonables.</li>
+      <li><strong>Datos bancarios blindados</strong>: cambiar una CLABE exige permiso especial y aprobación.</li>
+      <li><strong>Bitácora inalterable</strong> de cada lectura, corrección, conciliación y aprobación.</li>
+    </ul></div>
+</div>
+
+<h3>Para quién</h3>
+<p>Empresas en México con Business Central (SaaS) de 2 a 30 cuentas bancarias, despachos contables que llevan varias
+empresas en Business Central, y partners de Microsoft que quieren ofrecer conciliación con IA a su cartera.</p>
+
+<h3>Beneficio esperado</h3>
+<table>
+  <tr><th>Indicador</th><th class="n">Antes</th><th class="n">Con KOSMOS Fiscal AI</th></tr>
+  <tr><td>Tiempo por estado de cuenta de 300 movimientos</td><td class="n">4 a 6 h</td><td class="n">20 a 40 min de revisión</td></tr>
+  <tr><td>Movimientos conciliados sin intervención</td><td class="n">0 %</td><td class="n">60 a 85 %*</td></tr>
+  <tr><td>Cierre de bancos del mes</td><td class="n">día 8 a 12</td><td class="n">día 2 a 4</td></tr>
+  <tr><td>Cambios de cuenta de proveedores sin control</td><td class="n">posible</td><td class="n">bloqueado y auditado</td></tr>
+</table>
+<p style="font-size:8.6pt;color:var(--muted)">* Depende de que los pagos y cobros estén registrados en Business Central antes de conciliar y de la calidad de
+las referencias. Es una meta a medir en los pilotos, no una garantía.</p>
+</section>
+
+<!-- ============================== 2. PROCESO ============================== -->
+<section class="salto">
+<h2>2. Proceso de negocio</h2>
+<figure>
+<svg viewBox="0 0 700 300" width="100%">
+  <defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5a6385"/></marker></defs>
+  <g font-size="11" fill="#121735">
+    <rect x="8" y="20" width="120" height="58" rx="10" fill="#e8f9fc" stroke="#0891b2"/>
+    <text x="68" y="44" text-anchor="middle" font-weight="700">1. Subir PDF</text><text x="68" y="62" text-anchor="middle" font-size="9.5">Tesorería (Analista)</text>
+    <rect x="150" y="20" width="120" height="58" rx="10" fill="#e8f9fc" stroke="#0891b2"/>
+    <text x="210" y="44" text-anchor="middle" font-weight="700">2. Lectura con IA</text><text x="210" y="62" text-anchor="middle" font-size="9.5">Claude transcribe</text>
+    <rect x="292" y="20" width="120" height="58" rx="10" fill="#eef9f3" stroke="#0f9d6b"/>
+    <text x="352" y="44" text-anchor="middle" font-weight="700">3. Validación</text><text x="352" y="62" text-anchor="middle" font-size="9.5">saldos, cuenta, confianza</text>
+    <rect x="434" y="20" width="120" height="58" rx="10" fill="#f3effc" stroke="#7c5cd6"/>
+    <text x="494" y="44" text-anchor="middle" font-weight="700">4. Conciliación</text><text x="494" y="62" text-anchor="middle" font-size="9.5">puntaje por renglón</text>
+    <rect x="576" y="20" width="116" height="58" rx="10" fill="#eef9f3" stroke="#0f9d6b"/>
+    <text x="634" y="44" text-anchor="middle" font-weight="700">7. Registrar</text><text x="634" y="62" text-anchor="middle" font-size="9.5">conciliación estándar</text>
+    <line x1="128" y1="49" x2="148" y2="49" stroke="#5a6385" marker-end="url(#f)"/>
+    <line x1="270" y1="49" x2="290" y2="49" stroke="#5a6385" marker-end="url(#f)"/>
+    <line x1="412" y1="49" x2="432" y2="49" stroke="#5a6385" marker-end="url(#f)"/>
+    <line x1="554" y1="49" x2="574" y2="49" stroke="#5a6385" marker-end="url(#f)"/>
+
+    <rect x="292" y="120" width="120" height="58" rx="10" fill="#fdf3e2" stroke="#c27c0e"/>
+    <text x="352" y="143" text-anchor="middle" font-weight="700">Por revisar</text><text x="352" y="161" text-anchor="middle" font-size="9.5">corrige y valida</text>
+    <path d="M352,78 L352,118" stroke="#c27c0e" stroke-dasharray="4 3" marker-end="url(#f)"/>
+    <text x="358" y="102" font-size="9" fill="#c27c0e">no cuadra</text>
+    <path d="M412,149 C440,149 440,90 470,80" stroke="#5a6385" fill="none" marker-end="url(#f)"/>
+
+    <rect x="434" y="120" width="120" height="58" rx="10" fill="#fdf3e2" stroke="#c27c0e"/>
+    <text x="494" y="143" text-anchor="middle" font-weight="700">5. Cola de revisión</text><text x="494" y="161" text-anchor="middle" font-size="9.5">aceptar · elegir · IA</text>
+    <path d="M494,78 L494,118" stroke="#c27c0e" stroke-dasharray="4 3" marker-end="url(#f)"/>
+    <text x="500" y="102" font-size="9" fill="#c27c0e">duda</text>
+
+    <rect x="434" y="216" width="120" height="58" rx="10" fill="#fbf3e4" stroke="#b7791f"/>
+    <text x="494" y="239" text-anchor="middle" font-weight="700">6. Aprobación</text><text x="494" y="257" text-anchor="middle" font-size="9.5">por monto (Aprobador)</text>
+    <path d="M494,178 L494,214" stroke="#b7791f" stroke-dasharray="4 3" marker-end="url(#f)"/>
+    <text x="500" y="200" font-size="9" fill="#b7791f">monto alto</text>
+    <path d="M554,245 C600,245 630,140 634,80" stroke="#5a6385" fill="none" marker-end="url(#f)"/>
+    <path d="M554,149 C590,149 610,120 620,80" stroke="#5a6385" fill="none" marker-end="url(#f)"/>
+
+    <rect x="150" y="120" width="120" height="58" rx="10" fill="#f4f6fb" stroke="#5a6385"/>
+    <text x="210" y="143" text-anchor="middle" font-weight="700">Diario KFA-BANCOS</text><text x="210" y="161" text-anchor="middle" font-size="9.5">comisiones, intereses</text>
+    <rect x="8" y="216" width="262" height="58" rx="10" fill="#f4f6fb" stroke="#5a6385"/>
+    <text x="139" y="239" text-anchor="middle" font-weight="700">Movimientos esperados (API)</text><text x="139" y="257" text-anchor="middle" font-size="9.5">KOSMOS Gastos · Nómina · Impuestos</text>
+    <path d="M270,245 C380,245 420,120 470,80" stroke="#5a6385" fill="none" stroke-dasharray="2 3" marker-end="url(#f)"/>
+  </g>
+</svg>
+<figcaption>Flujo de un estado de cuenta. Las líneas punteadas son los caminos con intervención humana.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Paso</th><th>Quién</th><th>Qué pasa</th></tr>
+  <tr><td>1. Subir PDF</td><td>Analista de tesorería</td><td>Desde la tarjeta de la cuenta bancaria. Se calcula la huella SHA-256 para no subir dos veces el mismo PDF.</td></tr>
+  <tr><td>2. Lectura</td><td>IA</td><td>Transcribe encabezado (banco, cuenta, CLABE, periodo, saldos, totales) y cada movimiento con su confianza. No interpreta ni completa datos.</td></tr>
+  <tr><td>3. Validación</td><td>Business Central</td><td>Reglas deterministas: aritmética de saldos, saldo corrido, totales del banco, cuenta correcta, confianza mínima y fechas legibles.</td></tr>
+  <tr><td>4. Conciliación</td><td>Business Central</td><td>Crea la conciliación estándar y busca para cada renglón el movimiento contable con mejor puntaje.</td></tr>
+  <tr><td>5. Revisión</td><td>Analista</td><td>Acepta propuestas, elige a mano, pide sugerencia a la IA u omite con motivo.</td></tr>
+  <tr><td>6. Aprobación</td><td>Aprobador</td><td>Sólo si el monto supera el nivel configurado. Quien solicitó no puede aprobar.</td></tr>
+  <tr><td>7. Registrar</td><td>Tesorería</td><td>Registra la conciliación estándar de Business Central como siempre.</td></tr>
+</table>
+</section>
+
+<!-- ============================== 3. FUNCIONAL ============================== -->
+<section class="salto">
+<h2>3. Solución funcional</h2>
+
+<h3>3.1 Configuración inicial con un botón</h3>
+<p>Al instalar o actualizar, la extensión carga sola su configuración. La página <strong>Configuración de KOSMOS Fiscal AI</strong>
+tiene el botón <strong>Cargar configuración inicial</strong> para repetirlo cuando haga falta, y una lista «Para empezar»
+que se pone en verde conforme avanzas.</p>
+<table>
+  <tr><th>Se carga</th><th>Detalle</th></tr>
+  <tr><td>Bancos de México</td><td>20 bancos por código de CLABE (BBVA, Santander, Banorte, Banamex, HSBC, Scotiabank, Inbursa, BanBajío, Banregio, Afirme, Banco Azteca, Monex, Multiva, Mifel, Ve por Más, Intercam, Actinver, BanCoppel, STP, Hey Banco) con pistas de lectura.</td></tr>
+  <tr><td>Reglas de conceptos</td><td>13 reglas: comisiones, IVA de comisión, intereses, ISR retenido, SPEI recibido y enviado, cheques, depósitos con tarjeta, traspasos, nómina e impuestos.</td></tr>
+  <tr><td>Niveles de aprobación</td><td>Conciliación desde $100,000; cambio de cuenta bancaria siempre. Se cargan sólo la primera vez para no pisar los tuyos.</td></tr>
+  <tr><td>Diario</td><td>Sección <span class="mono">KFA-BANCOS</span> en el primer libro general.</td></tr>
+  <tr><td>Permisos</td><td>Quien carga la configuración recibe <span class="mono">KFA ADMIN</span> si puede asignar permisos.</td></tr>
+</table>
+<div class="nota">La carga es <strong>aditiva</strong>: cada versión sólo agrega lo nuevo y nunca vuelve a crear lo que el cliente
+borró ni cambia lo que modificó. «Restablecer valores de fábrica» sólo regresa umbrales, modelos y direcciones.</div>
+
+<h3>3.2 Certeza: cuándo se confía y cuándo no</h3>
+<table>
+  <tr><th>Parámetro</th><th class="n">De fábrica</th><th>Efecto</th></tr>
+  <tr><td>Confianza mínima de lectura</td><td class="n">95 %</td><td>Renglones con menor confianza se señalan para revisión.</td></tr>
+  <tr><td>Conciliar solo</td><td class="n">activado</td><td>Apágalo para revisar absolutamente todo.</td></tr>
+  <tr><td>Puntaje para conciliar solo</td><td class="n">90</td><td>Importe exacto 40 + fecha hasta 25 + referencia 25 + concepto hasta 10.</td></tr>
+  <tr><td>Puntaje para proponer</td><td class="n">60</td><td>Debajo de esto el renglón queda abierto, sin candidato.</td></tr>
+  <tr><td>Importe máximo para conciliar solo</td><td class="n">$50,000.00</td><td>Arriba siempre lo decide una persona. 0 = sin límite.</td></tr>
+  <tr><td>Tolerancia de fecha</td><td class="n">3 días</td><td>Diferencia aceptada entre banco y Business Central.</td></tr>
+</table>
+<p>La conciliación automática exige además que el candidato sea <strong>único</strong> y que el monto no requiera aprobación.
+Las sugerencias de la IA <strong>nunca se aplican solas</strong>: llegan como propuesta con su razón y su confianza.</p>
+
+<h3>3.3 Pantallas</h3>
+<div class="dos">
+  <div class="tarjeta"><h3>Estados de cuenta con IA</h3><p>Lista con calidad, conciliados y pendientes. Acción <em>Subir estado de cuenta (PDF)</em>.</p></div>
+  <div class="tarjeta"><h3>Estado de cuenta</h3><p>Lo que leyó la IA, si cuadra y por qué no, sus movimientos. Acciones: validar, conciliar, diario de comisiones, rechazar, abrir la conciliación de BC, descargar el PDF.</p></div>
+  <div class="tarjeta"><h3>Cola de revisión</h3><p>Todo lo pendiente de todas las cuentas: aceptar propuesta, elegir movimiento, pedir sugerencia a la IA, omitir con motivo.</p></div>
+  <div class="tarjeta"><h3>Aprobaciones</h3><p>Pendientes por nivel, con aprobar y rechazar (el rechazo exige motivo).</p></div>
+  <div class="tarjeta"><h3>Solicitudes de cambio de cuenta</h3><p>Desde la cuenta bancaria del proveedor: cuenta o CLABE nueva, banco, motivo y evidencia.</p></div>
+  <div class="tarjeta"><h3>Bitácora</h3><p>Registro encadenado con <em>Verificar integridad</em>.</p></div>
+</div>
+
+<h3>3.4 Integración con productos KOSMOS</h3>
+<p>KOSMOS Gastos-Reembolso (dispersiones), KOSMOS Nómina (pagos de nómina) y KOSMOS Impuestos (líneas de captura) publican
+<strong>movimientos esperados</strong> en la API de la extensión. Al conciliar, un renglón sin movimiento contable que coincide con
+un esperado muestra «Esperado de KOSMOS Nómina: …» para que tesorería sepa qué falta registrar.</p>
+<p class="mono" style="font-size:8.6pt">POST /api/kosmostek/fiscalAI/v1.0/companies({id})/expectedMovements<br>
+{"source":"KOSMOS Nomina","externalId":"NOM-2026-24","expectedDate":"2026-12-15","amountCents":-48523050,"reference":"NOMINA Q24"}</p>
+<p>Importes en centavos, fechas AAAA-MM-DD; el par origen + folio externo es único (reenviar no duplica).</p>
+</section>
+
+<!-- ============================== 4. SEGURIDAD ============================== -->
+<section class="salto">
+<h2>4. Seguridad, permisos y aprobaciones</h2>
+<h3>4.1 Conjuntos de permisos</h3>
+<table>
+  <tr><th>Permiso</th><th>Para quién</th><th>Puede</th><th>No puede</th></tr>
+  <tr><td class="mono">KFA VIEW</td><td>Contraloría, auditoría</td><td>Ver todo</td><td>Cambiar nada</td></tr>
+  <tr><td class="mono">KFA ANALYST</td><td>Tesorería operativa</td><td>Subir PDF, corregir lecturas, conciliar, pedir cambios de cuenta</td><td>Aprobar</td></tr>
+  <tr><td class="mono">KFA APPROVER</td><td>Gerencia de finanzas</td><td>Aprobar conciliaciones por monto</td><td>Aprobar lo que solicitó</td></tr>
+  <tr><td class="mono">KFA BANK SENSITIVE</td><td>1 o 2 personas</td><td>Cambiar cuentas, CLABE y SWIFT; aprobar cambios de cuenta</td><td>Hacerlo sin dejar rastro</td></tr>
+  <tr><td class="mono">KFA ADMIN</td><td>Administrador del sistema</td><td>Configuración, catálogos, reglas, niveles</td><td>Tocar datos bancarios sensibles</td></tr>
+  <tr><td class="mono">KFA INTEGRATION</td><td>App de Entra de KOSMOS</td><td>Publicar movimientos esperados</td><td>Todo lo demás</td></tr>
+</table>
+
+<h3>4.2 Datos de tesorería blindados</h3>
+<p>Con «Proteger datos bancarios» activo (de fábrica), Business Central <strong>rechaza</strong> cualquier alta, cambio, baja o
+renombre de cuentas bancarias de proveedores, de las cuentas propias y de la cuenta preferida del proveedor, salvo para quien
+tiene <span class="mono">KFA BANK SENSITIVE</span>. El bloqueo vive en el servidor (eventos de tabla), así que aplica también a
+Excel, API y paquetes de configuración. Los demás usuarios piden el cambio con una solicitud:</p>
+<ol>
+  <li>El solicitante captura cuenta o CLABE nueva (se valida que la CLABE tenga 18 dígitos), banco, motivo y evidencia.</li>
+  <li>Al enviarla, ya no se puede editar.</li>
+  <li>La aprueba otra persona con <span class="mono">KFA BANK SENSITIVE</span>; el cambio se aplica una sola vez.</li>
+  <li>La bitácora guarda antes y después con sólo los últimos 4 dígitos.</li>
+</ol>
+<div class="nota rojo">Es el fraude más común en tesorería: «cambiamos de banco, págame aquí». Recomendación de operación:
+confirmar siempre por teléfono a un número que ya se tenía, nunca al que viene en el correo.</div>
+
+<h3>4.3 Aprobaciones configurables</h3>
+<ul>
+  <li>Por tipo (conciliación, cambio de cuenta) y monto mínimo. <strong>Sin niveles no se pide aprobación</strong>: no estorba.</li>
+  <li>Aprobador y suplente por nivel; vacío = cualquiera con <span class="mono">KFA APPROVER</span>.</li>
+  <li>Quien solicita no aprueba; nadie aprueba dos niveles de la misma solicitud; los niveles van en orden.</li>
+  <li>El rechazo exige motivo y regresa el renglón a «propuesto».</li>
+</ul>
+
+<h3>4.4 Bitácora y secretos</h3>
+<ul>
+  <li>Bitácora de sólo inserción, encadenada por SHA-256 (cada registro incluye la huella del anterior). Cualquier alteración se detecta con «Verificar integridad».</li>
+  <li>Llaves (licencia, Claude, Azure OpenAI) en almacenamiento aislado cifrado del módulo; nunca se muestran ni aparecen en depuración; viajan como <span class="mono">SecretText</span>.</li>
+  <li>Las lecturas sólo pueden corregirse antes de validarse; cada corrección queda en la bitácora con el antes y el después.</li>
+</ul>
+</section>
+
+<!-- ============================== 5. TÉCNICA ============================== -->
+<section class="salto">
+<h2>5. Solución técnica</h2>
+<figure>
+<svg viewBox="0 0 700 250" width="100%">
+  <defs><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5a6385"/></marker></defs>
+  <g font-size="10.5" fill="#121735">
+    <rect x="6" y="10" width="300" height="230" rx="12" fill="#f4f6fb" stroke="#d9deea"/>
+    <text x="18" y="30" font-weight="700">Tenant de Business Central del cliente</text>
+    <rect x="20" y="44" width="272" height="44" rx="8" fill="#fff" stroke="#0891b2"/><text x="32" y="63" font-weight="650">Extensión KOSMOS Fiscal AI (KFA)</text><text x="32" y="78" font-size="9">validación · conciliación · aprobaciones · bitácora</text>
+    <rect x="20" y="98" width="130" height="40" rx="8" fill="#fff" stroke="#d9deea"/><text x="30" y="116">Conciliación</text><text x="30" y="130" font-size="9">estándar de BC</text>
+    <rect x="162" y="98" width="130" height="40" rx="8" fill="#fff" stroke="#d9deea"/><text x="172" y="116">Almacén aislado</text><text x="172" y="130" font-size="9">llaves cifradas</text>
+    <rect x="20" y="148" width="272" height="40" rx="8" fill="#fff" stroke="#d9deea"/><text x="32" y="166">API v1.0 · movimientos esperados</text><text x="32" y="180" font-size="9">KOSMOS Gastos · Nómina · Impuestos (OAuth de Entra)</text>
+    <rect x="20" y="198" width="272" height="32" rx="8" fill="#fff" stroke="#d9deea"/><text x="32" y="218">PDF y datos: se quedan en BC del cliente</text>
+
+    <rect x="400" y="14" width="290" height="96" rx="12" fill="#e8f9fc" stroke="#0891b2"/>
+    <text x="412" y="34" font-weight="700">Lite · Servicio KOSMOS Fiscal AI (Go)</text>
+    <text x="412" y="52" font-size="9.5">licencia + tenant de Entra · límites por plan</text>
+    <text x="412" y="67" font-size="9.5">prompts y esquema propiedad de KOSMOS</text>
+    <text x="412" y="82" font-size="9.5">sin estado: no guarda PDF ni movimientos</text>
+    <text x="412" y="97" font-size="9.5">sólo mide páginas y tokens por mes</text>
+    <rect x="400" y="140" width="135" height="50" rx="10" fill="#f3effc" stroke="#7c5cd6"/><text x="412" y="160" font-weight="700">Claude API</text><text x="412" y="176" font-size="9">cuenta de KOSMOS</text>
+    <rect x="550" y="140" width="140" height="50" rx="10" fill="#fbf3e4" stroke="#b7791f"/><text x="562" y="160" font-weight="700">Completa</text><text x="562" y="176" font-size="9">Claude / Foundry / Azure OAI</text>
+    <text x="562" y="210" font-size="9">cuenta y llave del cliente</text>
+    <path d="M292,66 C350,66 350,60 398,60" stroke="#0891b2" fill="none" marker-end="url(#g)"/><text x="318" y="54" font-size="9" fill="#0891b2">HTTPS</text>
+    <path d="M467,110 L467,138" stroke="#7c5cd6" marker-end="url(#g)"/>
+    <path d="M292,80 C430,90 560,100 610,138" stroke="#b7791f" stroke-dasharray="4 3" fill="none" marker-end="url(#g)"/>
+  </g>
+</svg>
+<figcaption>Arquitectura. Lite: la extensión llama al servicio KOSMOS, que llama a Claude. Completa: la extensión llama directo a la IA del cliente.</figcaption>
+</figure>
+
+<h3>5.1 Extensión de Business Central</h3>
+<table>
+  <tr><th>Aspecto</th><th>Detalle</th></tr>
+  <tr><td>Plataforma</td><td>Business Central 26.5 o posterior (SaaS), runtime 15. Compilada y probada contra 26.5 y 29.1 con CodeCop, UICop y PerTenantExtensionCop sin advertencias.</td></tr>
+  <tr><td>Objetos</td><td>Prefijo <span class="mono">KFA</span>, rango 50500–50599: 11 tablas, 7 enums, 18 codeunits, 12 páginas, 1 página API, 3 extensiones de página, 6 conjuntos de permisos.</td></tr>
+  <tr><td>Protección del código</td><td><span class="mono">resourceExposurePolicy</span> sin depuración, sin descarga de código y sin fuentes. En Lite los prompts y el esquema ni siquiera se compilan.</td></tr>
+  <tr><td>Instalación y actualización</td><td>Codeunits de instalación y actualización por empresa llaman a la carga inicial.</td></tr>
+  <tr><td>Conciliación</td><td>Usa <span class="mono">Bank Acc. Reconciliation</span> y la aplicación estándar uno a uno; el registro final es el de Business Central.</td></tr>
+</table>
+
+<h3>5.2 La IA: qué modelo hace qué</h3>
+<table>
+  <tr><th>Tarea</th><th>Modelo de fábrica</th><th>Configuración</th></tr>
+  <tr><td>Leer el PDF</td><td class="mono">claude-sonnet-5-5</td><td>Esfuerzo bajo, salida estructurada con esquema JSON estricto, streaming, prompt del sistema en caché.</td></tr>
+  <tr><td>Sugerir conciliación</td><td class="mono">claude-sonnet-5-5</td><td>Esfuerzo medio, máximo 15 candidatos, respuesta {candidato, confianza, razón}.</td></tr>
+  <tr><td>Triaje / excepciones</td><td class="mono">claude-haiku-5-5</td><td>Reservado para la siguiente versión (con Opus 5.5 para casos complejos).</td></tr>
+</table>
+<p>El PDF se envía como documento (texto e imagen de cada página), así que funciona con PDF digitales y escaneados legibles.
+El prompt ordena <em>transcribir, no interpretar</em>: si algo no se lee, se marca con confianza baja y se explica en
+advertencias. Si el modelo se niega o la respuesta se corta, la lectura falla con un mensaje claro y no se guarda nada.</p>
+<div class="nota oro">El servicio KOSMOS usa el respaldo del lado del servidor de Anthropic (si un modelo declina, otro
+responde). La edición Completa llama a la API desde AL sin ese respaldo: si Claude declina, el estado de cuenta queda para
+conciliación manual.</div>
+
+<h3>5.3 Servicio KOSMOS (edición Lite)</h3>
+<ul>
+  <li>Go con el SDK oficial de Anthropic. Rutas: <span class="mono">POST /v1/estados-cuenta/leer</span>, <span class="mono">POST /v1/conciliacion/sugerir</span>, <span class="mono">GET /v1/uso</span>, <span class="mono">GET /salud</span>.</li>
+  <li>Autenticación: llave de licencia (guardada sólo como hash SHA-256, comparación en tiempo constante) ligada al tenant de Entra del cliente y con vigencia.</li>
+  <li>Controles: PDF de máximo 20 MB, rechaza PDF con contraseña, cuota mensual de páginas por plan (402), 2 lecturas simultáneas por cliente (429), JSON estricto.</li>
+  <li>Privacidad: el PDF vive sólo en memoria durante la lectura. Los registros guardan tenant, páginas, modelo y tokens; una prueba automática verifica que no contengan nada del documento.</li>
+  <li>Recomendación: solicitar a Anthropic retención cero de datos (ZDR) para la cuenta de producción.</li>
+</ul>
+</section>
+
+<!-- ============================== 6. EDICIONES ============================== -->
+<section class="salto">
+<h2>6. Ediciones Lite y Completa</h2>
+<table>
+  <tr><th></th><th>Lite</th><th>Completa</th></tr>
+  <tr><td>Para quién</td><td>Cualquier empresa; venta en línea o por partners</td><td>Clientes de confianza, con implementación en persona</td></tr>
+  <tr><td>IA</td><td>Claude de KOSMOS, incluida en la suscripción</td><td>La del cliente: Claude directo, Claude en Microsoft Foundry; Azure OpenAI para sugerencias</td></tr>
+  <tr><td>Dónde vive la lógica de IA</td><td>En el servicio de KOSMOS (prompts, esquema, modelos)</td><td>Dentro de la extensión compilada</td></tr>
+  <tr><td>Datos que ve KOSMOS</td><td>El PDF en tránsito, sin guardarlo; sólo métricas de uso</td><td>Ninguno</td></tr>
+  <tr><td>Costo de IA</td><td>Incluido en el plan</td><td>Lo paga el cliente a su proveedor</td></tr>
+  <tr><td>Código fuente</td><td>No se entrega</td><td>No se entrega; KOSMOS instala el .app</td></tr>
+  <tr><td>Validación, conciliación, aprobaciones, protección</td><td colspan="2" style="text-align:center">Idénticas en ambas ediciones</td></tr>
+</table>
+<h3>Protección de la idea y de la extensión</h3>
+<ul>
+  <li><strong>Lite</strong>: el valor diferencial (prompt, esquema, enrutamiento de modelos) nunca sale de los servidores de KOSMOS. Sin licencia vigente, la extensión no lee.</li>
+  <li><strong>Completa</strong>: el .app se publica sin código descargable ni depurable; se instala por KOSMOS en el tenant del cliente (no en AppSource) bajo contrato de licencia con cláusula de confidencialidad y no ingeniería inversa.</li>
+  <li>Siguiente paso recomendado: registro de obra ante INDAUTOR del código y la documentación, y de la marca «KOSMOS Fiscal AI» ante el IMPI.</li>
+</ul>
+</section>
+
+<!-- ============================== 7. COSTOS ============================== -->
+<section class="salto">
+<h2>7. Costos de uso de la IA</h2>
+<p>Precios de lista de la API de Claude (por millón de tokens): Sonnet 5.5 US$2 de entrada y US$10 de salida; Haiku 5.5
+US$0.10 y US$0.50; lectura de caché a una fracción del precio de entrada. Tipo de cambio supuesto: $18.50 MXN por dólar.</p>
+
+<h3>7.1 Costo por página</h3>
+<table>
+  <tr><th>Concepto</th><th class="n">Tokens estimados</th><th class="n">US$</th></tr>
+  <tr><td>Entrada: página del PDF (texto + imagen)</td><td class="n">3,000</td><td class="n">0.0060</td></tr>
+  <tr><td>Entrada: prompt y esquema (en caché)</td><td class="n">2,500</td><td class="n">&lt; 0.0005</td></tr>
+  <tr><td>Salida: ~30 movimientos transcritos + razonamiento breve</td><td class="n">2,000</td><td class="n">0.0200</td></tr>
+  <tr><td>Sugerencias de IA (≈1.5 por página, sólo renglones dudosos)</td><td class="n">≈2,700</td><td class="n">0.0090</td></tr>
+  <tr><th>Total por página</th><th></th><th class="n">≈ 0.035 (≈ $0.65 MXN)</th></tr>
+</table>
+<div class="nota">Son estimaciones de diseño. Se confirman en el piloto: el servicio ya registra tokens de entrada y salida
+por cliente y mes (<span class="mono">GET /v1/uso</span>) para medir el costo real.</div>
+
+<h3>7.2 Costo mensual por volumen</h3>
+<table>
+  <tr><th>Volumen</th><th class="n">Páginas / mes</th><th class="n">IA US$</th><th class="n">IA MXN</th><th class="n">Infraestructura prorrateada MXN*</th><th class="n">Costo total MXN</th></tr>
+  <tr><td>Pequeña (2–3 cuentas)</td><td class="n">150</td><td class="n">5.25</td><td class="n">$97</td><td class="n">$60</td><td class="n">$157</td></tr>
+  <tr><td>Mediana (5–8 cuentas)</td><td class="n">600</td><td class="n">21.00</td><td class="n">$389</td><td class="n">$60</td><td class="n">$449</td></tr>
+  <tr><td>Grande (10–20 cuentas)</td><td class="n">2,000</td><td class="n">70.00</td><td class="n">$1,295</td><td class="n">$60</td><td class="n">$1,355</td></tr>
+</table>
+<p style="font-size:8.6pt;color:var(--muted)">* Servicio en un contenedor pequeño de Azure (México Central) con monitoreo y respaldo: ≈ US$160/mes repartidos
+entre 50 clientes. Excluye soporte y comercialización.</p>
+
+<h3>7.3 Edición Completa: lo que paga el cliente a su proveedor</h3>
+<p>El cliente paga la misma tarifa por token a Anthropic o, con Microsoft Foundry, a través de su facturación de Azure
+(las tarifas de Claude en Foundry son las de lista de Anthropic). Con el cuadro anterior: ≈ US$21 al mes para 600 páginas.
+Las sugerencias con Azure OpenAI dependen del modelo desplegado.</p>
+</section>
+
+<!-- ============================== 8. PRECIOS ============================== -->
+<section class="salto">
+<h2>8. Precios sugeridos y partners</h2>
+<p>Precios en pesos mexicanos más IVA. Son una propuesta para validar con los primeros clientes y partners.</p>
+
+<h3>8.1 Lite (suscripción mensual, IA incluida)</h3>
+<table>
+  <tr><th>Plan</th><th class="n">Páginas incluidas</th><th class="n">Precio público</th><th class="n">Costo estimado</th><th class="n">Margen bruto</th></tr>
+  <tr><td>Esencial</td><td class="n">150</td><td class="n">$1,490</td><td class="n">$157</td><td class="n">89 %</td></tr>
+  <tr><td>Profesional</td><td class="n">600</td><td class="n">$3,490</td><td class="n">$449</td><td class="n">87 %</td></tr>
+  <tr><td>Corporativo</td><td class="n">2,000</td><td class="n">$7,900</td><td class="n">$1,355</td><td class="n">83 %</td></tr>
+  <tr><td>Página excedente</td><td class="n">—</td><td class="n">$3.00</td><td class="n">$0.65</td><td class="n">78 %</td></tr>
+</table>
+<ul>
+  <li>Precio por empresa (RFC) de Business Central. Anual con 2 meses de regalo (paga 10).</li>
+  <li>Prueba de 30 días con 100 páginas.</li>
+  <li>El margen cubre soporte, mantenimiento y riesgo de tipo de cambio; revisar precios si el dólar supera $21.</li>
+</ul>
+
+<h3>8.2 Completa (licencia anual + implementación)</h3>
+<table>
+  <tr><th>Concepto</th><th class="n">Precio público</th><th>Incluye</th></tr>
+  <tr><td>Licencia anual</td><td class="n">$69,900</td><td>Un tenant de Business Central, hasta 5 empresas; actualizaciones y soporte por correo.</td></tr>
+  <tr><td>Empresa adicional</td><td class="n">$9,900 / año</td><td>—</td></tr>
+  <tr><td>Implementación en sitio</td><td class="n">desde $45,000</td><td>3 a 5 días: instalación, cuentas y CLABE, reglas y cuentas contables, niveles de aprobación, permisos, conexión con su IA, capacitación y primer cierre acompañado.</td></tr>
+  <tr><td>IA</td><td class="n">del cliente</td><td>Ver sección 7.3.</td></tr>
+</table>
+
+<h3>8.3 Partners</h3>
+<table>
+  <tr><th>Modalidad</th><th>Descuento o comisión</th><th>Ejemplo</th></tr>
+  <tr><td>Reventa Lite</td><td>25 % sobre precio público (30 % desde 10 clientes activos)</td><td>Profesional: el partner paga $2,618 y cobra $3,490</td></tr>
+  <tr><td>Reventa Completa</td><td>20 % sobre la licencia; la implementación la cotiza el partner certificado</td><td>Licencia: el partner paga $55,920</td></tr>
+  <tr><td>Referido</td><td>15 % del primer año de suscripción</td><td>Corporativo anual: $11,850</td></tr>
+</table>
+<p>Requisitos para partner: certificación de un día (gratuita), primer cliente acompañado por KOSMOS y soporte de primer nivel
+a cargo del partner.</p>
+</section>
+
+<!-- ============================== 9. ROADMAP ============================== -->
+<section class="salto">
+<h2>9. Hoja de ruta</h2>
+<table>
+  <tr><th>Fase</th><th>Módulo</th><th>Alcance</th></tr>
+  <tr><td><span class="chip ok">v1 · listo</span></td><td>Bancos y tesorería</td><td>Lectura de PDF, validación, conciliación con humano en el ciclo, aprobaciones, protección de datos bancarios, bitácora, API de movimientos esperados.</td></tr>
+  <tr><td><span class="chip cyan">v2</span></td><td>CFDI y descarga masiva del SAT</td><td>Descarga masiva de CFDI emitidos y recibidos y metadatos; validación de estatus; vínculo con proveedores y documentos.</td></tr>
+  <tr><td><span class="chip cyan">v2</span></td><td>Cuentas por pagar</td><td>Factura de proveedor contra orden de compra y recepción (tres vías), con hallazgos y su fundamento.</td></tr>
+  <tr><td><span class="chip violet">v3</span></td><td>Cobranza y complementos de pago</td><td>Aplicación de cobros del estado de cuenta a facturas y propuesta de REP.</td></tr>
+  <tr><td><span class="chip violet">v3</span></td><td>Compras</td><td>Lectura de cotizaciones y facturas no CFDI (importaciones).</td></tr>
+  <tr><td><span class="chip gold">v4</span></td><td>Copiloto del director de finanzas</td><td>Preguntas en lenguaje natural sobre flujo, cierre y riesgos, con cola de acciones aprobables.</td></tr>
+</table>
+
+<h3>9.1 Descarga masiva de CFDI: sí, en la fase 2</h3>
+<ul>
+  <li><strong>La e.Firma nunca sale del cliente.</strong> Se guarda cifrada en Business Central y las solicitudes al servicio web de descarga masiva del SAT se firman ahí mismo (firma XML nativa de BC).</li>
+  <li>Los XML se descargan del SAT directo a Business Central. En Lite, KOSMOS no recibe la e.Firma ni los XML; sólo, si el cliente lo pide, el texto de un CFDI para clasificarlo, sin guardarlo.</li>
+  <li>Aplica igual a Lite y Completa. Requiere validar límites y horarios del servicio del SAT en el piloto.</li>
+</ul>
+</section>
+
+<!-- ============================== 10. OPERACIÓN ============================== -->
+<section class="salto">
+<h2>10. Operación del servicio</h2>
+<table>
+  <tr><th>Variable</th><th>Uso</th></tr>
+  <tr><td class="mono">ANTHROPIC_API_KEY</td><td>Llave de la cuenta de KOSMOS en Anthropic (en Key Vault, nunca en el repositorio).</td></tr>
+  <tr><td class="mono">KOSMOS_LICENCIAS</td><td>Archivo JSON de licencias: cliente, tenant, hash de la llave, plan, páginas, excedente y vigencia.</td></tr>
+  <tr><td class="mono">KOSMOS_USO</td><td>Archivo de métricas (sólo metadatos) para facturar el mes.</td></tr>
+  <tr><td class="mono">KOSMOS_ADDR</td><td>Dirección de escucha (de fábrica 127.0.0.1:8090, detrás de Caddy con HTTPS).</td></tr>
+  <tr><td class="mono">KOSMOS_MODELO_LECTURA</td><td>Cambia el modelo de lectura sin recompilar (igual para SUGERENCIA y EXCEPCION).</td></tr>
+</table>
+<ul>
+  <li>Despliegue recomendado: contenedor en Azure México Central detrás de Caddy (HTTPS, HSTS, límite de 28 MB), secretos en Key Vault, registros a Log Analytics sin contenido de documentos.</li>
+  <li>Alta de cliente: generar llave aleatoria, guardar sólo su hash SHA-256 con el tenant de Entra del cliente, entregar la llave una sola vez.</li>
+  <li>Monitoreo: errores 502 de IA, tiempos de lectura, consumo por cliente contra su plan.</li>
+</ul>
+
+<h2>11. Puesta en marcha</h2>
+<ol>
+  <li>Instalar la extensión (Lite desde el enlace de KOSMOS; Completa la instala KOSMOS).</li>
+  <li>Abrir <strong>Configuración de KOSMOS Fiscal AI</strong> y seguir «Para empezar».</li>
+  <li>Capturar la llave y usar <strong>Probar conexión</strong>.</li>
+  <li>Capturar la CLABE en el campo IBAN de cada cuenta bancaria.</li>
+  <li>Asignar cuentas contables a las reglas de comisiones, IVA, intereses e ISR (con el contador).</li>
+  <li>Revisar niveles de aprobación y asignar permisos (<span class="mono">KFA ANALYST</span>, <span class="mono">KFA APPROVER</span>, <span class="mono">KFA BANK SENSITIVE</span>).</li>
+  <li>Subir el primer estado de cuenta desde la cuenta bancaria y revisar la cola.</li>
+</ol>
+
+<h2>12. Supuestos y pendientes de validar</h2>
+<ul>
+  <li>Las sugerencias de código agrupador del SAT en las reglas (118.01, 113.02, 701.10, 702.01) deben validarse con un contador.</li>
+  <li>Costos por página: medir en el piloto con estados de cuenta reales de al menos 5 bancos.</li>
+  <li>Precios: validar con 3 a 5 clientes y 2 partners antes de publicarlos.</li>
+  <li>La extensión aún no tiene pruebas automatizadas en Business Central (sólo compilación sin advertencias); se agregan antes del piloto.</li>
+  <li>Probar en un sandbox de Business Central con datos reales antes de producción.</li>
+</ul>
+</section>
+
+</body>
+</html>

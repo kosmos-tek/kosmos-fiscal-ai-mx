@@ -15,7 +15,7 @@ y propone con qué movimiento va cada renglón. Lo seguro se concilia solo; lo d
 | `bc-extension/` | Extensión AL (ediciones Completa y Lite) |
 | `servicio/` | Servicio KOSMOS Fiscal AI en Go para la edición Lite: lee el PDF con Claude y no guarda nada |
 | `brand/` | Logos oficiales KOSMOS TEK SOFTWARE y del producto |
-| `docs/` | Documentación funcional, técnica, costos y precios |
+| `docs/` | Documentación en PDF (`docs/KOSMOS-Fiscal-AI-MX-Documentacion.pdf`, fuente en `docs/fuente/`) y blog para kosmostek.com |
 | `tools/` | Compilación AL, generación de recursos y de logos |
 
 ## Arranque rápido (Business Central)
