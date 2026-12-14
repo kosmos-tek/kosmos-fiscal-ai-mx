@@ -50,6 +50,7 @@ gh workflow run "Business Central en contenedor" -f version=26.5 -f capturas=tru
 - Al final de la página, en **Artifacts**, descarga **resultados-business-central**:
   - `pruebas-al.xml`: resultado de las pruebas (formato xUnit).
   - `capturas/real-*.png`: capturas **reales** del cliente web.
+- La rama **`capturas-business-central`** guarda siempre los resultados y las capturas de la última corrida en `main`, para verlos en GitHub sin descargar nada.
 - Desde la terminal:
 
 ```bash
@@ -86,6 +87,7 @@ También puedes conectar VS Code (extensión AL Language) al contenedor para dep
 | «Crear el contenedor» tarda mucho | Descarga del artefacto (varios GB) | Es normal la primera vez de cada versión |
 | Falla al crear el contenedor por la imagen de Windows | La imagen genérica no coincide con el sistema del runner | Cambia `runs-on` a otra versión de Windows Server o actualiza BcContainerHelper |
 | Una prueba AL falla | Un cambio rompió una regla | Abre el paso «Correr las pruebas AL», busca la ✗ y el mensaje |
+| «The path for XUnitResultFileName … is not shared with the container» | El archivo de resultados debe estar en una carpeta compartida | Usa `C:\ProgramData\BcContainerHelper\Extensions\<contenedor>\` (el flujo ya lo hace) |
 | No hay capturas | El paso de capturas es «mejor esfuerzo» y no tumba el flujo | Revisa su log; el cliente web a veces tarda en abrir |
 
 ---
