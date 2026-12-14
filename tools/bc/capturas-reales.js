@@ -40,19 +40,32 @@ async function iniciarSesion(browser, locale) {
   }
 }
 
-// Marca el interruptor (no la etiqueta: abre la ayuda) y pulsa «Aceptar y continuar» en el marco que los tenga.
+// Marca la casilla «Leí y acepto…» y pulsa «Aceptar y continuar». Prueba varias formas y comprueba que el botón se habilite.
 async function aceptarTerminos(page) {
+  const nombre = /Leí y acepto/i;
   for (const f of page.frames()) {
-    const interruptor = f.locator('[role="switch"], input[type="checkbox"]').first();
-    if (!(await interruptor.count().catch(() => 0))) continue;
-    await interruptor.click({ timeout: 5000 }).catch(() => {});
-    await page.waitForTimeout(1500);
     const boton = f.getByRole("button", { name: "Aceptar y continuar" }).first();
-    if (await boton.count().catch(() => 0)) {
-      await page.screenshot({ path: path.join(salida, "real-01b-terminos-marcados.png") });
-      await boton.click({ timeout: 5000 }).catch(() => {});
-      return true;
+    if (!(await boton.count().catch(() => 0))) continue;
+    const intentos = [
+      () => f.getByRole("checkbox", { name: nombre }).first().click({ timeout: 4000 }),
+      () => f.getByRole("switch", { name: nombre }).first().click({ timeout: 4000 }),
+      () => f.getByLabel(nombre).first().check({ timeout: 4000, force: true }),
+      async () => { await f.getByText(nombre).first().click({ timeout: 4000 }); await page.keyboard.press("Escape"); await page.keyboard.press("Tab"); await page.keyboard.press("Space"); },
+    ];
+    for (const intento of intentos) {
+      await intento().catch(() => {});
+      await page.waitForTimeout(1500);
+      if (await boton.isEnabled().catch(() => false)) {
+        await page.screenshot({ path: path.join(salida, "real-01b-terminos-marcados.png") });
+        await boton.click({ timeout: 5000 });
+        return true;
+      }
     }
+    const html = await f.locator("body").evaluate((b) => {
+      const el = [...b.querySelectorAll("*")].find((x) => /Leí y acepto/.test(x.textContent || "") && x.children.length < 3);
+      return el ? (el.closest("[class]")?.parentElement?.parentElement?.outerHTML || el.outerHTML).slice(0, 2500) : "(no se encontró la casilla)";
+    }).catch((e) => "error: " + e.message);
+    console.log("HTML de la casilla:", html);
   }
   return false;
 }
