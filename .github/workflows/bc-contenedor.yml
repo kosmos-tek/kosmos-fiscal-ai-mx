@@ -115,6 +115,18 @@ jobs:
           npx --prefix tools/bc playwright install chromium
           node tools/bc/capturas-reales.js "http://localhost:8180/BC/" admin $env:BC_PWD resultados/capturas
 
+      - name: Registro de eventos del contenedor (si algo falló)
+        if: ${{ always() }}
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          Import-Module BcContainerHelper
+          Invoke-ScriptInBcContainer -containerName $env:CONTENEDOR -scriptblock {
+            Get-WinEvent -LogName Application -MaxEvents 400 |
+              Where-Object { $_.LevelDisplayName -in 'Error','Warning' -and $_.ProviderName -like '*Dynamics*' } |
+              Select-Object -First 8 | ForEach-Object { "[$($_.TimeCreated)] $($_.ProviderName) $($_.LevelDisplayName)"; ($_.Message -split "`n" | Select-Object -First 25) -join "`n"; '-----' }
+          }
+
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: resultados-business-central, path: resultados, if-no-files-found: ignore }

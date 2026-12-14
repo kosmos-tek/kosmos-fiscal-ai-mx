@@ -26,26 +26,32 @@ async function clicTexto(page, texto) {
   return false;
 }
 
-(async () => {
-  fs.mkdirSync(salida, { recursive: true });
-  const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, locale: "es-MX" });
+async function iniciarSesion(browser, locale) {
+  const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, ...(locale ? { locale } : {}) });
   await page.goto(base, { waitUntil: "domcontentloaded" });
   await page.fill("#UserName", usuario);
   await page.fill("#Password", clave);
-  // Espera a que termine el inicio de sesión (redirección fuera de SignIn) antes de navegar; si no, se pierde la sesión.
   await page.press("#Password", "Enter");
   try {
-    await page.waitForURL((u) => !/signin/i.test(u.toString()), { timeout: 120000 });
+    await page.waitForURL((u) => !/signin/i.test(u.toString()), { timeout: 90000 });
+    return page;
   } catch (e) {
-    await page.screenshot({ path: path.join(salida, "error-inicio.png") });
-    const aviso = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 400);
-    throw new Error(`No se pudo iniciar sesión. URL: ${page.url()} · Texto: ${aviso}`);
+    await page.screenshot({ path: path.join(salida, `error-inicio-${locale || "sin-idioma"}.png`) });
+    const aviso = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 200);
+    console.error(`Inicio de sesión fallido (idioma ${locale || "del sistema"}): ${aviso}`);
+    await page.close();
+    return null;
   }
+}
+
+(async () => {
+  fs.mkdirSync(salida, { recursive: true });
+  const browser = await chromium.launch();
+  const page = (await iniciarSesion(browser, "es-MX")) || (await iniciarSesion(browser, null));
+  if (!page) throw new Error("No se pudo iniciar sesión en el cliente web. Revisa el registro de eventos del contenedor (paso siguiente).");
   await page.waitForLoadState("networkidle", { timeout: 120000 }).catch(() => {});
   await page.waitForTimeout(8000);
   await page.screenshot({ path: path.join(salida, "real-00-inicio.png") });
-  if (/signin/i.test(page.url())) throw new Error("No se pudo iniciar sesión en el cliente web (sigue en la página de acceso).");
   for (const [id, nombre] of pantallas) {
     await page.goto(`${base}?page=${id}`, { waitUntil: "domcontentloaded" });
     await page.waitForLoadState("networkidle", { timeout: 90000 }).catch(() => {});
