@@ -157,4 +157,10 @@ python3 tools/bc/recursos_al.py                    # regenera prompt y esquema e
 BC_CACHE=.bc-cache tools/bc/compilar.sh            # compila Licencia empresarial y Suscripción
 cd tools/brand && npm install && node gen.js       # regenera logos
 node tools/docs/diseno-word.js                     # regenera el documento maestro en Word
+node tools/bc/maquetas.js                          # maquetas (simulación) de Business Central
+gh workflow run "Business Central en contenedor"   # pruebas AL y capturas reales (sin credenciales)
+gh workflow run "Business Central sandbox en línea" -f accion=probar   # sandbox con Entra
 ```
+
+Guía: `docs/business-central/GUIA-CONTENEDOR-Y-SANDBOX.md`. Nunca pidas ni guardes contraseñas en chat o código:
+el contenedor usa un usuario aleatorio de un solo uso y el sandbox una credencial federada de GitHub en Entra.
