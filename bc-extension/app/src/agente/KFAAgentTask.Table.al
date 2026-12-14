@@ -4,7 +4,7 @@
 /// </summary>
 table 50511 "KFA Agent Task"
 {
-    Caption = 'Tarea del agente';
+    Caption = 'Tarea del asistente';
     DataClassification = CustomerContent;
     DrillDownPageId = "KFA Agent Tasks";
     LookupPageId = "KFA Agent Tasks";
@@ -95,11 +95,11 @@ table 50511 "KFA Agent Task"
         }
         field(19; Feedback; Text[500])
         {
-            Caption = 'Corrección o instrucción para el agente';
+            Caption = 'Corrección o instrucción para el asistente';
         }
         field(20; "Executed Automatically"; Boolean)
         {
-            Caption = 'La hizo el agente solo';
+            Caption = 'La hizo el asistente solo';
         }
         field(21; "In Sample"; Boolean)
         {
@@ -117,6 +117,11 @@ table 50511 "KFA Agent Task"
         {
             Caption = 'Fecha límite';
         }
+        field(25; "Ready To Confirm"; Boolean)
+        {
+            Caption = 'Lista para confirmar';
+            ToolTip = 'Pasó el candado contable y la IA no tiene dudas. Sólo espera porque el proceso todavía está aprendiendo; se puede confirmar en bloque.';
+        }
     }
 
     keys
@@ -132,7 +137,7 @@ table 50511 "KFA Agent Task"
     end;
 
     var
-        NoDeleteErr: Label 'Las tareas del agente son parte de la bitácora y no se pueden borrar. Si ya no aplica, recházala con el motivo.';
+        NoDeleteErr: Label 'Las tareas del asistente son parte de la bitácora y no se pueden borrar. Si ya no aplica, recházala con el motivo.';
 
     procedure SetProposal(ProposalJson: JsonObject)
     var

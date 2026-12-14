@@ -1,7 +1,7 @@
 /// <summary>Autonomía ganada por proceso. El administrador fija límites; la autonomía la gana el agente con aciertos.</summary>
 page 50514 "KFA Autonomy"
 {
-    Caption = 'Autonomía del agente';
+    Caption = 'Autonomía del asistente';
     PageType = List;
     SourceTable = "KFA Autonomy";
     ApplicationArea = All;
@@ -42,7 +42,7 @@ page 50514 "KFA Autonomy"
                 field(TotalProposals; Rec."Total Proposals") { ToolTip = 'Propuestas decididas por personas.'; }
                 field(MaxAutoAmount; Rec."Max Auto Amount") { ToolTip = 'Arriba de este importe siempre decide una persona. 0 = sin límite.'; }
                 field(SamplePct; Rec."Sample %") { ToolTip = 'Porcentaje de lo automático que revisa el contador.'; }
-                field(AllowAutoGraduation; Rec."Allow Auto Graduation") { ToolTip = 'Si está apagado, el agente nunca pasa solo a automático.'; }
+                field(AllowAutoGraduation; Rec."Allow Auto Graduation") { ToolTip = 'Si está apagado, el asistente nunca pasa solo a automático.'; }
                 field(AIFingerprint; Rec."AI Fingerprint") { ToolTip = 'IA con la que se ganó la autonomía. Si cambias de IA, vuelve a aprender.'; }
                 field(LastChangeReason; Rec."Last Change Reason") { ToolTip = 'Motivo del último cambio.'; }
             }
@@ -56,7 +56,7 @@ page 50514 "KFA Autonomy"
             action(BackToLearning)
             {
                 Caption = 'Regresar a aprendizaje';
-                ToolTip = 'El agente vuelve a pedir confirmación de todo en este proceso.';
+                ToolTip = 'El asistente vuelve a pedir confirmación de todo en este proceso.';
                 Image = Undo;
 
                 trigger OnAction()

@@ -12,7 +12,7 @@ page 50517 "KFA Text Dialog"
             field(QuestionText; Question)
             {
                 Caption = 'Pregunta';
-                ToolTip = 'Lo que necesita saber el agente.';
+                ToolTip = 'Lo que necesita saber el asistente.';
                 Editable = false;
                 ShowCaption = false;
             }

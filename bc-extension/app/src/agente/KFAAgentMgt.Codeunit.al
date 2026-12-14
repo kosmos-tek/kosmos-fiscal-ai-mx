@@ -10,11 +10,11 @@ codeunit 50521 "KFA Agent Mgt"
 
     var
         NotWaitingErr: Label 'La tarea %1 no está esperando una decisión (está «%2»).', Comment = '%1 = tarea, %2 = estado';
-        FeedbackRequiredErr: Label 'Escribe qué estaba mal. El agente lo usa para no repetir el error.';
+        FeedbackRequiredErr: Label 'Escribe qué estaba mal. El asistente lo usa para no repetir el error.';
         NotSampleErr: Label 'La tarea %1 no está en el muestreo o ya se revisó.', Comment = '%1 = tarea';
-        CreatedTok: Label 'El agente creó la tarea (certeza %1 %).', Comment = '%1 = certeza';
+        CreatedTok: Label 'El asistente creó la tarea (certeza %1 %).', Comment = '%1 = certeza';
         GuardOkTok: Label 'El candado contable no encontró problemas.';
-        AutoTok: Label 'El agente lo hizo solo dentro de sus límites.';
+        AutoTok: Label 'El asistente lo hizo solo dentro de sus límites.';
         SampleTok: Label 'Entró al muestreo semanal del contador.';
         ConfirmedTok: Label 'Confirmada sin cambios.';
         ManualTok: Label 'Confirmada. Este proceso todavía no aplica solo: aplícalo en Business Central.';
@@ -85,8 +85,11 @@ codeunit 50521 "KFA Agent Mgt"
         AddStep(AgentTask."Entry No.", Enum::"KFA Step Kind"::Check, GuardOkTok);
         if DoubtReason <> '' then
             exit(NeedsAttention(AgentTask, DoubtReason));
-        if not Autonomy.CanAutoExecute(AgentTask.Process, AgentTask.Amount, AgentTask."Confidence %", Reason) then
+        if not Autonomy.CanAutoExecute(AgentTask.Process, AgentTask.Amount, AgentTask."Confidence %", Reason) then begin
+            // Todo está bien; sólo falta que el proceso se gane la autonomía: se puede confirmar en bloque.
+            AgentTask."Ready To Confirm" := true;
             exit(NeedsAttention(AgentTask, Reason));
+        end;
         AgentTask.Status := AgentTask.Status::Working;
         AgentTask.Modify();
         exit(true);
@@ -132,6 +135,26 @@ codeunit 50521 "KFA Agent Mgt"
             AddStep(AgentTask."Entry No.", Enum::"KFA Step Kind"::Human, ManualTok);
         Autonomy.RecordOutcome(AgentTask.Process, Enum::"KFA Task Outcome"::Confirmed);
         Audit.Log('TAREA_CONFIRMADA', AgentTask.TableCaption(), Format(AgentTask."Entry No."), AgentTask.Title);
+    end;
+
+    /// <summary>
+    /// Confirma de una vez las tareas seleccionadas que están listas (pasaron el candado y la IA no duda). Las demás se
+    /// saltan para revisarlas una por una. Cada confirmación se guarda por separado: si una falla, las anteriores quedan.
+    /// </summary>
+    procedure ConfirmReady(var AgentTask: Record "KFA Agent Task"; var Confirmed: Integer; var Skipped: Integer)
+    var
+        Task: Record "KFA Agent Task";
+    begin
+        if AgentTask.FindSet() then
+            repeat
+                Task.Get(AgentTask."Entry No.");
+                if Task."Ready To Confirm" and (Task.Status = Task.Status::"Needs Attention") then begin
+                    Confirm(Task);
+                    Commit();
+                    Confirmed += 1;
+                end else
+                    Skipped += 1;
+            until AgentTask.Next() = 0;
     end;
 
     /// <summary>La persona corrige (y aplica a mano o con la propuesta corregida). Reinicia la racha.</summary>
@@ -215,6 +238,7 @@ codeunit 50521 "KFA Agent Mgt"
 
     local procedure Decide(var AgentTask: Record "KFA Agent Task"; NewStatus: Enum "KFA Agent Task Status"; Outcome: Enum "KFA Task Outcome"; Feedback: Text)
     begin
+        AgentTask."Ready To Confirm" := false;
         AgentTask.Status := NewStatus;
         AgentTask.Outcome := Outcome;
         AgentTask.Feedback := CopyStr(Feedback, 1, MaxStrLen(AgentTask.Feedback));

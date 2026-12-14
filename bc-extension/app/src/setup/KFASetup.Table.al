@@ -167,7 +167,7 @@ table 50500 "KFA Setup"
         }
         field(63; "Agent User ID"; Code[50])
         {
-            Caption = 'Usuario del agente';
+            Caption = 'Usuario del asistente';
             DataClassification = EndUserIdentifiableInformation;
             TableRelation = User."User Name";
             ValidateTableRelation = false;

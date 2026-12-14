@@ -2,7 +2,7 @@
 enum 50507 "KFA Agent Process"
 {
     Extensible = false;
-    Caption = 'Proceso del agente';
+    Caption = 'Proceso del asistente';
 
     value(0; "Bank Statement") { Caption = 'Estados de cuenta y conciliación'; }
     value(1; "CFDI Audit") { Caption = 'Auditoría de CFDI contra la contabilidad'; }

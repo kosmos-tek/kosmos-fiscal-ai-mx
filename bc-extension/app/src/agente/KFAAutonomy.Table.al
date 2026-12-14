@@ -5,7 +5,7 @@
 /// </summary>
 table 50513 "KFA Autonomy"
 {
-    Caption = 'Autonomía del agente';
+    Caption = 'Autonomía del asistente';
     DataClassification = CustomerContent;
     DrillDownPageId = "KFA Autonomy";
     LookupPageId = "KFA Autonomy";

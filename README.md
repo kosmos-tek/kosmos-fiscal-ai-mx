@@ -31,7 +31,7 @@ Central, correo, WhatsApp, Telegram, Slack, Google Chat, Teams o el portal.
    sólo a quien puede cambiar cuentas bancarias.
 5. Desde la cuenta bancaria: **KOSMOS Fiscal AI → Subir estado de cuenta (PDF)**.
 6. Opcional: en **Canales de los aprobadores** registra el correo, WhatsApp o Telegram de cada aprobador, y revisa la
-   **Bandeja del agente** para confirmar o corregir lo que propone.
+   **Bandeja KOSMOS AI** para confirmar o corregir lo que propone.
 
 ## Desarrollo
 

@@ -64,7 +64,7 @@ page 50500 "KFA Setup"
                 Caption = 'Inteligencia artificial';
                 field(AIProvider; Rec."AI Provider")
                 {
-                    ToolTip = 'Servicio KOSMOS: la IA de KOSMOS TEK incluida en tu plan. Edición Completa: tu propia IA (Claude, OpenAI, Azure OpenAI, Gemini, Grok, Mistral, DeepSeek, una IA local en tu servidor u otra compatible). Cambiar de IA regresa al agente a aprendizaje.';
+                    ToolTip = 'Servicio KOSMOS: la IA de KOSMOS TEK incluida en tu plan. Licencia empresarial: tu propia IA (Claude, OpenAI, Azure OpenAI, Gemini, Grok, Mistral, DeepSeek, una IA local en tu servidor u otra compatible). Cambiar de IA regresa al asistente a aprendizaje.';
                     Visible = IsComplete;
 
                     trigger OnValidate()
@@ -239,10 +239,10 @@ page 50500 "KFA Setup"
             }
             group(AgentGroup)
             {
-                Caption = 'Agente y aprobaciones';
+                Caption = 'Asistente y aprobaciones';
                 field(AgentUserID; Rec."Agent User ID")
                 {
-                    ToolTip = 'Usuario con el que trabaja el agente (con el permiso KFA AGENT). Así sus movimientos se distinguen de los de las personas y nunca aprueba ni paga.';
+                    ToolTip = 'Usuario con el que trabaja el asistente (con el permiso KFA AGENT). Así sus movimientos se distinguen de los de las personas y nunca aprueba ni paga.';
                 }
                 field(RemoteApprovalsEnabled; Rec."Remote Approvals Enabled")
                 {
@@ -402,22 +402,22 @@ page 50500 "KFA Setup"
             }
             action(AgentTasks)
             {
-                Caption = 'Bandeja del agente';
-                ToolTip = 'Lo que el agente necesita que revises, con su certeza y el motivo de la duda.';
+                Caption = 'Bandeja KOSMOS AI';
+                ToolTip = 'Lo que el asistente necesita que revises, con su certeza y el motivo de la duda.';
                 Image = TaskList;
                 RunObject = page "KFA Agent Tasks";
             }
             action(Autonomy)
             {
-                Caption = 'Autonomía del agente';
-                ToolTip = 'Qué procesos ya hace solo el agente, con qué límites, y su porcentaje de aciertos.';
+                Caption = 'Autonomía del asistente';
+                ToolTip = 'Qué procesos ya hace solo el asistente, con qué límites, y su porcentaje de aciertos.';
                 Image = Setup;
                 RunObject = page "KFA Autonomy";
             }
             action(AccountGuards)
             {
                 Caption = 'Cuentas protegidas';
-                ToolTip = 'Cuentas que el agente nunca mueve directo (bancos, clientes, proveedores, IVA).';
+                ToolTip = 'Cuentas que el asistente nunca mueve directo (bancos, clientes, proveedores, IVA).';
                 Image = Lock;
                 RunObject = page "KFA Account Guards";
             }

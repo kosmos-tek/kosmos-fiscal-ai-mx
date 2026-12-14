@@ -25,12 +25,12 @@ codeunit 50519 "KFA Posting Guard"
         GLHeadingErr: Label 'La cuenta %1 es de mayor (no de registro).', Comment = '%1 = cuenta';
         GLBlockedErr: Label 'La cuenta %1 está bloqueada.', Comment = '%1 = cuenta';
         GLNoDirectErr: Label 'La cuenta %1 no permite registro directo; se mueve sólo con sus documentos.', Comment = '%1 = cuenta';
-        GLGuardedErr: Label 'La cuenta %1 está protegida para el agente (%2).', Comment = '%1 = cuenta, %2 = motivo';
+        GLGuardedErr: Label 'La cuenta %1 está protegida para el asistente (%2).', Comment = '%1 = cuenta, %2 = motivo';
         GLNewErr: Label 'La cuenta %1 no se ha usado en el último año. Una persona debe confirmar que es la correcta.', Comment = '%1 = cuenta';
         CustomerErr: Label 'El cliente %1 no existe o está bloqueado.', Comment = '%1 = cliente';
         VendorErr: Label 'El proveedor %1 no existe o está bloqueado.', Comment = '%1 = proveedor';
         BankErr: Label 'La cuenta bancaria %1 no existe o está bloqueada.', Comment = '%1 = banco';
-        AccountTypeErr: Label 'El agente sólo propone movimientos a cuentas contables, clientes, proveedores y bancos (renglón %1).', Comment = '%1 = renglón';
+        AccountTypeErr: Label 'El asistente sólo propone movimientos a cuentas contables, clientes, proveedores y bancos (renglón %1).', Comment = '%1 = renglón';
         NoAccountErr: Label 'El renglón %1 no tiene cuenta.', Comment = '%1 = renglón';
 
     /// <summary>Valida los renglones propuestos. ExpectedTotal = total del documento de origen (0 = no comparar).</summary>

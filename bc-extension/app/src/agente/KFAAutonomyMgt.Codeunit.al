@@ -8,11 +8,11 @@ codeunit 50520 "KFA Autonomy Mgt"
 
     var
         OffTok: Label 'El proceso está apagado.';
-        LearningTok: Label 'El agente está aprendiendo este proceso (%1 de %2 aciertos seguidos). Confirma o corrige para que aprenda.', Comment = '%1 = racha, %2 = requerida';
+        LearningTok: Label 'El asistente está aprendiendo este proceso (%1 de %2 aciertos seguidos). Confirma o corrige para que aprenda.', Comment = '%1 = racha, %2 = requerida';
         AmountTok: Label 'El importe %1 supera el máximo para hacerlo solo (%2).', Comment = '%1 = importe, %2 = máximo';
         ConfidenceTok: Label 'La certeza (%1 %) es menor a la requerida (%2 %).', Comment = '%1 = certeza, %2 = umbral';
-        AIChangedTok: Label 'Cambió la IA (%1 → %2): el agente vuelve a aprender con la nueva.', Comment = '%1 = anterior, %2 = nueva';
-        GraduatedTok: Label '%1 aciertos seguidos: el agente ya lo hace solo dentro de los límites.', Comment = '%1 = racha';
+        AIChangedTok: Label 'Cambió la IA (%1 → %2): el asistente vuelve a aprender con la nueva.', Comment = '%1 = anterior, %2 = nueva';
+        GraduatedTok: Label '%1 aciertos seguidos: el asistente ya lo hace solo dentro de los límites.', Comment = '%1 = racha';
         DemotedTok: Label 'Regresa a aprendizaje: %1', Comment = '%1 = motivo';
         FingerprintTok: Label '%1|%2', Locked = true;
 

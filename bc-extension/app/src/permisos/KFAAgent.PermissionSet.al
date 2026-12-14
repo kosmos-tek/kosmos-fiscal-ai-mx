@@ -5,7 +5,7 @@
 /// </summary>
 permissionset 50506 "KFA AGENT"
 {
-    Caption = 'KOSMOS Fiscal AI - agente (IA)';
+    Caption = 'KOSMOS Fiscal AI - asistente (IA)';
     Assignable = true;
     IncludedPermissionSets = "KFA VIEW";
     Permissions =

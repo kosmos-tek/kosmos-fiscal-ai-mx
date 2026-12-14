@@ -5,9 +5,9 @@ enum 50511 "KFA Step Kind"
     Caption = 'Tipo de paso';
 
     value(0; Info) { Caption = 'Información'; }
-    value(1; Action) { Caption = 'Acción del agente'; }
+    value(1; Action) { Caption = 'Acción del asistente'; }
     value(2; Check) { Caption = 'Validación'; }
     value(3; Attention) { Caption = 'Necesita a una persona'; }
     value(4; Human) { Caption = 'Decisión de una persona'; }
-    value(5; Instruction) { Caption = 'Instrucción al agente'; }
+    value(5; Instruction) { Caption = 'Instrucción al asistente'; }
 }

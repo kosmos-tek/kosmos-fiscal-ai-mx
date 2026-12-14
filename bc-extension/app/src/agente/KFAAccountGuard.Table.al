@@ -4,7 +4,7 @@
 /// </summary>
 table 50514 "KFA Account Guard"
 {
-    Caption = 'Cuenta protegida del agente';
+    Caption = 'Cuenta protegida del asistente';
     DataClassification = CustomerContent;
     DrillDownPageId = "KFA Account Guards";
     LookupPageId = "KFA Account Guards";

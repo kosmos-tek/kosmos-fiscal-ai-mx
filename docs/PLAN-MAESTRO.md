@@ -37,7 +37,7 @@ Del diseño de los agentes de Business Central tomamos lo que funciona. Todo lo 
 |---|---|---|
 | El agente es un usuario con permisos propios | Sí | Permiso `KFA AGENT`: propone y prepara, nunca aprueba, paga ni toca bancos |
 | Tareas con línea de tiempo | Sí | `KFA Agent Task` y `KFA Agent Task Step` (como la guía de una paquetería) |
-| «Necesita tu atención» y confirmar | Sí | Bandeja del agente: Confirmar, Corregir, Rechazar, Dar instrucción |
+| «Necesita tu atención» y confirmar | Sí | Bandeja KOSMOS AI: Confirmar, Corregir, Rechazar, Dar instrucción |
 | Instrucciones en lenguaje natural | Sí | «Dar instrucción» y reglas en español |
 | Filtro de relevancia de correos y adjuntos | Sí | Buzón único (siguiente fase): sólo procesa lo que es de su módulo |
 | No registra: deja documentos sin registrar | Sí (CxP) | Igual, y además el **candado contable** |
@@ -120,7 +120,7 @@ Está en `KFA Posting Guard`. Se ejecuta antes de crear cualquier diario y es de
 | 11 | Antifraude | Cambio de CLABE por correo, pagos duplicados, proveedor fantasma, compras partidas, prueba de Benford | Después |
 | 12 | Cierre mensual autónomo | Tipo de cambio de Banxico, revaluación, provisiones, depreciación, balanza previa | Después |
 | 13 | Pedidos de venta desde correo o WhatsApp | La OC en PDF del cliente se convierte en pedido | Después |
-| 14 | CFO virtual | Preguntas en lenguaje natural desde Business Central, WhatsApp, Slack, Google Chat o Teams (MCP / API) | Después |
+| 14 | Asistente de Dirección Financiera (antes «Asistente de Dirección Financiera») | Preguntas en lenguaje natural desde Business Central, WhatsApp, Slack, Google Chat o Teams (MCP / API) | Después |
 | 15 | Compras e inventario predictivo | Rotación, temporada (Buen Fin, diciembre) y tiempos reales de cada proveedor; sugiere OC | Después |
 | 16 | Simulador del SAT y expediente de materialidad | Discrepancia fiscal, deducciones sin pago y defensa ante el 69-B | Después |
 | 17 | Alta de proveedores con IA | Constancia de situación fiscal, opinión 32-D y titularidad de la CLABE | Después |
@@ -147,7 +147,7 @@ Está en `KFA Posting Guard`. Se ejecuta antes de crear cualquier diario y es de
 | Páginas de estados de cuenta | 300 | 900 | 2,500 |
 | Facturas de proveedor | 200 | 600 | 2,000 |
 | CFDI auditados (descarga masiva incluida) | 1,500 | 5,000 | 15,000 |
-| Consultas al CFO virtual | 100 | 300 | 1,000 |
+| Consultas al Asistente de Dirección Financiera | 100 | 300 | 1,000 |
 | KOSMOS Impuestos por RFC (Hoja de Ayuda, DIOT, contabilidad electrónica, NIF, 69-B) | ✓ | ✓ | ✓ |
 | **Precio al mes + IVA** | **$12,900** | **$26,900** | **$52,900** |
 
@@ -157,7 +157,7 @@ Está en `KFA Posting Guard`. Se ejecuta antes de crear cualquier diario y es de
   - página: $4;
   - factura de proveedor: $4;
   - CFDI auditado: $0.40;
-  - consulta al CFO virtual: $6.
+  - consulta al Asistente de Dirección Financiera: $6.
 - **Paquete de evento:** 1,000 tickets por $2,990, válido 12 meses.
 - **RFC adicional:** $3,490.
 - **Pago anual:** 2 meses gratis.
@@ -202,7 +202,7 @@ Está en `KFA Posting Guard`. Se ejecuta antes de crear cualquier diario y es de
   funcionan on-premises.
 - **Convivimos con ellos.** Si el cliente usa el agente de cuentas por pagar de Microsoft, nuestra auditoría de CFDI
   revisa sus borradores.
-- **MCP sólo de lectura (fase 3)** para el CFO virtual, desde el servicio Go. En on-premises se instala en el servidor
+- **MCP sólo de lectura (fase 3)** para el Asistente de Dirección Financiera, desde el servicio Go. En on-premises se instala en el servidor
   del cliente. Nunca registra ni paga.
 - **Nombre frente al cliente**: «Bandeja KOSMOS AI», no «agente» (por decidir).
 

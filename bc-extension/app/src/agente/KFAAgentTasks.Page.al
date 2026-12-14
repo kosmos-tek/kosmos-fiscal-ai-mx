@@ -1,7 +1,7 @@
-/// <summary>Bandeja del agente: sólo excepciones. Confirma, corrige, rechaza o dale una instrucción para que siga.</summary>
+/// <summary>Bandeja KOSMOS AI (motor del asistente): sólo excepciones. Confirma, corrige, rechaza o dale una instrucción para que siga.</summary>
 page 50512 "KFA Agent Tasks"
 {
-    Caption = 'Bandeja del agente';
+    Caption = 'Bandeja KOSMOS AI';
     PageType = List;
     SourceTable = "KFA Agent Task";
     SourceTableView = sorting("Entry No.") order(descending);
@@ -16,15 +16,16 @@ page 50512 "KFA Agent Tasks"
             repeater(Tasks)
             {
                 field(EntryNo; Rec."Entry No.") { ToolTip = 'Número de tarea.'; }
-                field(Process; Rec.Process) { ToolTip = 'Proceso del agente.'; }
+                field(Process; Rec.Process) { ToolTip = 'Proceso del asistente.'; }
                 field(Status; Rec.Status)
                 {
                     ToolTip = 'Estado de la tarea.';
                     StyleExpr = StatusStyle;
                 }
-                field(Title; Rec.Title) { ToolTip = 'Qué propone el agente.'; }
+                field(Title; Rec.Title) { ToolTip = 'Qué propone el asistente.'; }
                 field(Amount; Rec.Amount) { ToolTip = 'Importe involucrado.'; }
-                field(Confidence; Rec."Confidence %") { ToolTip = 'Qué tan seguro está el agente.'; }
+                field(Confidence; Rec."Confidence %") { ToolTip = 'Qué tan seguro está el asistente.'; }
+                field(ReadyToConfirm; Rec."Ready To Confirm") { }
                 field(DoubtReason; Rec."Doubt Reason") { ToolTip = 'Por qué necesita a una persona.'; }
                 field(Reasoning; Rec.Reasoning) { ToolTip = 'Por qué lo propone, en español.'; }
                 field(SourceReference; Rec."Source Reference") { ToolTip = 'Documento de origen.'; }
@@ -45,7 +46,7 @@ page 50512 "KFA Agent Tasks"
             action(ConfirmTask)
             {
                 Caption = 'Confirmar';
-                ToolTip = 'La propuesta es correcta tal cual. Cuenta como acierto del agente.';
+                ToolTip = 'La propuesta es correcta tal cual. Cuenta como acierto del asistente.';
                 Image = Approve;
                 Enabled = IsWaiting;
 
@@ -57,10 +58,29 @@ page 50512 "KFA Agent Tasks"
                     CurrPage.Update(false);
                 end;
             }
+            action(ConfirmSelected)
+            {
+                Caption = 'Confirmar las listas seleccionadas';
+                ToolTip = 'Confirma de una vez las tareas seleccionadas que pasaron el candado contable y en las que la IA no duda. Las demás se quedan para revisarlas una por una. Cada una cuenta como acierto.';
+                Image = ApprovalSetup;
+
+                trigger OnAction()
+                var
+                    Task: Record "KFA Agent Task";
+                    AgentMgt: Codeunit "KFA Agent Mgt";
+                    Confirmed: Integer;
+                    Skipped: Integer;
+                begin
+                    CurrPage.SetSelectionFilter(Task);
+                    AgentMgt.ConfirmReady(Task, Confirmed, Skipped);
+                    Message(BulkDoneMsg, Confirmed, Skipped);
+                    CurrPage.Update(false);
+                end;
+            }
             action(CorrectTask)
             {
                 Caption = 'Corregir';
-                ToolTip = 'Escribe qué estaba mal. El agente regresa a aprender en este proceso.';
+                ToolTip = 'Escribe qué estaba mal. El asistente regresa a aprender en este proceso.';
                 Image = EditLines;
                 Enabled = IsWaiting;
 
@@ -90,7 +110,7 @@ page 50512 "KFA Agent Tasks"
             action(Instruct)
             {
                 Caption = 'Dar instrucción';
-                ToolTip = 'Dile al agente qué hacer para que siga, por ejemplo «el proveedor correcto es el 30012».';
+                ToolTip = 'Dile al asistente qué hacer para que siga, por ejemplo «el proveedor correcto es el 30012».';
                 Image = Comment;
                 Enabled = IsWaiting;
 
@@ -105,7 +125,7 @@ page 50512 "KFA Agent Tasks"
             action(SampleOk)
             {
                 Caption = 'Muestreo: correcta';
-                ToolTip = 'Revisaste lo que el agente hizo solo y está bien.';
+                ToolTip = 'Revisaste lo que el asistente hizo solo y está bien.';
                 Image = Completed;
                 Enabled = IsSample;
 
@@ -120,7 +140,7 @@ page 50512 "KFA Agent Tasks"
             action(SampleWrong)
             {
                 Caption = 'Muestreo: incorrecta';
-                ToolTip = 'Lo que el agente hizo solo está mal: se revierte y el proceso regresa a aprendizaje.';
+                ToolTip = 'Lo que el asistente hizo solo está mal: se revierte y el proceso regresa a aprendizaje.';
                 Image = Undo;
                 Enabled = IsSample;
 
@@ -138,7 +158,7 @@ page 50512 "KFA Agent Tasks"
             action(Steps)
             {
                 Caption = 'Línea de tiempo';
-                ToolTip = 'Qué hizo el agente paso a paso, qué validó y quién decidió.';
+                ToolTip = 'Qué hizo el asistente paso a paso, qué validó y quién decidió.';
                 Image = History;
                 RunObject = page "KFA Agent Task Steps";
                 RunPageLink = "Task Entry No." = field("Entry No.");
@@ -147,6 +167,7 @@ page 50512 "KFA Agent Tasks"
         area(Promoted)
         {
             actionref(Confirm_Promoted; ConfirmTask) { }
+            actionref(ConfirmSelected_Promoted; ConfirmSelected) { }
             actionref(Correct_Promoted; CorrectTask) { }
             actionref(Reject_Promoted; RejectTask) { }
             actionref(Instruct_Promoted; Instruct) { }
@@ -161,6 +182,11 @@ page 50512 "KFA Agent Tasks"
             Caption = 'Necesitan tu atención';
             Filters = where(Status = filter("Needs Attention" | "Waiting Approval"));
         }
+        view(Ready)
+        {
+            Caption = 'Listas para confirmar';
+            Filters = where(Status = const("Needs Attention"), "Ready To Confirm" = const(true));
+        }
         view(Sample)
         {
             Caption = 'Muestreo pendiente';
@@ -168,7 +194,7 @@ page 50512 "KFA Agent Tasks"
         }
         view(Automatic)
         {
-            Caption = 'Hechas por el agente';
+            Caption = 'Hechas por el asistente';
             Filters = where("Executed Automatically" = const(true));
         }
     }
@@ -186,7 +212,8 @@ page 50512 "KFA Agent Tasks"
         IsSample: Boolean;
         CorrectionLbl: Label '¿Qué estaba mal?';
         RejectLbl: Label '¿Por qué la rechazas?';
-        InstructionLbl: Label '¿Qué debe hacer el agente?';
+        BulkDoneMsg: Label 'Confirmadas: %1. Se quedaron para revisar una por una: %2.', Comment = '%1 = confirmadas, %2 = saltadas';
+        InstructionLbl: Label '¿Qué debe hacer el asistente?';
 
     local procedure AskText(Question: Text): Text
     var

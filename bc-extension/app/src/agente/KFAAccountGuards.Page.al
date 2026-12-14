@@ -1,7 +1,7 @@
 /// <summary>Cuentas que el agente nunca mueve directo.</summary>
 page 50515 "KFA Account Guards"
 {
-    Caption = 'Cuentas protegidas del agente';
+    Caption = 'Cuentas protegidas del asistente';
     PageType = List;
     SourceTable = "KFA Account Guard";
     ApplicationArea = All;
