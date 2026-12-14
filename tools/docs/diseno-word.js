@@ -132,7 +132,7 @@ c.push(H1("4. Decisiones clave"),
     ["Términos y condiciones obligatorios: sin aceptarlos no se puede continuar", "Decidido"],
     ["No construir sobre los agentes de Microsoft: motor propio de propuestas en AL que funciona on-premises (sección 8)", "Recomendado"],
     ["**Asistentes, no puestos virtuales**: nada de «CFO, contralor, contador o tesorero virtual». Se llaman «Asistente de…» y la bandeja «Bandeja KOSMOS AI» (sección 7.6)", "Decidido"],
-    ["MCP sólo de lectura para el Asistente de Dirección Financiera (antes «Asistente de Dirección Financiera»), en fase 3 (sección 8)", "Recomendado"],
+    ["MCP sólo de lectura para el Asistente de Dirección Financiera, en fase 3 (sección 8)", "Recomendado"],
     ["Precios de la Licencia empresarial (sección 5.3)", "Por decidir"],
     ["Compilación aparte para BC 21–25 on-premises", "Por decidir"],
   ], [7360, 2000]),
@@ -280,11 +280,16 @@ c.push(H1("7. Motor de propuestas (el «agente» de KOSMOS)"),
     ["Asistente de Tesorería", "Tesorero: flujo de efectivo, propuesta de pagos, layouts"],
     ["Asistente de Control Interno", "Contralor: antifraude, muestreo, bitácora"],
     ["Asistente de Gastos", "Empleados y CxP: tickets, facturas y reembolsos"],
-    ["Asistente de Dirección Financiera", "Director de finanzas: preguntas en lenguaje natural (antes «CFO virtual»)"],
+    ["Asistente de Administración", "Gerente administrativo (en muchas empresas reporta al director de finanzas): alta y expediente de proveedores, contratos y vencimientos, seguros, activos fijos, compras de servicios, expediente de materialidad y control de gastos"],
+    ["Asistente de Dirección Financiera", "Director de finanzas: preguntas en lenguaje natural sobre todo lo anterior"],
   ], [3600, 5760]),
+  P("El **Asistente de Administración** agrupa los módulos 16, 17 y 18 (materialidad, alta de proveedores, contratos y activos fijos) más los vencimientos (contratos, pólizas de seguro, licencias, arrendamientos) con avisos a tiempo. Igual que los demás: propone y prepara, una persona aprueba, y gana autonomía proceso por proceso."),
   P("Mensaje comercial: **«Tu equipo deja de capturar y se dedica a decidir.»**"),
   H2("7.7 El asistente como usuario"),
-  P("El motor trabaja con un usuario propio y el permiso `KFA AGENT`: propone y prepara, pero **no aprueba, no paga y no toca datos bancarios sensibles**."),
+  P("El motor trabaja con el permiso `KFA AGENT`: propone y prepara, pero **no aprueba, no paga y no toca datos bancarios sensibles**."),
+  B("**No consume una licencia de Business Central.** Corre en la cola de proyectos con el usuario que la programó. En línea se puede usar una aplicación de Microsoft Entra (usuario de aplicación, servicio a servicio), que no consume licencia. En on-premises, un usuario de sistema existente."),
+  B("**El «usuario del asistente» de la configuración es opcional e informativo**: sirve para que la bitácora diga quién hizo qué. `CreateTask` sólo crea un registro en la Bandeja KOSMOS AI; no crea usuarios."),
+  B("**Los agentes de Microsoft son otra cosa**: usuarios de agente que consumen créditos de Copilot. No los necesitamos."),
 );
 
 // 8
@@ -550,7 +555,36 @@ c.push(H1("Anexo A. Datos técnicos"),
   ], [4600, 4760]),
   H2("Objetos de Business Central"),
   P("Prefijo KFA, rango 50500–50599, BC 26.5 o superior (runtime 15). Versión actual de la extensión: 1.1.0.0. Archivos: `KOSMOS TEK_KOSMOS Fiscal AI MX_Empresarial_<versión>.app` y `…_Suscripcion_<versión>.app`."),
+
+  H2("Pruebas AL (app de pruebas)"),
+  P("`bc-extension/test/`: 4 codeunits y 26 pruebas (candado contable, autonomía, Bandeja KOSMOS AI y confirmación en bloque, términos). Compilan sin advertencias; se ejecutan en un contenedor de Business Central (CI) o en un sandbox."),
 );
+
+// Anexo B: maquetas
+{
+  const dir = path.join(__dirname, "..", "..", "docs", "business-central", "maquetas");
+  const pantallas = [
+    ["fai-09-proceso", "Recorrido de una propuesta"],
+    ["fai-01-bandeja", "Bandeja KOSMOS AI con «Confirmar las listas seleccionadas»"],
+    ["fai-02-linea-de-tiempo", "Línea de tiempo de una tarea"],
+    ["fai-03-terminos", "Términos y condiciones al primer uso"],
+    ["fai-04-autonomia", "Autonomía del asistente"],
+    ["fai-05-configuracion", "Configuración"],
+    ["fai-06-deepseek", "Aviso y consentimiento de DeepSeek"],
+    ["fai-07-estado-de-cuenta", "Estado de cuenta leído con IA"],
+    ["fai-08-canales", "Canales de los aprobadores"],
+  ].filter(([n]) => fs.existsSync(path.join(dir, n + ".png")));
+  if (pantallas.length) {
+    c.push(H1("Anexo B. Maquetas de Business Central"),
+      P("**Simulaciones**, no capturas reales: se generan con `node tools/bc/maquetas.js` a partir de los captions y acciones del código AL, con datos de ejemplo. Se reemplazan por capturas reales cuando haya sandbox o contenedor."));
+    for (const [n, titulo] of pantallas) {
+      const png = fs.readFileSync(path.join(dir, n + ".png"));
+      const w = png.readUInt32BE(16), h = png.readUInt32BE(20);
+      const ancho = 620, alto = Math.round((h / w) * ancho);
+      c.push(H3(titulo), new Paragraph({ children: [new ImageRun({ type: "png", data: png, transformation: { width: ancho, height: Math.min(alto, 820) } })], spacing: { after: 200 } }));
+    }
+  }
+}
 
 // ---------- documento ----------
 const doc = new Document({

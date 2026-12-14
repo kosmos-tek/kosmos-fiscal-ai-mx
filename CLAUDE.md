@@ -9,14 +9,14 @@ el estado de cada módulo y el modelo comercial están en `docs/PLAN-MAESTRO.md`
 
 - Un **agente contable y fiscal mexicano** dentro de Business Central (en línea y on-premises).
 - Empieza por los estados de cuenta: lee PDF de cualquier banco y concilia.
-- Le siguen la auditoría de CFDI, cuentas por pagar, cobranza y complementos de pago, gastos, cierre, Asistente de Dirección Financiera (antes «Asistente de Dirección Financiera») y más.
+- Le siguen la auditoría de CFDI, cuentas por pagar, cobranza y complementos de pago, gastos, cierre, Asistente de Dirección Financiera y más.
 - **Humano en el ciclo**: la IA propone; el código verifica; una persona decide lo que el agente todavía no se ha ganado.
 - Se integra con KOSMOS Gastos-Reembolso, KOSMOS Nómina y KOSMOS Impuestos mediante API.
 
 ## 2. Ediciones (un solo código)
 
 **Nombres de funciones**: siempre «Asistente de…» (Contable, Fiscal, Cuentas por Pagar, Cobranza, Tesorería,
-Control Interno, Gastos, Dirección Financiera) y «Bandeja KOSMOS AI». **Nunca** «CFO/contralor/contador/tesorero
+Control Interno, Gastos, Administración, Dirección Financiera) y «Bandeja KOSMOS AI». **Nunca** «CFO/contralor/contador/tesorero
 virtual» ni «agente» en textos al cliente: el asistente trabaja para la persona, no la sustituye.
 
 **Nombres hacia el cliente**: «Suscripción» y «Licencia empresarial». **Nunca digas «Lite» ni «Completa» a un cliente.**

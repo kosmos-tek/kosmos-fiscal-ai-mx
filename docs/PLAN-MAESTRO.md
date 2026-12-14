@@ -120,11 +120,13 @@ Está en `KFA Posting Guard`. Se ejecuta antes de crear cualquier diario y es de
 | 11 | Antifraude | Cambio de CLABE por correo, pagos duplicados, proveedor fantasma, compras partidas, prueba de Benford | Después |
 | 12 | Cierre mensual autónomo | Tipo de cambio de Banxico, revaluación, provisiones, depreciación, balanza previa | Después |
 | 13 | Pedidos de venta desde correo o WhatsApp | La OC en PDF del cliente se convierte en pedido | Después |
-| 14 | Asistente de Dirección Financiera (antes «Asistente de Dirección Financiera») | Preguntas en lenguaje natural desde Business Central, WhatsApp, Slack, Google Chat o Teams (MCP / API) | Después |
+| 14 | Asistente de Dirección Financiera | Preguntas en lenguaje natural desde Business Central, WhatsApp, Slack, Google Chat o Teams (MCP / API) | Después |
 | 15 | Compras e inventario predictivo | Rotación, temporada (Buen Fin, diciembre) y tiempos reales de cada proveedor; sugiere OC | Después |
 | 16 | Simulador del SAT y expediente de materialidad | Discrepancia fiscal, deducciones sin pago y defensa ante el 69-B | Después |
 | 17 | Alta de proveedores con IA | Constancia de situación fiscal, opinión 32-D y titularidad de la CLABE | Después |
 | 18 | Comercio exterior, activos fijos, intercompañías, contratos y reporte para el consejo | — | Después |
+
+**Asistente de Administración** (en muchas empresas reporta al director de finanzas): agrupa 16, 17 y 18 más vencimientos de contratos, seguros, licencias y arrendamientos, compras de servicios y control de gastos. Propone y prepara; una persona aprueba.
 
 ## 7. Modelo comercial (interno, entre socios)
 

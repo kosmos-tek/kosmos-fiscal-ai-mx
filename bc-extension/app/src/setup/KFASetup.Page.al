@@ -242,7 +242,7 @@ page 50500 "KFA Setup"
                 Caption = 'Asistente y aprobaciones';
                 field(AgentUserID; Rec."Agent User ID")
                 {
-                    ToolTip = 'Usuario con el que trabaja el asistente (con el permiso KFA AGENT). Así sus movimientos se distinguen de los de las personas y nunca aprueba ni paga.';
+                    ToolTip = 'Opcional. El asistente no necesita licencia propia: trabaja en la cola de proyectos con el usuario que la programó. En línea puedes usar una aplicación de Microsoft Entra (no consume licencia) con el permiso KFA AGENT para que sus movimientos se distingan de los de las personas. Nunca aprueba ni paga.';
                 }
                 field(RemoteApprovalsEnabled; Rec."Remote Approvals Enabled")
                 {

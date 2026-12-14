@@ -1,0 +1,25 @@
+{
+  "id": "b7e1c9a4-2f5d-4c3b-9a8e-1d6f0e4a7c52",
+  "name": "KOSMOS Fiscal AI MX - Pruebas",
+  "publisher": "KOSMOS TEK",
+  "version": "1.1.0.0",
+  "brief": "Pruebas automáticas de KOSMOS Fiscal AI MX (no se instala en producción).",
+  "description": "Pruebas automáticas de KOSMOS Fiscal AI MX: candado contable, autonomía ganada, bandeja de propuestas, términos y condiciones y bitácora. Parte de KOSMOS TEK Software Grupo.",
+  "privacyStatement": "https://www.kosmostek.com/privacidad",
+  "EULA": "https://www.kosmostek.com/terminos",
+  "help": "https://www.kosmostek.com/fiscal-ai",
+  "url": "https://www.kosmostek.com",
+  "logo": "",
+  "dependencies": [
+    { "id": "5d2b8c1e-7a43-4f6e-9b1d-3c9e0a6f4d21", "name": "KOSMOS Fiscal AI MX", "publisher": "KOSMOS TEK", "version": "1.1.0.0" },
+    { "id": "dd0be2ea-f733-4d65-bb34-a28f4624fb14", "name": "Library Assert", "publisher": "Microsoft", "version": "26.0.0.0" }
+  ],
+  "screenshots": [],
+  "platform": "26.0.0.0",
+  "application": "26.0.0.0",
+  "idRanges": [ { "from": 50600, "to": 50649 } ],
+  "resourceExposurePolicy": { "allowDebugging": false, "allowDownloadingSource": false, "includeSourceInSymbolFile": false },
+  "runtime": "15.0",
+  "target": "Cloud",
+  "features": [ "NoImplicitWith" ]
+}
