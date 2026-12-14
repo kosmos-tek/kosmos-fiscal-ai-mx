@@ -65,6 +65,7 @@ jobs:
           Write-Host "BcContainerHelper $((Get-Module BcContainerHelper).Version)"
 
       - name: Crear el contenedor (BC México, sandbox)
+        timeout-minutes: 35
         shell: pwsh
         run: |
           Import-Module BcContainerHelper
@@ -77,7 +78,7 @@ jobs:
           Write-Host "Artefacto: $url"
           New-BcContainer -accept_eula -accept_outdated -containerName $env:CONTENEDOR -artifactUrl $url `
             -auth NavUserPassword -Credential $cred -updateHosts `
-            -includeTestToolkit -includeTestFrameworkOnly -memoryLimit 8G -EnableTaskScheduler:$false
+            -includeTestToolkit -includeTestFrameworkOnly -memoryLimit 8G
 
       - name: Instalar la extensión y la app de pruebas
         shell: pwsh
@@ -90,6 +91,7 @@ jobs:
           Get-BcContainerAppInfo -containerName $env:CONTENEDOR -tenantSpecificProperties | Where-Object Publisher -eq 'KOSMOS TEK' | Format-Table Name, Version, IsInstalled
 
       - name: Correr las pruebas AL
+        timeout-minutes: 20
         shell: pwsh
         run: |
           Import-Module BcContainerHelper
