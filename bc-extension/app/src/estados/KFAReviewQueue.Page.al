@@ -197,7 +197,10 @@ page 50508 "KFA Review Queue"
         ConfidenceStyle: Text;
 
     trigger OnOpenPage()
+    var
+        TermsMgt: Codeunit "KFA Terms Mgt";
     begin
+        TermsMgt.EnsureAccepted();
         if Rec.GetFilter(Status) = '' then
             Rec.SetFilter(Status, '%1|%2|%3', Rec.Status::Open, Rec.Status::Proposed, Rec.Status::"Pending Approval");
     end;

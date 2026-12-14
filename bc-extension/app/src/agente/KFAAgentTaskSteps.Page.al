@@ -21,4 +21,11 @@ page 50513 "KFA Agent Task Steps"
             }
         }
     }
+
+    trigger OnOpenPage()
+    var
+        TermsMgt: Codeunit "KFA Terms Mgt";
+    begin
+        TermsMgt.EnsureAccepted();
+    end;
 }

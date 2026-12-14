@@ -22,6 +22,7 @@ import (
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/ia"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/licencias"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/medidor"
+	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/terminos"
 )
 
 const (
@@ -45,6 +46,10 @@ type Servidor struct {
 	Canales      *aprobaciones.Despachador
 	URLPublica   string // https://fiscal-ai.kosmostek.com: base de los enlaces /a/{token}
 
+	// Términos y condiciones: sin una aceptación de TerminosMinima (AAAA-MM) o posterior, los módulos no responden.
+	Terminos       *terminos.Almacen
+	TerminosMinima string
+
 	mu      sync.Mutex
 	enCurso map[string]int
 	mux     *http.ServeMux
@@ -57,6 +62,8 @@ func Nuevo(m ia.Motor, l *licencias.Registro, med *medidor.Medidor, log *slog.Lo
 	s.mux.HandleFunc("POST /v1/conciliacion/sugerir", s.conLicencia("bancos", s.sugerir))
 	s.mux.HandleFunc("GET /v1/uso", s.conLicencia("", s.uso))
 	s.mux.HandleFunc("GET /v1/licencia", s.conLicencia("", s.licencia))
+	s.mux.HandleFunc("GET /v1/terminos", s.conLicencia("", s.estadoTerminos))
+	s.mux.HandleFunc("POST /v1/terminos/aceptar", s.conLicencia("", s.aceptarTerminos))
 	s.mux.HandleFunc("POST /v1/aprobaciones", s.conLicencia("aprobaciones", s.crearAprobacion))
 	s.mux.HandleFunc("GET /v1/aprobaciones/decisiones", s.conLicencia("aprobaciones", s.decisiones))
 	s.mux.HandleFunc("POST /v1/aprobaciones/confirmar", s.conLicencia("aprobaciones", s.confirmarDecisiones))
@@ -121,6 +128,10 @@ func (s *Servidor) conLicencia(modulo string, h manejador) http.HandlerFunc {
 		}
 		if modulo != "" && !lic.Permite(modulo) {
 			s.error(w, 403, "MODULO_NO_CONTRATADO", "Tu plan no incluye este módulo ("+modulo+"). Pide a KOSMOS TEK activarlo.", map[string]any{"modulo": modulo})
+			return
+		}
+		if modulo != "" && s.Terminos != nil && !s.Terminos.Vigente(lic.Tenant, s.TerminosMinima) {
+			s.error(w, 403, "TERMINOS_PENDIENTES", "Antes de usar KOSMOS Fiscal AI MX hay que aceptar los términos y condiciones vigentes. Abre KOSMOS Fiscal AI en Business Central y acéptalos.", map[string]any{"versionMinima": s.TerminosMinima})
 			return
 		}
 		h(w, r, lic)

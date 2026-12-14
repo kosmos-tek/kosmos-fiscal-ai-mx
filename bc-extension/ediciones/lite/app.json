@@ -30,5 +30,8 @@
   "target": "Cloud",
   "features": [
     "NoImplicitWith"
+  ],
+  "resourceFolders": [
+    "recursos"
   ]
 }

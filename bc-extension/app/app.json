@@ -4,7 +4,7 @@
   "publisher": "KOSMOS TEK",
   "version": "1.1.0.0",
   "brief": "Lee con IA estados de cuenta PDF de cualquier banco mexicano y concilia en Business Central con revisión humana.",
-  "description": "KOSMOS Fiscal AI MX (parte de KOSMOS TEK Software Grupo), edición Completa: el cliente elige y administra su propia IA (Claude directo o en Microsoft Foundry; Azure OpenAI para sugerencias). Lee estados de cuenta PDF, valida que cuadren, concilia con reglas y umbrales de certeza, pide revisión humana cuando no está seguro, protege los datos bancarios sensibles y deja todo en una bitácora encadenada.",
+  "description": "KOSMOS Fiscal AI MX (parte de KOSMOS TEK Software Grupo), licencia empresarial: tu empresa elige y administra su propia IA (Claude, Microsoft Foundry, OpenAI, Azure OpenAI, Gemini, Grok, Mistral, una IA local u otra compatible). Agente contable y fiscal que lee estados de cuenta PDF, valida que cuadren, concilia y propone asientos que pasan por un candado contable; pide revisión humana cuando no está seguro, permite aprobar por correo, WhatsApp, Telegram, Slack, Google Chat, Teams o Business Central, protege los datos bancarios sensibles y deja todo en una bitácora encadenada.",
   "privacyStatement": "https://www.kosmostek.com/privacidad",
   "EULA": "https://www.kosmostek.com/terminos",
   "help": "https://www.kosmostek.com/fiscal-ai",
@@ -33,5 +33,8 @@
   "target": "Cloud",
   "features": [
     "NoImplicitWith"
+  ],
+  "resourceFolders": [
+    "recursos"
   ]
 }

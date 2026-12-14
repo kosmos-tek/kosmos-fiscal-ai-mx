@@ -90,4 +90,11 @@ page 50509 "KFA Audit Log"
             actionref(Verify_Promoted; Verify) { }
         }
     }
+
+    trigger OnOpenPage()
+    var
+        TermsMgt: Codeunit "KFA Terms Mgt";
+    begin
+        TermsMgt.EnsureAccepted();
+    end;
 }

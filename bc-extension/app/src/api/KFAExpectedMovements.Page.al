@@ -62,4 +62,11 @@ page 50510 "KFA Expected Movements"
             }
         }
     }
+
+    trigger OnOpenPage()
+    var
+        TermsMgt: Codeunit "KFA Terms Mgt";
+    begin
+        TermsMgt.EnsureAccepted();
+    end;
 }

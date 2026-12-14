@@ -7,6 +7,7 @@ codeunit 50505 "KFA AI Reader"
     Access = Internal;
 
     var
+        TermsMgt: Codeunit "KFA Terms Mgt";
 #if KOSMOS_COMPLETA
         SuggestPromptTxt: Label 'Eres el asistente de conciliación bancaria de KOSMOS Fiscal AI. Recibes un renglón del estado de cuenta y una lista de candidatos (movimientos contables abiertos, pagos esperados de nómina o de gastos). Elige el candidato que corresponde al renglón sólo si la evidencia es clara: importe, fecha cercana, referencia, RFC o nombre del tercero. Si dudas, no elijas: deja candidato vacío y explica qué falta. Una persona revisará tu propuesta antes de aplicarla. La razón va en español de México, en una o dos frases, citando la evidencia.', Locked = true;
         SuggestSchemaTok: Label '{"type":"object","additionalProperties":false,"required":["candidato","confianza","razon"],"properties":{"candidato":{"type":"string"},"confianza":{"type":"integer"},"razon":{"type":"string"}}}', Locked = true;
@@ -26,6 +27,7 @@ codeunit 50505 "KFA AI Reader"
 #endif
         Json: Codeunit "KFA Json";
     begin
+        TermsMgt.EnsureAccepted();
         Setup.GetRecordOnce();
         case Setup."AI Provider" of
             Setup."AI Provider"::"KOSMOS Service":
@@ -61,6 +63,7 @@ codeunit 50505 "KFA AI Reader"
         CandidatesText: Text;
 #endif
     begin
+        TermsMgt.EnsureAccepted();
         Setup.GetRecordOnce();
         case Setup."AI Provider" of
             Setup."AI Provider"::"KOSMOS Service":

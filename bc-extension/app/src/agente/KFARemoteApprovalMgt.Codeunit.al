@@ -175,6 +175,7 @@ codeunit 50522 "KFA Remote Approval Mgt"
         RemoteApproval: Record "KFA Remote Approval";
         ApprovalEntry: Record "KFA Approval Entry";
         Json: Codeunit "KFA Json";
+        TermsMgt: Codeunit "KFA Terms Mgt";
         Response: JsonObject;
         Decisions: JsonArray;
         Decision: JsonToken;
@@ -182,6 +183,9 @@ codeunit 50522 "KFA Remote Approval Mgt"
         Applied: JsonArray;
         RelayId: Text;
     begin
+        // Sin términos aceptados no se procesa nada (la cola de proyectos lo vuelve a intentar en 5 minutos).
+        if not TermsMgt.IsAcceptedByAnyone() then
+            exit;
         if not TryGetDecisions(Response) then
             exit;
         if not GetArray(Response, 'decisiones', Decisions) then

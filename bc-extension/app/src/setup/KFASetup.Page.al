@@ -155,9 +155,28 @@ page 50500 "KFA Setup"
                         UpdateState();
                     end;
                 }
+                field(DeepSeekWarning; DeepSeekWarningTxt)
+                {
+                    Caption = 'Aviso';
+                    ToolTip = 'KOSMOS TEK no recomienda DeepSeek. Su uso es decisión y responsabilidad de tu empresa en todo momento.';
+                    Editable = false;
+                    MultiLine = true;
+                    Style = Unfavorable;
+                    Visible = UsesDeepSeek;
+                }
                 field(DataOutsideMXConsent; Rec."Data Outside MX Consent")
                 {
-                    ToolTip = 'DeepSeek procesa la información fuera de México. Sólo actívalo si tu empresa lo aceptó por escrito; queda registrado quién y cuándo.';
+                    ToolTip = 'KOSMOS TEK no recomienda DeepSeek: guarda y procesa la información en servidores en China. Sólo actívalo si tu empresa lo decidió por escrito; queda registrado quién y cuándo. Puedes quitar el consentimiento cuando quieras y deja de usarse en ese momento.';
+                    Visible = UsesDeepSeek;
+                }
+                field(ConsentBy; Rec."Consent By")
+                {
+                    ToolTip = 'Quién dio el consentimiento para usar DeepSeek.';
+                    Visible = UsesDeepSeek;
+                }
+                field(ConsentAt; Rec."Consent At")
+                {
+                    ToolTip = 'Cuándo se dio el consentimiento para usar DeepSeek.';
                     Visible = UsesDeepSeek;
                 }
                 field(AzureOpenAIEndpoint; Rec."Azure OpenAI Endpoint")
@@ -442,6 +461,7 @@ page 50500 "KFA Setup"
         UsesAzure: Boolean;
         UsesCompatible: Boolean;
         UsesDeepSeek: Boolean;
+        DeepSeekWarningTxt: Label 'KOSMOS TEK no recomienda DeepSeek. Guarda y procesa tu información en servidores en China y su uso es decisión y responsabilidad exclusiva de tu empresa en todo momento (términos y condiciones, cláusula 4).';
         LoadedMsg: Label 'Listo. Se cargó la configuración inicial. Revisa los niveles de aprobación y captura la llave de la IA.';
         ResetQst: Label '¿Restablecer umbrales, modelos y direcciones a los valores de fábrica?';
         AdminMsg: Label 'Tienes KFA ADMIN en esta empresa.';
@@ -451,7 +471,10 @@ page 50500 "KFA Setup"
         StoredTok: Label '••••••••', Locked = true;
 
     trigger OnOpenPage()
+    var
+        TermsMgt: Codeunit "KFA Terms Mgt";
     begin
+        TermsMgt.EnsureAccepted();
         Rec.GetRecordOnce();
         UpdateState();
     end;

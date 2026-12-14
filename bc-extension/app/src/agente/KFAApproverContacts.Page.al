@@ -23,4 +23,11 @@ page 50516 "KFA Approver Contacts"
             }
         }
     }
+
+    trigger OnOpenPage()
+    var
+        TermsMgt: Codeunit "KFA Terms Mgt";
+    begin
+        TermsMgt.EnsureAccepted();
+    end;
 }

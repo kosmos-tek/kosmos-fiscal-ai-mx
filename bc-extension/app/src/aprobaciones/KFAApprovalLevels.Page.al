@@ -41,4 +41,11 @@ page 50503 "KFA Approval Levels"
             }
         }
     }
+
+    trigger OnOpenPage()
+    var
+        TermsMgt: Codeunit "KFA Terms Mgt";
+    begin
+        TermsMgt.EnsureAccepted();
+    end;
 }

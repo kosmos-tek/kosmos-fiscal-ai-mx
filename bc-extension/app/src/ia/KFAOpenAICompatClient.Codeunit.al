@@ -16,7 +16,7 @@ codeunit 50524 "KFA OpenAI Compat Client"
         SchemaInPromptTok: Label '%1\n\nResponde sólo con un objeto JSON que cumpla este esquema: %2', Locked = true;
         NoConfigErr: Label 'Faltan la dirección o el modelo de tu IA en Configuración de KOSMOS Fiscal AI.';
         NoKeyErr: Label 'Falta la llave de tu IA en Configuración de KOSMOS Fiscal AI.';
-        NoConsentErr: Label 'DeepSeek procesa la información fuera de México. Para usarlo, un administrador debe aceptar el consentimiento en la configuración, o elige otro proveedor.';
+        NoConsentErr: Label 'KOSMOS TEK no recomienda DeepSeek: guarda y procesa la información en servidores en China. Su uso es decisión y responsabilidad de tu empresa; para usarlo, un administrador debe dar el consentimiento en la configuración. Si no, elige otro proveedor.';
         CannotReadErr: Label 'Este proveedor no lee PDF completos de forma confiable. Para leer estados de cuenta usa Claude, OpenAI o el servicio KOSMOS; este proveedor se queda para sugerencias.';
         CallFailedErr: Label 'No se pudo conectar con tu IA (%1). Revisa la dirección y tu conexión.', Comment = '%1 = detalle técnico';
         ApiErr: Label 'Tu IA respondió %1: %2', Comment = '%1 = código HTTP, %2 = mensaje';

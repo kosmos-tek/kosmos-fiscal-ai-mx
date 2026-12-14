@@ -1,0 +1,48 @@
+TÉRMINOS Y CONDICIONES DE USO · KOSMOS FISCAL AI MX
+Versión 2026-12 · vigente desde el 14 dic 2026
+KOSMOS TEK SOFTWARE · Parte de KOSMOS TEK Software Grupo
+
+Para usar KOSMOS Fiscal AI MX necesitas aceptar estos términos. Si no los aceptas, no podrás continuar. Cada persona usuaria los acepta una vez por versión; guardamos quién, cuándo, desde qué empresa y la huella digital del texto que leyó.
+
+1. Qué es
+KOSMOS Fiscal AI MX es una extensión de Microsoft Dynamics 365 Business Central con inteligencia artificial (IA) que lee documentos, propone registros contables, conciliaciones, clasificaciones y acciones fiscales, y las deja listas para que una persona las revise. "Tu empresa" es el cliente que contrató; "KOSMOS TEK" es el proveedor del software.
+
+2. La IA propone; tu equipo decide
+a) La IA puede equivocarse. Sus propuestas no sustituyen el criterio de tu contador, contralor, tesorero, abogado ni de las personas responsables de cuentas por pagar y por cobrar.
+b) Los importes, impuestos y retenciones los calcula el sistema con reglas fijas a partir de los documentos de origen, y todo asiento pasa por validaciones contables antes de prepararse. Aun así, la revisión y el registro final son responsabilidad de tu empresa.
+c) La automatización ("autonomía") de cada proceso empieza apagada, se gana con aciertos medidos y tu empresa la puede retirar en cualquier momento. Si tu empresa decide activarla o ampliar sus límites, lo hace bajo su responsabilidad.
+d) Tu empresa es responsable de sus registros contables, declaraciones, pagos, timbrado y del cumplimiento de sus obligaciones fiscales.
+
+3. Proveedor de IA
+a) Suscripción: KOSMOS TEK elige y administra el proveedor y el modelo de IA; su costo está incluido en el plan, con las cuotas y excedentes contratados.
+b) Licencia empresarial: tu empresa elige, contrata y paga directamente su proveedor de IA, y aplican los términos de ese proveedor. KOSMOS TEK no responde por la disponibilidad, el costo, el tratamiento de datos ni los resultados de un proveedor que tu empresa eligió.
+
+4. DeepSeek
+KOSMOS TEK NO RECOMIENDA usar DeepSeek. Su uso es a discreción y bajo la responsabilidad exclusiva de tu empresa en todo momento. Según su propia política de privacidad, DeepSeek guarda y procesa la información en servidores en China, con reglas de protección de datos y de acceso de autoridades distintas a las de México. Sólo funciona si un administrador de tu empresa otorga el consentimiento expreso en la configuración; queda registrado quién y cuándo, y puede retirarse en cualquier momento, con efecto inmediato.
+
+5. Datos y privacidad
+a) En la Suscripción, el servicio de KOSMOS TEK procesa los documentos sólo en memoria y no guarda tus PDF, XML, e.Firma ni movimientos. Guarda únicamente metadatos de uso para facturar el plan, las solicitudes de aprobación (sin el contenido del documento) y la evidencia de aceptación de estos términos.
+b) Los proveedores de IA pueden procesar la información fuera de México (por ejemplo, en Estados Unidos). Al aceptar, tu empresa autoriza esa transferencia sólo para prestar el servicio.
+c) KOSMOS TEK trata los datos personales como encargado por cuenta de tu empresa, conforme a la legislación mexicana de protección de datos personales. Tu empresa es la responsable frente a los titulares.
+d) Las llaves de IA, contraseñas y la e.Firma se guardan cifradas dentro de Business Central y nunca se muestran. Tu empresa custodia su e.Firma y autoriza cada uso para la descarga masiva del SAT.
+
+6. Aprobaciones fuera de Business Central
+Los enlaces de aprobación por correo, WhatsApp, Telegram, Slack, Google Chat, Teams o portal son personales, sirven una sola vez y vencen. No los reenvíes. Tu empresa es responsable de que cada destino pertenezca a la persona aprobadora. Los cambios de cuentas bancarias nunca se aprueban fuera de Business Central.
+
+7. Licencia de uso y propiedad intelectual
+KOSMOS TEK otorga a tu empresa una licencia de uso no exclusiva e intransferible. KOSMOS TEK instala y actualiza la extensión; no entrega el código fuente ni el archivo de la aplicación. Queda prohibido copiar, descompilar, hacer ingeniería inversa, ceder, sublicenciar o usar el software para otras empresas o RFC no contratados.
+
+8. Pago, cuotas y suspensión (Suscripción)
+Las cuotas del plan son mensuales y no se acumulan. Si hay adeudo, KOSMOS TEK puede suspender todos o algunos módulos después de avisar al administrador. La suspensión no borra ni modifica los datos de tu empresa en Business Central; al pagar, el servicio se reactiva.
+
+9. Mantenimiento (Licencia empresarial)
+El mantenimiento es opcional e incluye nuevas versiones de Business Central, cambios del SAT y soporte. Sin mantenimiento, KOSMOS TEK no garantiza que la extensión siga funcionando después de una actualización de Business Central o de un cambio en las reglas del SAT.
+
+10. Responsabilidad
+La responsabilidad total de KOSMOS TEK se limita a lo que tu empresa pagó en los últimos 12 meses. KOSMOS TEK no responde por multas, recargos, actualizaciones, créditos fiscales, deducciones rechazadas ni pérdidas derivadas de registros, pagos o decisiones que tu empresa revisó, aprobó o automatizó.
+
+11. Cambios a estos términos
+KOSMOS TEK avisará de cualquier cambio con 30 días de anticipación. Cada nueva versión debe aceptarse de nuevo para seguir usando el sistema.
+
+12. Ley aplicable
+Estos términos se rigen por las leyes de los Estados Unidos Mexicanos. Cualquier controversia se resuelve ante los tribunales de la Ciudad de México.

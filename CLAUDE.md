@@ -77,7 +77,17 @@ Son nombres internos del código.
 - **Bitácora** `KFA Audit Entry`: sólo inserción, encadenada por SHA-256. Las tareas del agente no se borran.
 - **Privacidad (Suscripción)**: el servicio no guarda PDF, XML, e.Firma ni movimientos; sólo mide uso por tenant.
   Los registros nunca incluyen contenido del documento.
-- **DeepSeek**: exige el consentimiento de que los datos salen de México, y queda registrado quién lo dio y cuándo.
+- **DeepSeek**: KOSMOS **no lo recomienda** (guarda y procesa en servidores en China). Su uso es a discreción y bajo
+  responsabilidad del cliente en todo momento.
+  - Exige el consentimiento de un administrador, revocable.
+  - Queda registrado quién y cuándo, en la configuración y en la bitácora.
+  - La configuración muestra un aviso mientras esté seleccionado.
+- **Términos y condiciones obligatorios** (`KFA Terms Mgt`):
+  - Cada persona los acepta una vez por versión al abrir cualquier página KFA; sin aceptarlos no continúa.
+  - Evidencia de sólo inserción en `KFA Terms Acceptance` (con huella SHA-256 del texto) y en la bitácora.
+  - El servicio responde 403 `TERMINOS_PENDIENTES` mientras nadie del tenant acepte `KOSMOS_TERMINOS_MINIMA`.
+  - El texto está en `bc-extension/app/recursos/terminos-es-MX.txt`. Al cambiarlo, sube `VersionTok` y la mínima del
+    servicio.
 - **Secretos**: `IsolatedStorage`, `[NonDebuggable]` y `SecretText`. Nunca en código, en `app.json` ni en el
   repositorio.
 - **Configuración simple**: `KFA Defaults.Load` corre al instalar, al actualizar y con el botón «Cargar configuración
@@ -123,6 +133,7 @@ Son nombres internos del código.
 | `KOSMOS_URL_PUBLICA` | URL base de los enlaces `/a/{token}` |
 | `KOSMOS_APROBACIONES` | Archivo de solicitudes (por defecto `/var/lib/kosmos-fiscal/aprobaciones.json`) |
 | `KOSMOS_TELEGRAM_TOKEN` | Bot de Telegram |
+| `KOSMOS_TERMINOS`, `KOSMOS_TERMINOS_MINIMA` | Evidencia de aceptación de términos (por defecto `/var/lib/kosmos-fiscal/terminos.json`) y versión mínima (`2026-12`) |
 | `KOSMOS_WHATSAPP_TOKEN`, `KOSMOS_WHATSAPP_TELEFONO_ID`, `KOSMOS_WHATSAPP_PLANTILLA` | WhatsApp Cloud API (plantilla aprobada por Meta) |
 
 - **Licencias**: se recargan cada minuto.
@@ -141,4 +152,5 @@ cd servicio && go test -race ./...                 # servicio
 python3 tools/bc/recursos_al.py                    # regenera prompt y esquema en AL
 BC_CACHE=.bc-cache tools/bc/compilar.sh            # compila Licencia empresarial y Suscripción
 cd tools/brand && npm install && node gen.js       # regenera logos
+node tools/docs/diseno-word.js                     # regenera el documento maestro en Word
 ```

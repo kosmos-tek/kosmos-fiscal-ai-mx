@@ -15,6 +15,7 @@ codeunit 50506 "KFA Service Client"
         DecisionsPathTok: Label '/v1/aprobaciones/decisiones', Locked = true;
         ConfirmPathTok: Label '/v1/aprobaciones/confirmar', Locked = true;
         CancelPathTok: Label '/v1/aprobaciones/cancelar', Locked = true;
+        TermsPathTok: Label '/v1/terminos/aceptar', Locked = true;
         BearerTok: Label 'Bearer %1', Locked = true;
         TenantHeaderTok: Label 'X-Kosmos-Tenant', Locked = true;
         NoLicenseErr: Label 'Falta la llave de licencia de KOSMOS Fiscal AI. Captúrala en Configuración de KOSMOS Fiscal AI (te la da KOSMOS TEK al contratar).';
@@ -83,6 +84,14 @@ codeunit 50506 "KFA Service Client"
         Body.Add('ids', Ids);
         Body.WriteTo(BodyText);
         Send('POST', ConfirmPathTok, BodyText);
+    end;
+
+    procedure AcceptTerms(Body: JsonObject)
+    var
+        BodyText: Text;
+    begin
+        Body.WriteTo(BodyText);
+        Send('POST', TermsPathTok, BodyText);
     end;
 
     procedure CancelApproval(Reference: Text)

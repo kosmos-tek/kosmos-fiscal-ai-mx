@@ -190,16 +190,20 @@ table 50500 "KFA Setup"
         }
         field(72; "Data Outside MX Consent"; Boolean)
         {
-            Caption = 'Acepto que mis datos se procesen fuera de México';
+            Caption = 'Acepto que DeepSeek procese mis datos en China';
 
             trigger OnValidate()
+            var
+                Audit: Codeunit "KFA Audit";
             begin
                 "Consent By" := '';
                 "Consent At" := 0DT;
                 if "Data Outside MX Consent" then begin
                     "Consent By" := CopyStr(UserId(), 1, MaxStrLen("Consent By"));
                     "Consent At" := CurrentDateTime();
-                end;
+                    Audit.Log(ConsentGivenTok, TableCaption(), Format("AI Provider"), ConsentGivenTxt);
+                end else
+                    Audit.Log(ConsentWithdrawnTok, TableCaption(), Format("AI Provider"), ConsentWithdrawnTxt);
             end;
         }
         field(73; "Consent By"; Code[50])
@@ -237,6 +241,10 @@ table 50500 "KFA Setup"
     }
 
     var
+        ConsentGivenTok: Label 'CONSENTIMIENTO_DEEPSEEK', Locked = true;
+        ConsentWithdrawnTok: Label 'CONSENTIMIENTO_RETIRADO', Locked = true;
+        ConsentGivenTxt: Label 'Consentimiento para que DeepSeek procese datos en China (no recomendado por KOSMOS TEK).', Locked = true;
+        ConsentWithdrawnTxt: Label 'Se retiró el consentimiento para usar DeepSeek.', Locked = true;
         HttpsRequiredErr: Label 'La dirección debe empezar con https://. Business Central sólo habla con servicios cifrados.';
         LicenseKeyTok: Label 'KFA-LICENCIA', Locked = true;
         ClaudeKeyTok: Label 'KFA-CLAUDE', Locked = true;

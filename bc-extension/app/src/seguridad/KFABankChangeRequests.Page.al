@@ -145,4 +145,11 @@ page 50511 "KFA Bank Change Requests"
         Rec."Requested By" := CopyStr(UserId(), 1, MaxStrLen(Rec."Requested By"));
         Rec."Requested At" := CurrentDateTime();
     end;
+
+    trigger OnOpenPage()
+    var
+        TermsMgt: Codeunit "KFA Terms Mgt";
+    begin
+        TermsMgt.EnsureAccepted();
+    end;
 }

@@ -53,7 +53,7 @@ S_MIN=$(simbolos "$BC_MIN"); S_ULT=$(simbolos "$BC_ULTIMA")
 
 # Edición Lite: mismo código, otro app.json (sin KOSMOS_COMPLETA) y sin los recursos de IA.
 mkdir -p "$TMP/lite"
-cp -r "$RAIZ/bc-extension/app/src" "$RAIZ/bc-extension/app/logo" "$TMP/lite/"
+cp -r "$RAIZ/bc-extension/app/src" "$RAIZ/bc-extension/app/logo" "$RAIZ/bc-extension/app/recursos" "$TMP/lite/"
 cp "$RAIZ/bc-extension/ediciones/lite/app.json" "$TMP/lite/app.json"
 
 COMPLETA="$DIST/KOSMOS TEK_KOSMOS Fiscal AI MX_Empresarial_$VERSION.app"

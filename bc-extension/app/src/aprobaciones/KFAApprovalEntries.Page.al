@@ -148,7 +148,10 @@ page 50504 "KFA Approval Entries"
         IsPending: Boolean;
 
     trigger OnOpenPage()
+    var
+        TermsMgt: Codeunit "KFA Terms Mgt";
     begin
+        TermsMgt.EnsureAccepted();
         Rec.SetRange(Status, Rec.Status::Pending);
     end;
 

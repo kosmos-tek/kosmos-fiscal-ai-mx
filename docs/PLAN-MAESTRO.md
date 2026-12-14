@@ -1,7 +1,8 @@
 # KOSMOS Fiscal AI MX · Plan maestro
 
 > Documento interno de KOSMOS TEK (socios). Parte de KOSMOS TEK Software Grupo.
-> Fecha: 14 dic 2026. Aprobado para construir.
+> Fecha: 14 dic 2026. Aprobado para construir. El documento completo (Word) es
+> `docs/KOSMOS-Fiscal-AI-MX-Diseno-de-la-solucion.docx`, generado con `node tools/docs/diseno-word.js`.
 
 ## 1. Idea en una frase
 
@@ -104,7 +105,8 @@ Está en `KFA Posting Guard`. Se ejecuta antes de crear cualquier diario y es de
 |---|---|---|---|
 | 0 | Núcleo del agente | Tareas, candado contable, autonomía, muestreo, bitácora, permisos | Hecho |
 | 0 | Aprobaciones multicanal | Correo, WhatsApp, Telegram, Slack, Google Chat, Teams y portal | Hecho |
-| 0 | Multi-IA | Servicio KOSMOS; licencia empresarial con Claude, OpenAI, Azure, Gemini, Grok, Mistral, DeepSeek (con consentimiento), local u otra | Hecho |
+| 0 | Multi-IA | Servicio KOSMOS; licencia empresarial con Claude, OpenAI, Azure, Gemini, Grok, Mistral, DeepSeek (**no recomendado**, a discreción del cliente y con consentimiento), local u otra | Hecho |
+| 0 | Términos y condiciones obligatorios | Cada persona los acepta por versión; sin aceptarlos no se continúa; evidencia en BC y en el servicio | Hecho |
 | 1 | Bancos | Lee PDF de todas las cuentas; detecta depósitos sin capturar; propone qué hacer con las diferencias; hace asientos; concilia | Hecho (lectura y conciliación) / Siguiente (depósitos y diferencias) |
 | 2 | Auditoría de CFDI contra Business Central | Descarga masiva con e.Firma; cruce de ingresos, egresos, pagos y nómina; IVA, IEPS y retenciones; duplicados; 69-B; complementos faltantes | Siguiente |
 | 3 | Cuentas por pagar sin captura | Lee XML y PDF del correo; empata OC y recepción; deja la factura lista; redacta el correo de diferencias | Siguiente |
@@ -169,9 +171,14 @@ Está en `KFA Posting Guard`. Se ejecuta antes de crear cualquier diario y es de
 
 | | hasta 1 RFC | hasta 3 RFC | hasta 10 RFC |
 |---|---|---|---|
-| Licencia perpetua (pago único + IVA) | $390,000 | $690,000 | $1,290,000 |
+| Propuesta anterior (licencia) | $390,000 | $690,000 | $1,290,000 |
+| **Propuesta recomendada (licencia), por decidir** | **$290,000** | **$490,000** | **$890,000** |
 | Implementación (desde) | $90,000 | $150,000 | $250,000 |
-| Mantenimiento opcional al año (20 % de la licencia) | $78,000 | $138,000 | $258,000 |
+| Mantenimiento opcional al año (20 %) | $58,000 | $98,000 | $178,000 |
+
+- **Los tokens nunca estuvieron en el precio.** La propuesta anterior equivalía a ~3 años de la parte de software de la
+  suscripción; la recomendada, a ~2 años, porque el cliente también paga su IA y la implementación.
+- **Uso ilimitado**: en la licencia empresarial no hay cuotas, porque la IA la paga el cliente.
 
 - **El mantenimiento incluye:**
   - versiones nuevas de Business Central;
@@ -188,7 +195,18 @@ Está en `KFA Posting Guard`. Se ejecuta antes de crear cualquier diario y es de
     llave de licencia por tenant y empresa, y que lo que más valor tiene (reglas aprendidas, prompts actualizados,
     relevo de aprobaciones y descarga masiva) mejora con el mantenimiento.
 
-## 8. Próximo paso de construcción
+## 8. Agentes de Microsoft y MCP (recomendación)
+
+- **No construimos sobre los agentes de Microsoft.** Sólo existen en línea, usan sólo su IA y cobran créditos de
+  Copilot. Nuestro motor es AL más la cola de proyectos: flujos deterministas con llamadas puntuales a la IA, que
+  funcionan on-premises.
+- **Convivimos con ellos.** Si el cliente usa el agente de cuentas por pagar de Microsoft, nuestra auditoría de CFDI
+  revisa sus borradores.
+- **MCP sólo de lectura (fase 3)** para el CFO virtual, desde el servicio Go. En on-premises se instala en el servidor
+  del cliente. Nunca registra ni paga.
+- **Nombre frente al cliente**: «Bandeja KOSMOS AI», no «agente» (por decidir).
+
+## 9. Próximo paso de construcción
 
 1. **Conectar los estados de cuenta al núcleo del agente.** Cada renglón dudoso se vuelve tarea. Los depósitos sin
    capturar y las diferencias se proponen como asientos, pasan por el candado contable y se aplican sólo con

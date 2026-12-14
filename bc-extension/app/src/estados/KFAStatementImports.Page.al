@@ -146,4 +146,11 @@ page 50505 "KFA Statement Imports"
     begin
         StatusStyle := StatementMgt.StatusStyle(Rec.Status);
     end;
+
+    trigger OnOpenPage()
+    var
+        TermsMgt: Codeunit "KFA Terms Mgt";
+    begin
+        TermsMgt.EnsureAccepted();
+    end;
 }

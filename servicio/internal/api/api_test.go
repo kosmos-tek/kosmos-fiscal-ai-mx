@@ -16,6 +16,7 @@ import (
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/ia"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/licencias"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/medidor"
+	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/terminos"
 )
 
 type motorFalso struct{ llamadas int }
@@ -198,5 +199,29 @@ func TestAprobacionDeExtremoAExtremo(t *testing.T) {
 	}
 	if w := pedir(s, "/v1/aprobaciones/confirmar", "llave-prueba", `{"ids":["`+d.Decisiones[0].ID+`"]}`); !strings.Contains(w.Body.String(), `"confirmadas":1`) {
 		t.Fatalf("confirmar: %s", w.Body)
+	}
+}
+
+func TestTerminosObligatorios(t *testing.T) {
+	s, m, _ := preparar(t, licencias.Licencia{})
+	s.Terminos, _ = terminos.Abrir("")
+	s.TerminosMinima = "2026-12"
+	w := pedir(s, "/v1/estados-cuenta/leer", "llave-prueba", `{"pdfBase64":"`+pdfDe(1, "")+`"}`)
+	if w.Code != 403 || !strings.Contains(w.Body.String(), "TERMINOS_PENDIENTES") || m.llamadas != 0 {
+		t.Fatalf("sin términos aceptados no se usa la IA: %d %s", w.Code, w.Body)
+	}
+	if w := pedir(s, "/v1/terminos/aceptar", "llave-prueba", `{"version":"2026-12","usuario":"ANA"}`); w.Code != 400 {
+		t.Fatalf("aceptación sin huella: %d %s", w.Code, w.Body)
+	}
+	w = pedir(s, "/v1/terminos/aceptar", "llave-prueba", `{"version":"2026-12","usuario":"ANA","nombre":"Ana López","empresa":"Relojes Finos","huella":"`+strings.Repeat("b", 64)+`","edicion":"Suscripción"}`)
+	if w.Code != 201 {
+		t.Fatalf("aceptar: %d %s", w.Code, w.Body)
+	}
+	if ev := s.Terminos.Del(tenant); len(ev) != 1 || ev[0].IP == "" {
+		t.Fatalf("la evidencia guarda la IP: %+v", ev)
+	}
+	w = pedir(s, "/v1/estados-cuenta/leer", "llave-prueba", `{"pdfBase64":"`+pdfDe(1, "")+`"}`)
+	if strings.Contains(w.Body.String(), "TERMINOS_PENDIENTES") {
+		t.Fatalf("con términos aceptados ya se puede usar: %d %s", w.Code, w.Body)
 	}
 }

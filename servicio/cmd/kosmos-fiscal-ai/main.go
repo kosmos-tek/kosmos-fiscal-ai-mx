@@ -10,6 +10,8 @@
 //	KOSMOS_APROBACIONES        archivo JSON del relevo de aprobaciones (sólo metadatos)
 //	KOSMOS_TELEGRAM_TOKEN      token del bot de Telegram (opcional)
 //	KOSMOS_WHATSAPP_TOKEN, KOSMOS_WHATSAPP_TELEFONO_ID, KOSMOS_WHATSAPP_PLANTILLA  WhatsApp Business (opcional)
+//	KOSMOS_TERMINOS            archivo JSON con la evidencia de aceptación de términos (sólo inserción)
+//	KOSMOS_TERMINOS_MINIMA     versión mínima de términos aceptada (AAAA-MM); sin aceptación los módulos responden 403
 //	KOSMOS_MODELO_LECTURA, KOSMOS_MODELO_SUGERENCIA, KOSMOS_MODELO_TRIAJE, KOSMOS_MODELO_EXCEPCION  (opcionales)
 package main
 
@@ -24,6 +26,7 @@ import (
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/ia"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/licencias"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/medidor"
+	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/terminos"
 )
 
 func main() {
@@ -38,6 +41,12 @@ func main() {
 		os.Exit(1)
 	}
 	srv := api.Nuevo(ia.NuevoClaude(), lic, medidor.Nuevo(os.Getenv("KOSMOS_USO")), log)
+	ter, err := terminos.Abrir(env("KOSMOS_TERMINOS", "/var/lib/kosmos-fiscal/terminos.json"))
+	if err != nil {
+		log.Error("no se pudo abrir el registro de términos", "err", err)
+		os.Exit(1)
+	}
+	srv.Terminos, srv.TerminosMinima = ter, env("KOSMOS_TERMINOS_MINIMA", "2026-12")
 	// Suspender o reactivar a un cliente toma efecto en un minuto, sin reiniciar.
 	go func() {
 		for range time.Tick(time.Minute) {

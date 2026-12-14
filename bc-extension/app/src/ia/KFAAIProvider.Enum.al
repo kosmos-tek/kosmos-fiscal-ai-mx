@@ -39,7 +39,7 @@ enum 50500 "KFA AI Provider"
     }
     value(7; DeepSeek)
     {
-        Caption = 'DeepSeek (procesa fuera de México; requiere consentimiento)';
+        Caption = 'DeepSeek (no recomendado por KOSMOS · servidores en China)';
     }
     value(8; "Local Model")
     {

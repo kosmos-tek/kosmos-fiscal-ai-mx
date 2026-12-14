@@ -73,4 +73,11 @@ page 50514 "KFA Autonomy"
     var
         EarnItErr: Label 'La autonomía se gana: lleva %1 de %2 aciertos seguidos. Baja el número requerido si confías en el proceso.', Comment = '%1 = racha, %2 = requerida';
         ManualLbl: Label 'decisión del administrador';
+
+    trigger OnOpenPage()
+    var
+        TermsMgt: Codeunit "KFA Terms Mgt";
+    begin
+        TermsMgt.EnsureAccepted();
+    end;
 }
