@@ -22,15 +22,6 @@ const pantallas = [
   [50519, "real-07-aceptaciones"],
 ];
 
-// Busca un texto en la página y en todos sus iframes (el cliente web usa marcos).
-async function clicTexto(page, texto) {
-  for (const f of page.frames()) {
-    const l = f.getByText(texto, { exact: false }).first();
-    if (await l.count().catch(() => 0)) { await l.click({ timeout: 5000 }).catch(() => {}); return true; }
-  }
-  return false;
-}
-
 async function iniciarSesion(browser, locale) {
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, ...(locale ? { locale } : {}) });
   await page.goto(url(), { waitUntil: "domcontentloaded" });
@@ -49,6 +40,23 @@ async function iniciarSesion(browser, locale) {
   }
 }
 
+// Marca el interruptor (no la etiqueta: abre la ayuda) y pulsa «Aceptar y continuar» en el marco que los tenga.
+async function aceptarTerminos(page) {
+  for (const f of page.frames()) {
+    const interruptor = f.locator('[role="switch"], input[type="checkbox"]').first();
+    if (!(await interruptor.count().catch(() => 0))) continue;
+    await interruptor.click({ timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    const boton = f.getByRole("button", { name: "Aceptar y continuar" }).first();
+    if (await boton.count().catch(() => 0)) {
+      await page.screenshot({ path: path.join(salida, "real-01b-terminos-marcados.png") });
+      await boton.click({ timeout: 5000 }).catch(() => {});
+      return true;
+    }
+  }
+  return false;
+}
+
 (async () => {
   fs.mkdirSync(salida, { recursive: true });
   const browser = await chromium.launch();
@@ -65,8 +73,8 @@ async function iniciarSesion(browser, locale) {
     await page.screenshot({ path: path.join(salida, nombre + ".png") });
     console.log("captura", nombre);
     if (nombre === "real-01-bandeja") { // acepta los términos para poder ver lo demás
-      await clicTexto(page, "Leí y acepto");
-      await clicTexto(page, "Aceptar y continuar");
+      const ok = await aceptarTerminos(page);
+      console.log(ok ? "términos aceptados" : "no se pudieron aceptar los términos");
       await page.waitForTimeout(4000);
     }
   }
