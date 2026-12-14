@@ -88,6 +88,7 @@ También puedes conectar VS Code (extensión AL Language) al contenedor para dep
 | Falla al crear el contenedor por la imagen de Windows | La imagen genérica no coincide con el sistema del runner | Cambia `runs-on` a otra versión de Windows Server o actualiza BcContainerHelper |
 | Una prueba AL falla | Un cambio rompió una regla | Abre el paso «Correr las pruebas AL», busca la ✗ y el mensaje |
 | «The path for XUnitResultFileName … is not shared with the container» | El archivo de resultados debe estar en una carpeta compartida | Usa `C:\ProgramData\BcContainerHelper\Extensions\<contenedor>\` (el flujo ya lo hace) |
+| «You cannot sign in due to a technical issue» en el navegador | Las cookies de sesión son `Secure` y el navegador las descarta en `http://<contenedor>` | Publica el puerto y entra por `http://localhost:8180/BC/` (el flujo ya lo hace) o crea el contenedor con `-useSSL` |
 | No hay capturas | El paso de capturas es «mejor esfuerzo» y no tumba el flujo | Revisa su log; el cliente web a veces tarda en abrir |
 
 ---

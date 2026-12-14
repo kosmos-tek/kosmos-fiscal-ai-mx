@@ -78,7 +78,8 @@ jobs:
           Write-Host "Artefacto: $url"
           New-BcContainer -accept_eula -accept_outdated -containerName $env:CONTENEDOR -artifactUrl $url `
             -auth NavUserPassword -Credential $cred -updateHosts `
-            -includeTestToolkit -includeTestFrameworkOnly -memoryLimit 8G
+            -includeTestToolkit -includeTestFrameworkOnly -memoryLimit 8G `
+            -additionalParameters @('--publish', '8180:80')  # cliente web en localhost: el navegador acepta las cookies seguras
 
       - name: Instalar la extensión y la app de pruebas
         shell: pwsh
@@ -112,7 +113,7 @@ jobs:
         run: |
           npm install --no-save --prefix tools/bc playwright@1.49.1
           npx --prefix tools/bc playwright install chromium
-          node tools/bc/capturas-reales.js "http://$env:CONTENEDOR/BC/" admin $env:BC_PWD resultados/capturas
+          node tools/bc/capturas-reales.js "http://localhost:8180/BC/" admin $env:BC_PWD resultados/capturas
 
       - uses: actions/upload-artifact@v4
         if: always()
