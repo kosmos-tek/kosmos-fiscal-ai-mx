@@ -22,6 +22,9 @@ codeunit 50512 "KFA Approval Mgt"
         ApprovedTok: Label 'Aprobado';
         RejectedTok: Label 'Rechazado';
         AnyoneTok: Label '(cualquiera con permiso)';
+        RemoteSensitiveErr: Label 'Los cambios de cuentas bancarias sólo se aprueban dentro de Business Central.';
+        RemoteNotNamedErr: Label 'El nivel %1 no tiene aprobador con nombre; decídelo dentro de Business Central.', Comment = '%1 = nivel';
+        ChannelTok: Label ' (desde %1)', Comment = '%1 = canal';
 
     procedure RequiresApproval(ApprovalType: Enum "KFA Approval Type"; Amount: Decimal): Boolean
     var
@@ -37,6 +40,7 @@ codeunit 50512 "KFA Approval Mgt"
         ApprovalLevel: Record "KFA Approval Level";
         ApprovalEntry: Record "KFA Approval Entry";
         Audit: Codeunit "KFA Audit";
+        RemoteApprovalMgt: Codeunit "KFA Remote Approval Mgt";
         RequestedAt: DateTime;
     begin
         RequestedAt := CurrentDateTime();
@@ -58,23 +62,52 @@ codeunit 50512 "KFA Approval Mgt"
                 ApprovalEntry.Insert(true);
             until ApprovalLevel.Next() = 0;
         Audit.Log('SOLICITAR_APROBACION', ApprovalEntry.TableCaption(), Format(SourceEntryNo), RequestDescription);
+        RemoteApprovalMgt.NotifyPendingLevel(ApprovalType, SourceEntryNo, SourceLineNo, RequestedAt);
     end;
 
     procedure Decide(var ApprovalEntry: Record "KFA Approval Entry"; Approve: Boolean; DecisionComment: Text)
+    var
+        RemoteApprovalMgt: Codeunit "KFA Remote Approval Mgt";
+    begin
+        if not ApprovalEntry.WritePermission() then
+            Error(NoApproverPermissionErr);
+        DecideAs(ApprovalEntry, Approve, DecisionComment, CopyStr(UserId(), 1, 50), '');
+        RemoteApprovalMgt.CancelFor(ApprovalEntry);
+    end;
+
+    /// <summary>
+    /// Aplica una decisión que llegó por el relevo (correo, WhatsApp, Telegram, Slack, Google Chat, Teams o portal).
+    /// Se validan las mismas reglas con el usuario que decidió; además, sólo aprobadores con nombre y nunca cambios
+    /// de cuentas bancarias.
+    /// </summary>
+    procedure DecideRemote(var ApprovalEntry: Record "KFA Approval Entry"; Approve: Boolean; DecisionComment: Text; ApproverUserId: Code[50]; ChannelName: Text)
+    var
+        ApprovalLevel: Record "KFA Approval Level";
+    begin
+        if ApprovalEntry."Approval Type" = ApprovalEntry."Approval Type"::"Bank Account Change" then
+            Error(RemoteSensitiveErr);
+        if not ApprovalLevel.Get(ApprovalEntry."Approval Type", ApprovalEntry."Level No.") or
+           ((ApprovalLevel."Approver User ID" = '') and (ApprovalLevel."Substitute User ID" = ''))
+        then
+            Error(RemoteNotNamedErr, ApprovalEntry."Level No.");
+        DecideAs(ApprovalEntry, Approve, DecisionComment, ApproverUserId, ChannelName);
+    end;
+
+    local procedure DecideAs(var ApprovalEntry: Record "KFA Approval Entry"; Approve: Boolean; DecisionComment: Text; Me: Code[50]; ChannelName: Text)
     var
         ApprovalLevel: Record "KFA Approval Level";
         Sibling: Record "KFA Approval Entry";
         SensitiveAccess: Record "KFA Sensitive Access";
         Audit: Codeunit "KFA Audit";
-        Me: Code[50];
+        RemoteApprovalMgt: Codeunit "KFA Remote Approval Mgt";
         Approver: Text;
         Substitute: Text;
+        Suffix: Text;
     begin
-        Me := CopyStr(UserId(), 1, MaxStrLen(Me));
+        if ChannelName <> '' then
+            Suffix := StrSubstNo(ChannelTok, ChannelName);
         if ApprovalEntry.Status <> ApprovalEntry.Status::Pending then
             Error(NotPendingErr, ApprovalEntry."Entry No.", ApprovalEntry.Status);
-        if not ApprovalEntry.WritePermission() then
-            Error(NoApproverPermissionErr);
         if ApprovalEntry."Requested By" = Me then
             Error(SelfApprovalErr);
         if ApprovalLevel.Get(ApprovalEntry."Approval Type", ApprovalEntry."Level No.") then
@@ -111,9 +144,9 @@ codeunit 50512 "KFA Approval Mgt"
         ApprovalEntry.Comment := CopyStr(DecisionComment, 1, MaxStrLen(ApprovalEntry.Comment));
         ApprovalEntry.Modify();
         if Approve then
-            Audit.Log('APROBAR', ApprovalEntry.TableCaption(), Format(ApprovalEntry."Entry No."), StrSubstNo(DecisionTok, ApprovedTok, ApprovalEntry."Level No.", DecisionComment))
+            Audit.Log('APROBAR', ApprovalEntry.TableCaption(), Format(ApprovalEntry."Entry No."), StrSubstNo(DecisionTok, ApprovedTok, ApprovalEntry."Level No.", DecisionComment) + Suffix)
         else
-            Audit.Log('RECHAZAR', ApprovalEntry.TableCaption(), Format(ApprovalEntry."Entry No."), StrSubstNo(DecisionTok, RejectedTok, ApprovalEntry."Level No.", DecisionComment));
+            Audit.Log('RECHAZAR', ApprovalEntry.TableCaption(), Format(ApprovalEntry."Entry No."), StrSubstNo(DecisionTok, RejectedTok, ApprovalEntry."Level No.", DecisionComment) + Suffix);
 
         if not Approve then begin
             FilterSiblings(ApprovalEntry, Sibling);
@@ -131,7 +164,9 @@ codeunit 50512 "KFA Approval Mgt"
         FilterSiblings(ApprovalEntry, Sibling);
         Sibling.SetRange(Status, Sibling.Status::Pending);
         if Sibling.IsEmpty() then
-            OnFullyApproved(ApprovalEntry);
+            OnFullyApproved(ApprovalEntry)
+        else
+            RemoteApprovalMgt.NotifyPendingLevel(ApprovalEntry."Approval Type", ApprovalEntry."Source Entry No.", ApprovalEntry."Source Line No.", ApprovalEntry."Requested At");
     end;
 
     local procedure FilterSiblings(ApprovalEntry: Record "KFA Approval Entry"; var Sibling: Record "KFA Approval Entry")

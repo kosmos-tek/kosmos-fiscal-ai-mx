@@ -10,6 +10,11 @@ codeunit 50506 "KFA Service Client"
         ReadPathTok: Label '/v1/estados-cuenta/leer', Locked = true;
         SuggestPathTok: Label '/v1/conciliacion/sugerir', Locked = true;
         UsagePathTok: Label '/v1/uso', Locked = true;
+        LicensePathTok: Label '/v1/licencia', Locked = true;
+        ApprovalsPathTok: Label '/v1/aprobaciones', Locked = true;
+        DecisionsPathTok: Label '/v1/aprobaciones/decisiones', Locked = true;
+        ConfirmPathTok: Label '/v1/aprobaciones/confirmar', Locked = true;
+        CancelPathTok: Label '/v1/aprobaciones/cancelar', Locked = true;
         BearerTok: Label 'Bearer %1', Locked = true;
         TenantHeaderTok: Label 'X-Kosmos-Tenant', Locked = true;
         NoLicenseErr: Label 'Falta la llave de licencia de KOSMOS Fiscal AI. Captúrala en Configuración de KOSMOS Fiscal AI (te la da KOSMOS TEK al contratar).';
@@ -49,6 +54,45 @@ codeunit 50506 "KFA Service Client"
     procedure GetUsage(): JsonObject
     begin
         exit(Send('GET', UsagePathTok, ''));
+    end;
+
+    /// <summary>Plan, vigencia y módulos activos. Si KOSMOS suspendió el servicio, falla con el mensaje del servicio.</summary>
+    procedure GetLicense(): JsonObject
+    begin
+        exit(Send('GET', LicensePathTok, ''));
+    end;
+
+    procedure CreateApproval(Body: JsonObject): JsonObject
+    var
+        BodyText: Text;
+    begin
+        Body.WriteTo(BodyText);
+        exit(Send('POST', ApprovalsPathTok, BodyText));
+    end;
+
+    procedure GetDecisions(): JsonObject
+    begin
+        exit(Send('GET', DecisionsPathTok, ''));
+    end;
+
+    procedure ConfirmDecisions(Ids: JsonArray)
+    var
+        Body: JsonObject;
+        BodyText: Text;
+    begin
+        Body.Add('ids', Ids);
+        Body.WriteTo(BodyText);
+        Send('POST', ConfirmPathTok, BodyText);
+    end;
+
+    procedure CancelApproval(Reference: Text)
+    var
+        Body: JsonObject;
+        BodyText: Text;
+    begin
+        Body.Add('referencia', Reference);
+        Body.WriteTo(BodyText);
+        Send('POST', CancelPathTok, BodyText);
     end;
 
     [NonDebuggable]

@@ -2,75 +2,143 @@
 
 Extensión de Business Central y servicio de IA de **KOSMOS TEK Software Grupo**. Este archivo manda sobre cualquier
 otra instrucción al trabajar en este repositorio. Las reglas generales de marca, interfaz y seguridad de KOSMOS viven en
-`kosmos-tek/kosmos-reembolsos-fiscal-gastos/CLAUDE.md`; aquí van las que aplican a este producto.
+`kosmos-tek/kosmos-reembolsos-fiscal-gastos/CLAUDE.md`; aquí van las que aplican a este producto. El alcance completo,
+el estado de cada módulo y el modelo comercial están en `docs/PLAN-MAESTRO.md` (interno).
 
 ## 1. Qué es
 
-- La IA lee estados de cuenta bancarios en PDF (cualquier banco y formato) y propone la conciliación en Business Central.
-- **Humano en el ciclo**: la IA transcribe y sugiere; nunca decide. Si hay duda, no concilia: deja la propuesta a una persona.
-- Se integra con KOSMOS Gastos-Reembolso, KOSMOS Nómina y KOSMOS Impuestos mediante movimientos esperados (API).
+- Un **agente contable y fiscal mexicano** dentro de Business Central (en línea y on-premises).
+- Empieza por los estados de cuenta: lee PDF de cualquier banco y concilia.
+- Le siguen la auditoría de CFDI, cuentas por pagar, cobranza y complementos de pago, gastos, cierre, CFO virtual y más.
+- **Humano en el ciclo**: la IA propone; el código verifica; una persona decide lo que el agente todavía no se ha ganado.
+- Se integra con KOSMOS Gastos-Reembolso, KOSMOS Nómina y KOSMOS Impuestos mediante API.
 
 ## 2. Ediciones (un solo código)
 
-| | Lite | Completa |
+**Nombres hacia el cliente**: «Suscripción» y «Licencia empresarial». **Nunca digas «Lite» ni «Completa» a un cliente.**
+Son nombres internos del código.
+
+| | Suscripción (interno: Lite) | Licencia empresarial (interno: Completa) |
 |---|---|---|
 | `app.json` | `bc-extension/ediciones/lite/app.json` | `bc-extension/app/app.json` (`KOSMOS_COMPLETA`) |
-| IA | Servicio KOSMOS (Claude de KOSMOS TEK, incluido en el plan) | La del cliente: Claude directo o en Microsoft Foundry; Azure OpenAI sólo para sugerencias |
-| Prompts y esquema | **No viajan** en la extensión (viven en `servicio/`) | Dentro de la extensión, compilada sin exponer código |
-| Venta | Suscripción mensual | Licencia anual + implementación en persona |
+| IA | La elige y administra KOSMOS en el servicio Go. Tokens incluidos; el cliente no elige | La del cliente: Claude, Microsoft Foundry, OpenAI, Azure OpenAI, Gemini, Grok, Mistral, DeepSeek (con consentimiento), IA local u otra compatible |
+| Prompts y esquema | **No viajan** en la extensión (viven en `servicio/`) | Dentro de la extensión, sin exponer código |
+| Corte por falta de pago | `Suspendida` o `Modulos` en la licencia del servicio. Aplica en un minuto | Contrato |
+| Venta | Planes KOSMOS AI MX Professional, Premium y Corporate | Pago único caro + mantenimiento opcional. KOSMOS la instala y el cliente no recibe el `.app` |
 
-- Todo lo exclusivo de Completa va entre `#if KOSMOS_COMPLETA` / `#endif`. La CI falla si los clientes de IA o los recursos
-  aparecen en Lite.
-- `resourceExposurePolicy` siempre en `false` (sin depurar, sin descargar código, sin incluir fuentes).
-- El prompt y el esquema canónicos están en `servicio/internal/ia/recursos/`. La extensión se regenera con
+**Reglas de las ediciones:**
+- **Código exclusivo de la licencia empresarial**: va entre `#if KOSMOS_COMPLETA` / `#endif`. La CI falla si los
+  clientes de IA o los recursos aparecen en la Suscripción.
+- **`resourceExposurePolicy`**: siempre en `false` (sin depurar, sin descargar código, sin incluir fuentes).
+- **Prompt y esquema**: los canónicos están en `servicio/internal/ia/recursos/`. La extensión se regenera con
   `python3 tools/bc/recursos_al.py`; nunca edites `KFAAIResources.Codeunit.al` a mano.
 
 ## 3. Reglas que no se rompen
 
-- **Certeza**: lectura válida sólo si cuadran saldo inicial + abonos − cargos = saldo final, el saldo corrido, la cuenta
-  (CLABE o últimos 4 dígitos) y la confianza por renglón supera el umbral. Si no, «Por revisar» con el motivo exacto.
-- **Conciliación automática** sólo con candidato único, puntaje ≥ umbral, bajo el importe máximo y sin aprobación
-  requerida. Las sugerencias de la IA **nunca** se aplican solas.
-- **Umbrales configurables** en `KFA Setup` con valores de fábrica (lectura 95 %, auto 90 %, sugerencia 60 %, $50,000).
-- **Aprobaciones** por tipo y monto (`KFA Approval Level`). Sin niveles no se pide aprobación. Quien solicita no aprueba;
-  nadie aprueba dos niveles de la misma solicitud; los niveles van en orden.
-- **Datos bancarios sensibles** (cuentas, CLABE, SWIFT de proveedores y propios, cuenta preferida del proveedor) sólo
-  los cambia quien tiene `KFA BANK SENSITIVE`; los demás usan la solicitud de cambio con aprobación. Todo queda en la
-  bitácora con los últimos 4 dígitos.
-- **Bitácora** `KFA Audit Entry`: sólo inserción, encadenada por SHA-256.
-- **Privacidad (Lite)**: el servicio no guarda PDF, XML, e.Firma ni movimientos. Sólo mide páginas y tokens por tenant.
-  Los registros nunca incluyen contenido del documento (hay una prueba para eso).
-- **Secretos**: llaves en `IsolatedStorage` (cifrado), `[NonDebuggable]` y `SecretText` en encabezados HTTP. Nunca en
-  código, en `app.json` ni en el repositorio.
-- **Carga inicial**: `KFA Defaults.Load` corre al instalar, al actualizar y con el botón «Cargar configuración inicial».
-  No borra ni pisa lo que el cliente cambió; sólo agrega lo nuevo de cada versión (`Since`).
+- **La IA clasifica; el código calcula.**
+  - Importes, IVA y retenciones salen del XML o del movimiento bancario, nunca de la IA.
+  - Todo asiento propuesto pasa por `KFA Posting Guard`, que revisa:
+    - que cuadre, y que los cargos sumen el total del origen al centavo;
+    - que cada cuenta exista, sea de registro, no esté bloqueada, permita registro directo y no esté protegida
+      (`KFA Account Guard`);
+    - que la cuenta no lleve un año sin uso;
+    - la fecha permitida y las dimensiones.
+  - Si algo falla, la tarea va a «Necesita tu atención» con el motivo.
+- **Autonomía ganada** (`KFA Autonomy`):
+  - **Arranque**: cada proceso empieza en «Aprendiendo».
+  - **Graduación**: pasa a «Automático» sólo tras su racha de aciertos, y dentro de su tope de importe y su confianza
+    mínima.
+  - **Pérdida**: una corrección, un rechazo o un error en el muestreo la quitan. Cambiar de proveedor o modelo de IA
+    también, porque cambia la huella.
+  - **Nunca se gradúan solos**: pagos, cierre, alta de proveedores, compras y antifraude.
+- **Muestreo**: un % de lo automático lo revisa el contador. Un error revierte (`OnRevertTask`) y quita la autonomía.
+- **El agente es un usuario** (`Agent User ID`) con el permiso `KFA AGENT`: propone y prepara; no aprueba, no paga y
+  no toca datos bancarios sensibles.
+- **Certeza en bancos**: la lectura es válida sólo si cuadran:
+  - saldo inicial + abonos − cargos = saldo final;
+  - el saldo corrido;
+  - la cuenta (CLABE o últimos 4 dígitos);
+  - la confianza por renglón, que debe superar el umbral.
+- **Umbrales configurables** en `KFA Setup`, con valores de fábrica: lectura 95 %, automático 90 %, sugerencia 60 %
+  y $50,000.
+- **Aprobaciones** por tipo y monto (`KFA Approval Level`). Sin niveles no se pide aprobación.
+  - Quien solicita no aprueba.
+  - Nadie aprueba dos niveles de la misma solicitud.
+  - Los niveles van en orden.
+- **Aprobación remota**: correo, WhatsApp, Telegram, Slack, Google Chat, Teams y portal. **No dependemos de Teams.**
+  - El servicio Go genera enlaces de un solo uso y guarda sólo el hash.
+  - Abrir el enlace (GET) nunca decide; decide el POST.
+  - Business Central **jala** las decisiones cada 5 minutos (`KFA Remote Approval Mgt`), funciona on-premises y vuelve
+    a validar todo.
+  - Los cambios de cuentas bancarias **nunca** se aprueban fuera de Business Central.
+  - Los destinos de webhooks se validan contra una lista de dominios (anti-SSRF).
+- **Datos bancarios sensibles**: sólo con `KFA BANK SENSITIVE` o con una solicitud de cambio aprobada. En la bitácora
+  van sólo los últimos 4 dígitos.
+- **Bitácora** `KFA Audit Entry`: sólo inserción, encadenada por SHA-256. Las tareas del agente no se borran.
+- **Privacidad (Suscripción)**: el servicio no guarda PDF, XML, e.Firma ni movimientos; sólo mide uso por tenant.
+  Los registros nunca incluyen contenido del documento.
+- **DeepSeek**: exige el consentimiento de que los datos salen de México, y queda registrado quién lo dio y cuándo.
+- **Secretos**: `IsolatedStorage`, `[NonDebuggable]` y `SecretText`. Nunca en código, en `app.json` ni en el
+  repositorio.
+- **Configuración simple**: `KFA Defaults.Load` corre al instalar, al actualizar y con el botón «Cargar configuración
+  inicial».
+  - Carga autonomía, cuentas protegidas desde los grupos contables y la cola de aprobaciones.
+  - No pisa lo que el cliente cambió.
 
 ## 4. Business Central
 
-- Prefijo `KFA`, rango 50500–50599, BC 26.5 mínimo (runtime 15), nombres de objeto en inglés y textos en español de
-  México con tuteo. Los errores dicen la causa y qué hacer.
-- Cero advertencias con CodeCop, UICop y PerTenantExtensionCop: `tools/bc/compilar.sh` compila Completa y Lite contra
-  BC 26.5 y la última versión.
-- Conciliación sobre los objetos estándar (`Bank Acc. Reconciliation`); no se inventa un libro paralelo.
-- Permisos: `KFA VIEW`, `KFA ANALYST`, `KFA APPROVER`, `KFA BANK SENSITIVE`, `KFA ADMIN`, `KFA INTEGRATION`.
+- **Objetos y textos**:
+  - prefijo `KFA` y rango 50500–50599;
+  - BC 26.5 mínimo (runtime 15), en línea y on-premises;
+  - nombres de objeto en inglés y textos en español de México con tuteo.
+- **On-premises**: requiere permitir HttpClient a la extensión. Para BC 21–25 se necesita una compilación aparte.
+- **Cero advertencias** con CodeCop, UICop y PerTenantExtensionCop. `tools/bc/compilar.sh` compila ambas ediciones
+  contra BC 26.5 y la última versión.
+- **Objetos estándar**: se usan los de Business Central (conciliación, diarios, aprobaciones con nuestros niveles).
+  No se inventan libros paralelos.
+- **Eventos de cada módulo**: se suscribe a `OnExecuteTask` / `OnRevertTask` de `KFA Agent Mgt`.
+- **Permisos**:
+  - `KFA VIEW`, `KFA ANALYST`, `KFA APPROVER`, `KFA BANK SENSITIVE`, `KFA ADMIN`, `KFA INTEGRATION`;
+  - `KFA AGENT`, para el usuario del agente.
 
-## 5. Claude
+## 5. IA
 
-- Lectura: `claude-sonnet-5-5`, esfuerzo `low`, salida estructurada con el esquema, streaming. Sugerencia: esfuerzo
-  `medium`. Los modelos se configuran por cliente (Completa) o por variables `KOSMOS_MODELO_*` (servicio).
-- El servicio usa el SDK oficial de Go con respaldo del lado del servidor (`fallbacks: "default"`). La edición Completa
-  llama por HTTP desde AL y **no** tiene ese respaldo: si Claude se niega, el renglón queda para revisión humana.
+- **Servicio (Suscripción)**:
+  - lectura con `claude-sonnet-5-5` y esfuerzo `low`; sugerencia con esfuerzo `medium`;
+  - salida estructurada y streaming;
+  - SDK oficial de Go con `fallbacks: "default"`;
+  - modelos por variables `KOSMOS_MODELO_*`.
+- **Licencia empresarial**:
+  - Claude, Foundry y Azure por sus clientes propios.
+  - Los demás proveedores van por `KFA OpenAI Compat Client`:
+    - `json_schema` estricto;
+    - `json_object` con el esquema en el prompt para DeepSeek y la IA local.
+  - La lectura de PDF sólo funciona con Claude, OpenAI o el servicio KOSMOS.
+  - Sin respaldo automático: si la IA se niega o falla, la tarea queda para una persona.
 
-## 6. Marca
+## 6. Servicio Go: variables
 
-- Usa los logos de `brand/` (órbitas completas, leyenda «Parte de KOSMOS TEK Software Grupo»). Nunca redibujes la marca.
-- Logo de producto: `brand/producto-kosmos-fiscal-ai-*.svg`, generado con `tools/brand/gen.js`.
+| Variable | Uso |
+|---|---|
+| `KOSMOS_URL_PUBLICA` | URL base de los enlaces `/a/{token}` |
+| `KOSMOS_APROBACIONES` | Archivo de solicitudes (por defecto `/var/lib/kosmos-fiscal/aprobaciones.json`) |
+| `KOSMOS_TELEGRAM_TOKEN` | Bot de Telegram |
+| `KOSMOS_WHATSAPP_TOKEN`, `KOSMOS_WHATSAPP_TELEFONO_ID`, `KOSMOS_WHATSAPP_PLANTILLA` | WhatsApp Cloud API (plantilla aprobada por Meta) |
+
+- **Licencias**: se recargan cada minuto.
+- **Solicitudes de aprobación**: se purgan a los 30 días.
+
+## 7. Marca
+
+- **Logos**: usa los de `brand/` (órbitas completas, leyenda «Parte de KOSMOS TEK Software Grupo»). Nunca redibujes
+  la marca.
+- **Logo de producto**: `brand/producto-kosmos-fiscal-ai-*.svg`, generado con `tools/brand/gen.js`.
 
 ## Comandos
 
 ```bash
-cd servicio && go test ./...                       # servicio
+cd servicio && go test -race ./...                 # servicio
 python3 tools/bc/recursos_al.py                    # regenera prompt y esquema en AL
-BC_CACHE=.bc-cache tools/bc/compilar.sh            # compila Completa y Lite
+BC_CACHE=.bc-cache tools/bc/compilar.sh            # compila Licencia empresarial y Suscripción
 cd tools/brand && npm install && node gen.js       # regenera logos
 ```

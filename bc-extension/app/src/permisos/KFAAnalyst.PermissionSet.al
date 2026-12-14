@@ -15,10 +15,18 @@ permissionset 50501 "KFA ANALYST"
         tabledata "Bank Acc. Reconciliation Line" = RIMD,
         tabledata "Bank Account Ledger Entry" = RM,
         tabledata "Gen. Journal Line" = RIMD,
+        tabledata "KFA Agent Task" = RIM,
+        tabledata "KFA Agent Task Step" = RI,
+        tabledata "KFA Autonomy" = RIM,
+        codeunit "KFA Agent Mgt" = X,
+        codeunit "KFA Autonomy Mgt" = X,
+        codeunit "KFA Posting Guard" = X,
+        codeunit "KFA Remote Approval Mgt" = X,
         codeunit "KFA AI Reader" = X,
         codeunit "KFA Service Client" = X,
 #if KOSMOS_COMPLETA
         codeunit "KFA Claude Client" = X,
+        codeunit "KFA OpenAI Compat Client" = X,
         codeunit "KFA Azure OpenAI Client" = X,
 #endif
         codeunit "KFA Quality Gate" = X,

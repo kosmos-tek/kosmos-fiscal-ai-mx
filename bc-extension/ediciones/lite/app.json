@@ -1,10 +1,10 @@
 {
   "id": "9e4f7b20-1c6d-4b8a-a3e5-6d2f8c0b7a19",
-  "name": "KOSMOS Fiscal AI MX Lite",
+  "name": "KOSMOS Fiscal AI MX",
   "publisher": "KOSMOS TEK",
-  "version": "1.0.0.0",
+  "version": "1.1.0.0",
   "brief": "Lee con IA estados de cuenta PDF de cualquier banco mexicano y concilia en Business Central, con la IA de KOSMOS incluida.",
-  "description": "KOSMOS Fiscal AI MX Lite (parte de KOSMOS TEK Software Grupo): suscripción mensual con la IA de KOSMOS incluida. Lee estados de cuenta PDF de cualquier banco, valida que cuadren, concilia con reglas y umbrales de certeza, pide revisión humana cuando no está seguro, protege los datos bancarios sensibles y deja todo en una bitácora encadenada. KOSMOS no guarda tus PDF ni tus movimientos.",
+  "description": "KOSMOS Fiscal AI MX (parte de KOSMOS TEK Software Grupo): suscripción con la IA de KOSMOS incluida. Lee estados de cuenta PDF de cualquier banco, valida que cuadren, concilia con reglas y umbrales de certeza, pide revisión humana cuando no está seguro, protege los datos bancarios sensibles y deja todo en una bitácora encadenada. KOSMOS no guarda tus PDF ni tus movimientos.",
   "privacyStatement": "https://www.kosmostek.com/privacidad",
   "EULA": "https://www.kosmostek.com/terminos",
   "help": "https://www.kosmostek.com/fiscal-ai",

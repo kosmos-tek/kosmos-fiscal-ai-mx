@@ -21,6 +21,8 @@ codeunit 50505 "KFA AI Reader"
         ServiceClient: Codeunit "KFA Service Client";
 #if KOSMOS_COMPLETA
         ClaudeClient: Codeunit "KFA Claude Client";
+        CompatClient: Codeunit "KFA OpenAI Compat Client";
+        AIResources: Codeunit "KFA AI Resources";
 #endif
         Json: Codeunit "KFA Json";
     begin
@@ -33,6 +35,8 @@ codeunit 50505 "KFA AI Reader"
                 ClaudeClient.ReadStatement(PdfBase64, Hint, Statement, ModelUsed);
             Setup."AI Provider"::"Azure OpenAI":
                 Error(AzureCannotReadErr);
+            else
+                CompatClient.ReadStatement(AIResources.StatementPrompt(), AIResources.StatementSchema(), PdfBase64, Hint, Statement, ModelUsed);
 #endif
         end;
         if not Json.GetBoolean(Statement, 'es_estado_de_cuenta') then
@@ -47,6 +51,7 @@ codeunit 50505 "KFA AI Reader"
 #if KOSMOS_COMPLETA
         ClaudeClient: Codeunit "KFA Claude Client";
         AzureClient: Codeunit "KFA Azure OpenAI Client";
+        CompatClient: Codeunit "KFA OpenAI Compat Client";
 #endif
         Json: Codeunit "KFA Json";
         Request: JsonObject;
@@ -77,6 +82,11 @@ codeunit 50505 "KFA AI Reader"
                     Candidates.WriteTo(CandidatesText);
                     AzureClient.Suggest(SuggestPromptTxt, SuggestSchemaTok, StrSubstNo(SuggestUserTok, LineText, CandidatesText), Suggestion);
                 end;
+            else begin
+                LineJson.WriteTo(LineText);
+                Candidates.WriteTo(CandidatesText);
+                CompatClient.Suggest(SuggestPromptTxt, SuggestSchemaTok, StrSubstNo(SuggestUserTok, LineText, CandidatesText), Suggestion);
+            end;
 #endif
         end;
         CandidateId := Json.GetText(Suggestion, 'candidato');
@@ -93,6 +103,7 @@ codeunit 50505 "KFA AI Reader"
         ServiceClient: Codeunit "KFA Service Client";
 #if KOSMOS_COMPLETA
         ClaudeClient: Codeunit "KFA Claude Client";
+        CompatClient: Codeunit "KFA OpenAI Compat Client";
 #endif
         Json: Codeunit "KFA Json";
         Usage: JsonObject;
@@ -101,6 +112,7 @@ codeunit 50505 "KFA AI Reader"
 #if KOSMOS_COMPLETA
         ClaudeOkMsg: Label 'Conexión correcta con Claude (%1).', Comment = '%1 = modelo';
         AzureNoteMsg: Label 'Azure OpenAI se prueba al pedir la primera sugerencia.';
+        CompatOkMsg: Label 'Conexión correcta con %1 (%2).', Comment = '%1 = proveedor, %2 = modelo';
 #endif
     begin
         Setup.GetRecordOnce();
@@ -119,6 +131,10 @@ codeunit 50505 "KFA AI Reader"
                 end;
             Setup."AI Provider"::"Azure OpenAI":
                 exit(AzureNoteMsg);
+            else begin
+                CompatClient.Ping();
+                exit(StrSubstNo(CompatOkMsg, Setup."AI Provider", Setup."Compatible Model"));
+            end;
 #endif
         end;
     end;

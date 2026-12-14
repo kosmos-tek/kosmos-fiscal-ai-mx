@@ -12,12 +12,20 @@ permissionset 50504 "KFA ADMIN"
         tabledata "KFA Audit Entry" = Ri,
         tabledata "KFA Sensitive Access" = Ri,
         tabledata "KFA Expected Movement" = RIMD,
+        tabledata "KFA Autonomy" = RIMD,
+        tabledata "KFA Account Guard" = RIMD,
+        tabledata "KFA Approver Contact" = RIMD,
+        tabledata "KFA Remote Approval" = RIM,
+        tabledata "Job Queue Entry" = RIM,
+        codeunit "KFA Autonomy Mgt" = X,
+        codeunit "KFA Remote Approval Mgt" = X,
         tabledata "Gen. Journal Batch" = RI,
         codeunit "KFA Defaults" = X,
         codeunit "KFA AI Reader" = X,
         codeunit "KFA Service Client" = X,
 #if KOSMOS_COMPLETA
         codeunit "KFA Claude Client" = X,
+        codeunit "KFA OpenAI Compat Client" = X,
 #endif
         codeunit "KFA Install" = X,
         codeunit "KFA Upgrade" = X;

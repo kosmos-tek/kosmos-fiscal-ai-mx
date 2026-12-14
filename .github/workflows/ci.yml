@@ -33,7 +33,7 @@ jobs:
         run: python3 tools/bc/recursos_al.py --verificar
       - name: La edición Lite no lleva prompts, esquema ni clientes de IA
         run: |
-          for f in KFAAIResources KFAClaudeClient KFAAzureOpenAIClient; do
+          for f in KFAAIResources KFAClaudeClient KFAAzureOpenAIClient KFAOpenAICompatClient; do
             head -1 "bc-extension/app/src/ia/$f.Codeunit.al" | grep -qx '#if KOSMOS_COMPLETA'
           done
       - run: tools/bc/compilar.sh

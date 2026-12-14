@@ -18,6 +18,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/aprobaciones"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/ia"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/licencias"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/medidor"
@@ -39,6 +40,11 @@ type Servidor struct {
 	Log       *slog.Logger
 	Ahora     func() time.Time
 
+	// Relevo de aprobaciones (opcional: sin almacén, las rutas responden 503).
+	Aprobaciones *aprobaciones.Almacen
+	Canales      *aprobaciones.Despachador
+	URLPublica   string // https://fiscal-ai.kosmostek.com: base de los enlaces /a/{token}
+
 	mu      sync.Mutex
 	enCurso map[string]int
 	mux     *http.ServeMux
@@ -47,9 +53,23 @@ type Servidor struct {
 func Nuevo(m ia.Motor, l *licencias.Registro, med *medidor.Medidor, log *slog.Logger) *Servidor {
 	s := &Servidor{Motor: m, Licencias: l, Medidor: med, Log: log, Ahora: time.Now, enCurso: map[string]int{}, mux: http.NewServeMux()}
 	s.mux.HandleFunc("GET /salud", func(w http.ResponseWriter, r *http.Request) { s.json(w, 200, map[string]string{"estado": "ok"}) })
-	s.mux.HandleFunc("POST /v1/estados-cuenta/leer", s.conLicencia(s.leer))
-	s.mux.HandleFunc("POST /v1/conciliacion/sugerir", s.conLicencia(s.sugerir))
-	s.mux.HandleFunc("GET /v1/uso", s.conLicencia(s.uso))
+	s.mux.HandleFunc("POST /v1/estados-cuenta/leer", s.conLicencia("bancos", s.leer))
+	s.mux.HandleFunc("POST /v1/conciliacion/sugerir", s.conLicencia("bancos", s.sugerir))
+	s.mux.HandleFunc("GET /v1/uso", s.conLicencia("", s.uso))
+	s.mux.HandleFunc("GET /v1/licencia", s.conLicencia("", s.licencia))
+	s.mux.HandleFunc("POST /v1/aprobaciones", s.conLicencia("aprobaciones", s.crearAprobacion))
+	s.mux.HandleFunc("GET /v1/aprobaciones/decisiones", s.conLicencia("aprobaciones", s.decisiones))
+	s.mux.HandleFunc("POST /v1/aprobaciones/confirmar", s.conLicencia("aprobaciones", s.confirmarDecisiones))
+	s.mux.HandleFunc("POST /v1/aprobaciones/cancelar", s.conLicencia("aprobaciones", s.cancelarAprobacion))
+	pagina := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if s.Aprobaciones == nil {
+			http.NotFound(w, r)
+			return
+		}
+		(&aprobaciones.Pagina{Almacen: s.Aprobaciones, Ahora: s.Ahora}).ServeHTTP(w, r)
+	})
+	s.mux.Handle("GET /a/{token}", pagina)
+	s.mux.Handle("POST /a/{token}", pagina)
 	return s
 }
 
@@ -80,7 +100,9 @@ func (g *grabador) WriteHeader(c int) { g.status = c; g.ResponseWriter.WriteHead
 
 type manejador func(w http.ResponseWriter, r *http.Request, lic licencias.Licencia)
 
-func (s *Servidor) conLicencia(h manejador) http.HandlerFunc {
+// conLicencia valida la licencia y que el módulo esté contratado. Si KOSMOS suspendió el servicio, todas las rutas
+// responden SERVICIO_SUSPENDIDO y la extensión deja de procesar.
+func (s *Servidor) conLicencia(modulo string, h manejador) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		llave, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 		tenant := r.Header.Get("X-Kosmos-Tenant")
@@ -89,8 +111,16 @@ func (s *Servidor) conLicencia(h manejador) http.HandlerFunc {
 			return
 		}
 		lic, err := s.Licencias.Validar(llave, tenant, s.Ahora())
+		if errors.Is(err, licencias.ErrSuspendida) {
+			s.error(w, 403, "SERVICIO_SUSPENDIDO", mayuscula(err.Error())+".", nil)
+			return
+		}
 		if err != nil {
-			s.error(w, 403, "LICENCIA_RECHAZADA", err.Error()+".", nil)
+			s.error(w, 403, "LICENCIA_RECHAZADA", mayuscula(err.Error())+".", nil)
+			return
+		}
+		if modulo != "" && !lic.Permite(modulo) {
+			s.error(w, 403, "MODULO_NO_CONTRATADO", "Tu plan no incluye este módulo ("+modulo+"). Pide a KOSMOS TEK activarlo.", map[string]any{"modulo": modulo})
 			return
 		}
 		h(w, r, lic)

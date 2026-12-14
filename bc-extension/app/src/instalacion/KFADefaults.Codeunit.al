@@ -10,6 +10,9 @@ codeunit 50502 "KFA Defaults"
                   tabledata "KFA Mexican Bank" = rim,
                   tabledata "KFA Concept Rule" = rim,
                   tabledata "KFA Approval Level" = ri,
+                  tabledata "KFA Autonomy" = ri,
+                  tabledata "KFA Account Guard" = ri,
+                  tabledata "Job Queue Entry" = rim,
                   tabledata "KFA Sensitive Access" = ri;
 
     var
@@ -28,6 +31,12 @@ codeunit 50502 "KFA Defaults"
         BatchTok: Label 'KFA-BANCOS', Locked = true;
         BatchDescriptionLbl: Label 'KOSMOS Fiscal AI: comisiones e intereses bancarios';
         LoadedTok: Label 'Versión %1, restablecer: %2', Locked = true;
+        BankGuardLbl: Label 'Cuenta de banco: se mueve con movimientos bancarios';
+        ReceivablesGuardLbl: Label 'Clientes: se mueve con facturas y cobros';
+        PayablesGuardLbl: Label 'Proveedores: se mueve con facturas y pagos';
+        EmployeeGuardLbl: Label 'Empleados: se mueve con gastos y reembolsos';
+        VatGuardLbl: Label 'IVA: lo calcula la configuración de IVA, no la IA';
+        JobDescriptionLbl: Label 'KOSMOS Fiscal AI: aplicar aprobaciones de correo, WhatsApp y otros canales';
         AdminRoleTok: Label 'KFA ADMIN', Locked = true;
 
     /// <summary>Carga lo que falte. Con ResetValues = true además devuelve umbrales y modelos a sus valores por defecto.</summary>
@@ -36,7 +45,7 @@ codeunit 50502 "KFA Defaults"
         Setup: Record "KFA Setup";
         Audit: Codeunit "KFA Audit";
     begin
-        CurrentVersion := 1;
+        CurrentVersion := 2;
         ResetAll := ResetValues;
         Setup.GetRecordOnce();
         StoredVersion := Setup."Defaults Version";
@@ -48,6 +57,9 @@ codeunit 50502 "KFA Defaults"
         LoadConceptRules();
         LoadApprovalLevels();
         LoadSensitiveAccess();
+        LoadAutonomy();
+        LoadAccountGuards();
+        EnsureApprovalJob();
         EnsureJournalBatch(Setup);
 
         Setup."Defaults Version" := CurrentVersion;
@@ -224,6 +236,120 @@ codeunit 50502 "KFA Defaults"
             SensitiveAccess.Init();
             SensitiveAccess.Insert();
         end;
+    end;
+
+    /// <summary>
+    /// Autonomía por proceso: todo empieza aprendiendo. Los procesos que mueven dinero o cierran periodos nunca se
+    /// gradúan solos (un administrador debe decidirlo).
+    /// </summary>
+    local procedure LoadAutonomy()
+    var
+        Process: Enum "KFA Agent Process";
+    begin
+        AddAutonomy(Process::"Bank Statement", 100, 50000, 5, true);
+        AddAutonomy(Process::"CFDI Audit", 200, 0, 5, true);
+        AddAutonomy(Process::Payables, 200, 20000, 10, true);
+        AddAutonomy(Process::Collections, 100, 0, 5, true);
+        AddAutonomy(Process::"Payment Complement", 200, 50000, 5, true);
+        AddAutonomy(Process::Expenses, 200, 5000, 10, true);
+        AddAutonomy(Process::Purchasing, 200, 0, 10, false);
+        AddAutonomy(Process::"Month Close", 200, 0, 20, false);
+        AddAutonomy(Process::"Vendor Onboarding", 200, 0, 20, false);
+        AddAutonomy(Process::"Sales Orders", 200, 50000, 10, true);
+        AddAutonomy(Process::"Cash Flow", 200, 0, 20, false);
+        AddAutonomy(Process::"Fraud Watch", 200, 0, 0, false);
+    end;
+
+    local procedure AddAutonomy(Process: Enum "KFA Agent Process"; RequiredStreak: Integer; MaxAmount: Decimal; SamplePct: Decimal; AutoGraduation: Boolean)
+    var
+        Autonomy: Record "KFA Autonomy";
+        AutonomyMgt: Codeunit "KFA Autonomy Mgt";
+    begin
+        if Autonomy.Get(Process) then
+            exit;
+        Autonomy.Init();
+        Autonomy.Process := Process;
+        Autonomy.Mode := Autonomy.Mode::Learning;
+        Autonomy."Required Streak" := RequiredStreak;
+        Autonomy."Max Auto Amount" := MaxAmount;
+        Autonomy."Sample %" := SamplePct;
+        Autonomy."Allow Auto Graduation" := AutoGraduation;
+        Autonomy."AI Fingerprint" := AutonomyMgt.CurrentFingerprint();
+        Autonomy.Insert();
+    end;
+
+    /// <summary>Protege las cuentas de control de la configuración contable estándar de la empresa.</summary>
+    local procedure LoadAccountGuards()
+    var
+        BankAccountPostingGroup: Record "Bank Account Posting Group";
+        CustomerPostingGroup: Record "Customer Posting Group";
+        VendorPostingGroup: Record "Vendor Posting Group";
+        EmployeePostingGroup: Record "Employee Posting Group";
+        VATPostingSetup: Record "VAT Posting Setup";
+    begin
+        if BankAccountPostingGroup.FindSet() then
+            repeat
+                AddGuard(BankAccountPostingGroup."G/L Account No.", BankGuardLbl);
+            until BankAccountPostingGroup.Next() = 0;
+        if CustomerPostingGroup.FindSet() then
+            repeat
+                AddGuard(CustomerPostingGroup."Receivables Account", ReceivablesGuardLbl);
+            until CustomerPostingGroup.Next() = 0;
+        if VendorPostingGroup.FindSet() then
+            repeat
+                AddGuard(VendorPostingGroup."Payables Account", PayablesGuardLbl);
+            until VendorPostingGroup.Next() = 0;
+        if EmployeePostingGroup.FindSet() then
+            repeat
+                AddGuard(EmployeePostingGroup."Payables Account", EmployeeGuardLbl);
+            until EmployeePostingGroup.Next() = 0;
+        if VATPostingSetup.FindSet() then
+            repeat
+                AddGuard(VATPostingSetup."Sales VAT Account", VatGuardLbl);
+                AddGuard(VATPostingSetup."Purchase VAT Account", VatGuardLbl);
+                AddGuard(VATPostingSetup."Sales VAT Unreal. Account", VatGuardLbl);
+                AddGuard(VATPostingSetup."Purch. VAT Unreal. Account", VatGuardLbl);
+            until VATPostingSetup.Next() = 0;
+    end;
+
+    local procedure AddGuard(AccountNo: Code[20]; Reason: Text[100])
+    var
+        AccountGuard: Record "KFA Account Guard";
+    begin
+        if (AccountNo = '') or AccountGuard.Get(AccountNo) then
+            exit;
+        AccountGuard.Init();
+        AccountGuard."G/L Account No." := AccountNo;
+        AccountGuard.Reason := Reason;
+        AccountGuard."Loaded By Default" := true;
+        AccountGuard.Insert();
+    end;
+
+    /// <summary>Programa en la cola de proyectos la aplicación de aprobaciones remotas cada 5 minutos.</summary>
+    local procedure EnsureApprovalJob()
+    var
+        JobQueueEntry: Record "Job Queue Entry";
+    begin
+        if GetExecutionContext() <> ExecutionContext::Normal then
+            exit; // al instalar o actualizar no se programan tareas; se hace con el botón de configuración inicial
+        JobQueueEntry.SetRange("Object Type to Run", JobQueueEntry."Object Type to Run"::Codeunit);
+        JobQueueEntry.SetRange("Object ID to Run", Codeunit::"KFA Remote Approval Mgt");
+        if not JobQueueEntry.IsEmpty() then
+            exit;
+        JobQueueEntry.Init();
+        JobQueueEntry."Object Type to Run" := JobQueueEntry."Object Type to Run"::Codeunit;
+        JobQueueEntry."Object ID to Run" := Codeunit::"KFA Remote Approval Mgt";
+        JobQueueEntry.Description := JobDescriptionLbl;
+        JobQueueEntry."Recurring Job" := true;
+        JobQueueEntry."No. of Minutes between Runs" := 5;
+        JobQueueEntry."Run on Mondays" := true;
+        JobQueueEntry."Run on Tuesdays" := true;
+        JobQueueEntry."Run on Wednesdays" := true;
+        JobQueueEntry."Run on Thursdays" := true;
+        JobQueueEntry."Run on Fridays" := true;
+        JobQueueEntry."Run on Saturdays" := true;
+        JobQueueEntry."Run on Sundays" := true;
+        Codeunit.Run(Codeunit::"Job Queue - Enqueue", JobQueueEntry);
     end;
 
     /// <summary>Crea la sección KFA-BANCOS en el primer libro general (para comisiones e intereses).</summary>

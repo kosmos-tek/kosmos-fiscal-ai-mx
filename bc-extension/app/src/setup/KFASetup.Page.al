@@ -23,7 +23,7 @@ page 50500 "KFA Setup"
                 field(EditionText; EditionText)
                 {
                     Caption = 'Edición';
-                    ToolTip = 'Lite usa la IA de KOSMOS TEK incluida en tu plan. Completa usa la IA que tu empresa contrata y administra.';
+                    ToolTip = 'Suscripción: la IA de KOSMOS TEK va incluida en tu plan. Licencia empresarial: tu empresa elige y administra su propia IA.';
                     Editable = false;
                 }
                 field(DefaultsLoaded; DefaultsLoaded)
@@ -37,7 +37,7 @@ page 50500 "KFA Setup"
                 field(AIReady; AIReady)
                 {
                     Caption = '2. Conexión con la IA lista';
-                    ToolTip = 'En Lite captura la llave de licencia; en Completa, la llave de tu proveedor de IA. Luego usa «Probar conexión».';
+                    ToolTip = 'Con la suscripción captura la llave de licencia; con la licencia empresarial, la llave de tu proveedor de IA. Luego usa «Probar conexión».';
                     Editable = false;
                     Style = Favorable;
                     StyleExpr = AIReady;
@@ -64,7 +64,7 @@ page 50500 "KFA Setup"
                 Caption = 'Inteligencia artificial';
                 field(AIProvider; Rec."AI Provider")
                 {
-                    ToolTip = 'Servicio KOSMOS: la IA de KOSMOS TEK incluida en tu plan. Claude: tu propia llave (directo o en Microsoft Foundry). Azure OpenAI: sólo para sugerencias.';
+                    ToolTip = 'Servicio KOSMOS: la IA de KOSMOS TEK incluida en tu plan. Edición Completa: tu propia IA (Claude, OpenAI, Azure OpenAI, Gemini, Grok, Mistral, DeepSeek, una IA local en tu servidor u otra compatible). Cambiar de IA regresa al agente a aprendizaje.';
                     Visible = IsComplete;
 
                     trigger OnValidate()
@@ -132,6 +132,34 @@ page 50500 "KFA Setup"
                     ToolTip = 'Modelo para casos complejos (reservado para la siguiente versión).';
                     Visible = UsesClaude;
                 }
+                field(CompatibleEndpoint; Rec."Compatible Endpoint")
+                {
+                    ToolTip = 'Dirección de la API de chat completions de tu IA. Se llena sola al elegir el proveedor; cámbiala sólo si usas otra región o un servidor propio.';
+                    Visible = UsesCompatible;
+                }
+                field(CompatibleModel; Rec."Compatible Model")
+                {
+                    ToolTip = 'Modelo de tu cuenta. Se propone uno de fábrica; usa el que tengas contratado.';
+                    Visible = UsesCompatible;
+                }
+                field(CompatibleKeyText; CompatibleKeyText)
+                {
+                    Caption = 'Llave de tu IA';
+                    ToolTip = 'Llave de la API de tu proveedor. Se guarda cifrada y nunca se vuelve a mostrar. Una IA local puede no necesitarla.';
+                    Visible = UsesCompatible;
+                    ExtendedDatatype = Masked;
+
+                    trigger OnValidate()
+                    begin
+                        Rec.SetCompatibleKey(CompatibleKeyText);
+                        UpdateState();
+                    end;
+                }
+                field(DataOutsideMXConsent; Rec."Data Outside MX Consent")
+                {
+                    ToolTip = 'DeepSeek procesa la información fuera de México. Sólo actívalo si tu empresa lo aceptó por escrito; queda registrado quién y cuándo.';
+                    Visible = UsesDeepSeek;
+                }
                 field(AzureOpenAIEndpoint; Rec."Azure OpenAI Endpoint")
                 {
                     ToolTip = 'Dirección de tu recurso de Azure OpenAI, por ejemplo https://mi-recurso.openai.azure.com.';
@@ -188,6 +216,26 @@ page 50500 "KFA Setup"
                 field(DateToleranceDays; Rec."Date Tolerance (Days)")
                 {
                     ToolTip = 'Días de diferencia aceptados entre la fecha del banco y la de Business Central.';
+                }
+            }
+            group(AgentGroup)
+            {
+                Caption = 'Agente y aprobaciones';
+                field(AgentUserID; Rec."Agent User ID")
+                {
+                    ToolTip = 'Usuario con el que trabaja el agente (con el permiso KFA AGENT). Así sus movimientos se distinguen de los de las personas y nunca aprueba ni paga.';
+                }
+                field(RemoteApprovalsEnabled; Rec."Remote Approvals Enabled")
+                {
+                    ToolTip = 'Envía las solicitudes por correo, WhatsApp, Telegram, Slack, Google Chat, Teams o el portal KOSMOS, según el canal de cada aprobador. Siempre se puede decidir también aquí.';
+                }
+                field(ApprovalLinkHours; Rec."Approval Link Hours")
+                {
+                    ToolTip = 'Horas que vive el enlace de aprobación. Al vencer, se decide dentro de Business Central.';
+                }
+                field(RemoteApprovalMaxAmount; Rec."Remote Approval Max Amount")
+                {
+                    ToolTip = 'Por encima de este importe sólo se aprueba dentro de Business Central. 0 = sin límite. Los cambios de cuentas bancarias nunca se aprueban fuera.';
                 }
             }
             group(Protection)
@@ -333,6 +381,34 @@ page 50500 "KFA Setup"
                 Image = Approvals;
                 RunObject = page "KFA Approval Levels";
             }
+            action(AgentTasks)
+            {
+                Caption = 'Bandeja del agente';
+                ToolTip = 'Lo que el agente necesita que revises, con su certeza y el motivo de la duda.';
+                Image = TaskList;
+                RunObject = page "KFA Agent Tasks";
+            }
+            action(Autonomy)
+            {
+                Caption = 'Autonomía del agente';
+                ToolTip = 'Qué procesos ya hace solo el agente, con qué límites, y su porcentaje de aciertos.';
+                Image = Setup;
+                RunObject = page "KFA Autonomy";
+            }
+            action(AccountGuards)
+            {
+                Caption = 'Cuentas protegidas';
+                ToolTip = 'Cuentas que el agente nunca mueve directo (bancos, clientes, proveedores, IVA).';
+                Image = Lock;
+                RunObject = page "KFA Account Guards";
+            }
+            action(ApproverContacts)
+            {
+                Caption = 'Canales de los aprobadores';
+                ToolTip = 'Por dónde le llega a cada aprobador la solicitud: correo, WhatsApp, Telegram, Slack, Google Chat, Teams o portal.';
+                Image = ContactPerson;
+                RunObject = page "KFA Approver Contacts";
+            }
             action(AuditLog)
             {
                 Caption = 'Bitácora';
@@ -346,6 +422,7 @@ page 50500 "KFA Setup"
             actionref(LoadDefaults_Promoted; LoadDefaults) { }
             actionref(TestConnection_Promoted; TestConnection) { }
             actionref(Levels_Promoted; Levels) { }
+            actionref(AgentTasks_Promoted; AgentTasks) { }
         }
     }
 
@@ -354,6 +431,7 @@ page 50500 "KFA Setup"
         LicenseKeyText: Text;
         ClaudeKeyText: Text;
         AzureKeyText: Text;
+        CompatibleKeyText: Text;
         DefaultsLoaded: Boolean;
         AIReady: Boolean;
         ApproversReady: Boolean;
@@ -362,6 +440,8 @@ page 50500 "KFA Setup"
         UsesService: Boolean;
         UsesClaude: Boolean;
         UsesAzure: Boolean;
+        UsesCompatible: Boolean;
+        UsesDeepSeek: Boolean;
         LoadedMsg: Label 'Listo. Se cargó la configuración inicial. Revisa los niveles de aprobación y captura la llave de la IA.';
         ResetQst: Label '¿Restablecer umbrales, modelos y direcciones a los valores de fábrica?';
         AdminMsg: Label 'Tienes KFA ADMIN en esta empresa.';
@@ -394,12 +474,14 @@ page 50500 "KFA Setup"
 #if KOSMOS_COMPLETA
         UsesClaude := Rec."AI Provider" = Rec."AI Provider"::Claude;
         UsesAzure := Rec."AI Provider" = Rec."AI Provider"::"Azure OpenAI";
+        UsesDeepSeek := Rec."AI Provider" = Rec."AI Provider"::DeepSeek;
 #endif
+        UsesCompatible := Rec.UsesCompatibleApi();
         DefaultsLoaded := Rec."Defaults Version" > 0;
         if UsesService then
             AIReady := Rec.HasLicenseKey()
         else
-            AIReady := Rec.HasClaudeKey() or Rec.HasAzureKey();
+            AIReady := Rec.HasClaudeKey() or Rec.HasAzureKey() or Rec.HasCompatibleKey() or Rec.IsLocalProvider();
         ApprovalLevel.SetFilter("Approver User ID", '<>%1', '');
         ApproversReady := not ApprovalLevel.IsEmpty();
         BankAccount.SetFilter(IBAN, '<>%1', '');
@@ -413,5 +495,8 @@ page 50500 "KFA Setup"
             ClaudeKeyText := StoredTok;
         if Rec.HasAzureKey() then
             AzureKeyText := StoredTok;
+        CompatibleKeyText := '';
+        if Rec.HasCompatibleKey() then
+            CompatibleKeyText := StoredTok;
     end;
 }

@@ -20,6 +20,11 @@ table 50500 "KFA Setup"
         field(10; "AI Provider"; Enum "KFA AI Provider")
         {
             Caption = 'Proveedor de IA';
+
+            trigger OnValidate()
+            begin
+                SetCompatibleDefaults();
+            end;
         }
         field(11; "Service URL"; Text[250])
         {
@@ -142,6 +147,72 @@ table 50500 "KFA Setup"
             Caption = 'Sección del diario general';
             TableRelation = "Gen. Journal Batch".Name where("Journal Template Name" = field("Journal Template Name"));
         }
+        field(60; "Remote Approvals Enabled"; Boolean)
+        {
+            Caption = 'Aprobar fuera de Business Central';
+            InitValue = true;
+        }
+        field(61; "Approval Link Hours"; Integer)
+        {
+            Caption = 'Vigencia del enlace de aprobación (horas)';
+            InitValue = 72;
+            MinValue = 1;
+            MaxValue = 336;
+        }
+        field(62; "Remote Approval Max Amount"; Decimal)
+        {
+            Caption = 'Importe máximo para aprobar fuera (0 = sin límite)';
+            AutoFormatType = 1;
+            MinValue = 0;
+        }
+        field(63; "Agent User ID"; Code[50])
+        {
+            Caption = 'Usuario del agente';
+            DataClassification = EndUserIdentifiableInformation;
+            TableRelation = User."User Name";
+            ValidateTableRelation = false;
+        }
+        field(70; "Compatible Endpoint"; Text[250])
+        {
+            Caption = 'Dirección de la API (chat completions)';
+            ExtendedDatatype = URL;
+
+            trigger OnValidate()
+            begin
+                "Compatible Endpoint" := CopyStr("Compatible Endpoint".Trim(), 1, MaxStrLen("Compatible Endpoint"));
+                if not IsLocalProvider() then
+                    CheckHttps("Compatible Endpoint");
+            end;
+        }
+        field(71; "Compatible Model"; Text[80])
+        {
+            Caption = 'Modelo';
+        }
+        field(72; "Data Outside MX Consent"; Boolean)
+        {
+            Caption = 'Acepto que mis datos se procesen fuera de México';
+
+            trigger OnValidate()
+            begin
+                "Consent By" := '';
+                "Consent At" := 0DT;
+                if "Data Outside MX Consent" then begin
+                    "Consent By" := CopyStr(UserId(), 1, MaxStrLen("Consent By"));
+                    "Consent At" := CurrentDateTime();
+                end;
+            end;
+        }
+        field(73; "Consent By"; Code[50])
+        {
+            Caption = 'Consentimiento de';
+            Editable = false;
+            DataClassification = EndUserIdentifiableInformation;
+        }
+        field(74; "Consent At"; DateTime)
+        {
+            Caption = 'Consentimiento el';
+            Editable = false;
+        }
         field(50; "Defaults Version"; Integer)
         {
             Caption = 'Versión de la configuración inicial';
@@ -170,10 +241,11 @@ table 50500 "KFA Setup"
         LicenseKeyTok: Label 'KFA-LICENCIA', Locked = true;
         ClaudeKeyTok: Label 'KFA-CLAUDE', Locked = true;
         AzureKeyTok: Label 'KFA-AZURE-OPENAI', Locked = true;
+        CompatibleKeyTok: Label 'KFA-COMPATIBLE', Locked = true;
 #if KOSMOS_COMPLETA
-        CompleteTok: Label 'Completa', Locked = true;
+        CompleteTok: Label 'Licencia empresarial';
 #else
-        LiteTok: Label 'Lite', Locked = true;
+        LiteTok: Label 'Suscripción';
 #endif
 
     procedure GetRecordOnce()
@@ -259,6 +331,74 @@ table 50500 "KFA Setup"
     begin
         exit(IsolatedStorage.Contains(AzureKeyTok, DataScope::Module));
     end;
+
+    [NonDebuggable]
+    procedure SetCompatibleKey(NewValue: Text)
+    begin
+        StoreSecret(CompatibleKeyTok, NewValue);
+    end;
+
+    [NonDebuggable]
+    procedure GetCompatibleKey(): Text
+    begin
+        exit(ReadSecret(CompatibleKeyTok));
+    end;
+
+    procedure HasCompatibleKey(): Boolean
+    begin
+        exit(IsolatedStorage.Contains(CompatibleKeyTok, DataScope::Module));
+    end;
+
+    /// <summary>Proveedores que hablan la API de chat completions de OpenAI.</summary>
+    procedure UsesCompatibleApi(): Boolean
+    begin
+#if KOSMOS_COMPLETA
+        exit(Rec."AI Provider" in [Rec."AI Provider"::OpenAI, Rec."AI Provider"::Gemini, Rec."AI Provider"::Grok,
+            Rec."AI Provider"::Mistral, Rec."AI Provider"::DeepSeek, Rec."AI Provider"::"Local Model", Rec."AI Provider"::"Other Compatible"]);
+#else
+        exit(false);
+#endif
+    end;
+
+    procedure IsLocalProvider(): Boolean
+    begin
+#if KOSMOS_COMPLETA
+        exit(Rec."AI Provider" = Rec."AI Provider"::"Local Model");
+#else
+        exit(false);
+#endif
+    end;
+
+    /// <summary>Al elegir proveedor, propone su dirección y un modelo de fábrica (el cliente los puede cambiar).</summary>
+    local procedure SetCompatibleDefaults()
+    begin
+#if KOSMOS_COMPLETA
+        case Rec."AI Provider" of
+            Rec."AI Provider"::OpenAI:
+                SetEndpoint('https://api.openai.com/v1/chat/completions', 'gpt-4.1');
+            Rec."AI Provider"::Gemini:
+                SetEndpoint('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', 'gemini-flash-latest');
+            Rec."AI Provider"::Grok:
+                SetEndpoint('https://api.x.ai/v1/chat/completions', 'grok-4');
+            Rec."AI Provider"::Mistral:
+                SetEndpoint('https://api.mistral.ai/v1/chat/completions', 'mistral-large-latest');
+            Rec."AI Provider"::DeepSeek:
+                SetEndpoint('https://api.deepseek.com/chat/completions', 'deepseek-chat');
+            Rec."AI Provider"::"Local Model":
+                SetEndpoint('http://localhost:11434/v1/chat/completions', 'qwen2.5:14b');
+            Rec."AI Provider"::"Other Compatible":
+                SetEndpoint('', '');
+        end;
+#endif
+    end;
+
+#if KOSMOS_COMPLETA
+    local procedure SetEndpoint(Endpoint: Text; Model: Text)
+    begin
+        Rec."Compatible Endpoint" := CopyStr(Endpoint, 1, MaxStrLen(Rec."Compatible Endpoint"));
+        Rec."Compatible Model" := CopyStr(Model, 1, MaxStrLen(Rec."Compatible Model"));
+    end;
+#endif
 
     [NonDebuggable]
     local procedure StoreSecret(SecretKey: Text; NewValue: Text)

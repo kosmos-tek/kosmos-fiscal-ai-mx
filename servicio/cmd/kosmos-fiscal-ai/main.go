@@ -6,6 +6,10 @@
 //	KOSMOS_LICENCIAS           archivo JSON con las licencias (ver docs/OPERACION-SERVICIO.md)
 //	KOSMOS_USO                 archivo JSONL donde se agrega el consumo (sólo metadatos) para facturar
 //	KOSMOS_ADDR                dirección de escucha (por defecto 127.0.0.1:8090, detrás de Caddy o Front Door)
+//	KOSMOS_URL_PUBLICA         base pública de los enlaces de aprobación (https://fiscal-ai.kosmostek.com); vacío = sin relevo
+//	KOSMOS_APROBACIONES        archivo JSON del relevo de aprobaciones (sólo metadatos)
+//	KOSMOS_TELEGRAM_TOKEN      token del bot de Telegram (opcional)
+//	KOSMOS_WHATSAPP_TOKEN, KOSMOS_WHATSAPP_TELEFONO_ID, KOSMOS_WHATSAPP_PLANTILLA  WhatsApp Business (opcional)
 //	KOSMOS_MODELO_LECTURA, KOSMOS_MODELO_SUGERENCIA, KOSMOS_MODELO_TRIAJE, KOSMOS_MODELO_EXCEPCION  (opcionales)
 package main
 
@@ -16,6 +20,7 @@ import (
 	"time"
 
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/api"
+	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/aprobaciones"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/ia"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/licencias"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/medidor"
@@ -33,6 +38,35 @@ func main() {
 		os.Exit(1)
 	}
 	srv := api.Nuevo(ia.NuevoClaude(), lic, medidor.Nuevo(os.Getenv("KOSMOS_USO")), log)
+	// Suspender o reactivar a un cliente toma efecto en un minuto, sin reiniciar.
+	go func() {
+		for range time.Tick(time.Minute) {
+			if err := lic.Recargar(); err != nil {
+				log.Error("no se pudieron recargar las licencias; sigo con las anteriores", "err", err)
+			}
+		}
+	}()
+	if base := os.Getenv("KOSMOS_URL_PUBLICA"); base != "" {
+		alm, err := aprobaciones.Abrir(env("KOSMOS_APROBACIONES", "/var/lib/kosmos-fiscal/aprobaciones.json"))
+		if err != nil {
+			log.Error("no se pudo abrir el relevo de aprobaciones", "err", err)
+			os.Exit(1)
+		}
+		srv.Aprobaciones, srv.URLPublica = alm, base
+		srv.Canales = &aprobaciones.Despachador{
+			TelegramToken:      os.Getenv("KOSMOS_TELEGRAM_TOKEN"),
+			WhatsAppToken:      os.Getenv("KOSMOS_WHATSAPP_TOKEN"),
+			WhatsAppTelefonoID: os.Getenv("KOSMOS_WHATSAPP_TELEFONO_ID"),
+			WhatsAppPlantilla:  os.Getenv("KOSMOS_WHATSAPP_PLANTILLA"),
+		}
+		go func() {
+			for range time.Tick(6 * time.Hour) {
+				if _, err := alm.Purgar(time.Now(), 30*24*time.Hour); err != nil {
+					log.Error("purga de aprobaciones", "err", err)
+				}
+			}
+		}()
+	}
 	addr := env("KOSMOS_ADDR", "127.0.0.1:8090")
 	log.Info("KOSMOS Fiscal AI escuchando", "addr", addr)
 	hs := &http.Server{Addr: addr, Handler: srv, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 60 * time.Second, WriteTimeout: 11 * time.Minute, IdleTimeout: 120 * time.Second}

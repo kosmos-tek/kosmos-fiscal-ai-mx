@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/aprobaciones"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/ia"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/licencias"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/medidor"
@@ -22,7 +23,7 @@ type motorFalso struct{ llamadas int }
 func (m *motorFalso) LeerEstadoCuenta(_ context.Context, pdf []byte, _ string) (ia.EstadoCuenta, ia.Consumo, error) {
 	m.llamadas++
 	return ia.EstadoCuenta{EsEstadoDeCuenta: true, Banco: "BBVA", SaldoInicial: 1000, SaldoFinal: 1500,
-		Movimientos: []ia.Movimiento{{Fecha: "2026-11-03", Descripcion: "SPEI RECIBIDO CLIENTE SECRETO", Abono: 500, Confianza: 98}}},
+			Movimientos: []ia.Movimiento{{Fecha: "2026-11-03", Descripcion: "SPEI RECIBIDO CLIENTE SECRETO", Abono: 500, Confianza: 98}}},
 		ia.Consumo{Modelo: "claude-sonnet-5-5", TokensEntrada: 3000, TokensSalida: 800}, nil
 }
 
@@ -131,5 +132,71 @@ func TestSugerencia(t *testing.T) {
 	w := pedir(s, "/v1/conciliacion/sugerir", "llave-prueba", `{"renglon":{"importe":500},"candidatos":[{"id":"BLE-7"}]}`)
 	if w.Code != 200 || !strings.Contains(w.Body.String(), "BLE-7") {
 		t.Fatalf("%d %s", w.Code, w.Body)
+	}
+}
+
+func TestSuspensionYModulos(t *testing.T) {
+	s, m, _ := preparar(t, licencias.Licencia{Modulos: []string{"aprobaciones"}})
+	w := pedir(s, "/v1/estados-cuenta/leer", "llave-prueba", `{"pdfBase64":"`+pdfDe(1, "")+`"}`)
+	if w.Code != 403 || !strings.Contains(w.Body.String(), "MODULO_NO_CONTRATADO") {
+		t.Fatalf("módulo no contratado: %d %s", w.Code, w.Body)
+	}
+	lic := licencias.Licencia{Tenant: tenant, HashLlave: licencias.Hash("llave-prueba"), Suspendida: true}
+	s.Licencias.Reemplazar(lic)
+	for _, ruta := range []string{"/v1/estados-cuenta/leer", "/v1/aprobaciones", "/v1/conciliacion/sugerir"} {
+		w := pedir(s, ruta, "llave-prueba", `{}`)
+		if w.Code != 403 || !strings.Contains(w.Body.String(), "SERVICIO_SUSPENDIDO") {
+			t.Fatalf("%s suspendido: %d %s", ruta, w.Code, w.Body)
+		}
+	}
+	if m.llamadas != 0 {
+		t.Fatal("con el servicio suspendido no se llama a la IA")
+	}
+}
+
+func TestAprobacionDeExtremoAExtremo(t *testing.T) {
+	s, _, _ := preparar(t, licencias.Licencia{})
+	if w := pedir(s, "/v1/aprobaciones", "llave-prueba", `{}`); w.Code != 503 {
+		t.Fatalf("sin relevo: %d", w.Code)
+	}
+	s.Aprobaciones, _ = aprobaciones.Abrir("")
+	s.URLPublica = "https://fiscal-ai.kosmostek.com"
+	w := pedir(s, "/v1/aprobaciones", "llave-prueba", `{"referencia":"AP-1-N1","titulo":"Conciliar depósito","empresa":"Relojes Finos","importeCentavos":5432184,
+		"aprobadores":[{"usuario":"ANA","canal":"correo","destino":"ana@relojes.mx"},{"usuario":"LUIS","canal":"telegram","destino":"123456"}]}`)
+	if w.Code != 201 {
+		t.Fatalf("crear: %d %s", w.Code, w.Body)
+	}
+	var r struct {
+		Enlaces []struct {
+			URL, Canal, Error string
+			Enviado           bool
+		}
+	}
+	_ = json.Unmarshal(w.Body.Bytes(), &r)
+	if len(r.Enlaces) != 2 || r.Enlaces[1].Error == "" || r.Enlaces[1].Enviado {
+		t.Fatalf("Telegram sin configurar debe reportar el error y seguir: %s", w.Body)
+	}
+	ruta := strings.TrimPrefix(r.Enlaces[0].URL, s.URLPublica)
+	req := httptest.NewRequest("POST", ruta, strings.NewReader("decision=aprobar"))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	rec := httptest.NewRecorder()
+	s.ServeHTTP(rec, req)
+	if rec.Code != 200 || !strings.Contains(rec.Header().Get("Content-Security-Policy"), "form-action 'self'") {
+		t.Fatalf("decidir: %d", rec.Code)
+	}
+	r2 := httptest.NewRequest("GET", "/v1/aprobaciones/decisiones", nil)
+	r2.Header.Set("Authorization", "Bearer llave-prueba")
+	r2.Header.Set("X-Kosmos-Tenant", tenant)
+	rec = httptest.NewRecorder()
+	s.ServeHTTP(rec, r2)
+	var d struct {
+		Decisiones []struct{ ID, Usuario, Estado string }
+	}
+	_ = json.Unmarshal(rec.Body.Bytes(), &d)
+	if len(d.Decisiones) != 1 || d.Decisiones[0].Usuario != "ANA" || d.Decisiones[0].Estado != "aprobada" {
+		t.Fatalf("decisiones: %s", rec.Body)
+	}
+	if w := pedir(s, "/v1/aprobaciones/confirmar", "llave-prueba", `{"ids":["`+d.Decisiones[0].ID+`"]}`); !strings.Contains(w.Body.String(), `"confirmadas":1`) {
+		t.Fatalf("confirmar: %s", w.Body)
 	}
 }
