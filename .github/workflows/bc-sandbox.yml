@@ -1,0 +1,117 @@
+name: Business Central sandbox en línea
+
+# Instala la extensión en un sandbox de Business Central en línea con la API del centro de administración.
+# Se autentica con una aplicación de Microsoft Entra:
+#   - Recomendado: credencial federada (OIDC) de GitHub. No hay secreto que guardar ni que se pueda filtrar.
+#   - Alternativa: secreto de cliente en el secreto BC_CLIENT_SECRET del entorno «bc-sandbox» de GitHub.
+# Guía: docs/business-central/GUIA-CONTENEDOR-Y-SANDBOX.md
+
+on:
+  workflow_dispatch:
+    inputs:
+      accion:
+        description: "probar = sólo revisa la conexión; instalar = sube e instala la extensión"
+        type: choice
+        options: [probar, instalar]
+        default: probar
+      ambiente:
+        description: "Nombre del ambiente de Business Central (como aparece en el centro de administración)"
+        default: "Sandbox"
+      edicion:
+        description: "Edición a instalar"
+        type: choice
+        options: [Empresarial, Suscripcion]
+        default: Empresarial
+
+permissions:
+  contents: read
+  id-token: write # sólo para pedir el token OIDC de GitHub (credencial federada)
+
+jobs:
+  sandbox:
+    name: ${{ github.event.inputs.accion }} · ${{ github.event.inputs.ambiente }}
+    runs-on: ubuntu-24.04
+    environment: bc-sandbox
+    env:
+      API: https://api.businesscentral.dynamics.com/admin/v2.29/applications/BusinessCentral/environments
+      AMBIENTE: ${{ github.event.inputs.ambiente }}
+      TENANT: ${{ vars.BC_TENANT_ID }}
+      CLIENTE: ${{ vars.BC_CLIENT_ID }}
+      SECRETO: ${{ secrets.BC_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Revisar la configuración
+        run: |
+          [ -n "$TENANT" ] || { echo "::error::Falta la variable BC_TENANT_ID en el entorno bc-sandbox (Settings › Environments). Es el ID de inquilino de Microsoft Entra."; exit 1; }
+          [ -n "$CLIENTE" ] || { echo "::error::Falta la variable BC_CLIENT_ID en el entorno bc-sandbox. Es el ID de aplicación (cliente) del registro en Entra."; exit 1; }
+
+      - name: Pedir el token a Microsoft Entra
+        run: |
+          if [ -n "$SECRETO" ]; then
+            echo "· Con secreto de cliente"
+            RESP=$(curl -sS -X POST "https://login.microsoftonline.com/$TENANT/oauth2/v2.0/token" \
+              --data-urlencode "grant_type=client_credentials" --data-urlencode "client_id=$CLIENTE" \
+              --data-urlencode "client_secret=$SECRETO" --data-urlencode "scope=https://api.businesscentral.dynamics.com/.default")
+          else
+            echo "· Con credencial federada de GitHub (sin secreto)"
+            GH=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://AzureADTokenExchange" | jq -r .value)
+            RESP=$(curl -sS -X POST "https://login.microsoftonline.com/$TENANT/oauth2/v2.0/token" \
+              --data-urlencode "grant_type=client_credentials" --data-urlencode "client_id=$CLIENTE" \
+              --data-urlencode "client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer" \
+              --data-urlencode "client_assertion=$GH" --data-urlencode "scope=https://api.businesscentral.dynamics.com/.default")
+          fi
+          TOKEN=$(echo "$RESP" | jq -r '.access_token // empty')
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Entra no dio el token: $(echo "$RESP" | jq -r '.error_description // .error // "respuesta vacía"' | head -1). Revisa el ID de inquilino, el de cliente y la credencial federada o el secreto."
+            exit 1
+          fi
+          echo "::add-mask::$TOKEN"
+          echo "TOKEN=$TOKEN" >> "$GITHUB_ENV"
+
+      - name: Probar la conexión
+        run: |
+          CODIGO=$(curl -sS -o amb.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "$API")
+          if [ "$CODIGO" != 200 ]; then
+            echo "::error::El centro de administración respondió $CODIGO. Autoriza la app en «Authorized Microsoft Entra apps» del centro de administración y da el consentimiento de AdminCenter.ReadWrite.All."
+            cat amb.json; exit 1
+          fi
+          echo "Ambientes que ve la aplicación:"
+          jq -r '.value[] | "  · \(.name) (\(.type), \(.countryCode), versión \(.applicationVersion))"' amb.json
+          jq -e --arg a "$AMBIENTE" '.value[] | select(.name == $a)' amb.json >/dev/null || { echo "::error::No existe el ambiente «$AMBIENTE». Usa uno de la lista."; exit 1; }
+          jq -e --arg a "$AMBIENTE" '.value[] | select(.name == $a and .type == "Sandbox")' amb.json >/dev/null || { echo "::error::«$AMBIENTE» no es un sandbox. Este flujo sólo instala en sandbox."; exit 1; }
+
+      - uses: actions/setup-dotnet@v4
+        if: ${{ github.event.inputs.accion == 'instalar' }}
+        with: { dotnet-version: "8.0.x" }
+      - uses: actions/cache@v4
+        if: ${{ github.event.inputs.accion == 'instalar' }}
+        with: { path: .bc-cache, key: bc-26.5-29.1-alc-18.1.43.24897 }
+      - name: Compilar
+        if: ${{ github.event.inputs.accion == 'instalar' }}
+        run: tools/bc/compilar.sh
+
+      - name: Subir e instalar la extensión
+        if: ${{ github.event.inputs.accion == 'instalar' }}
+        env:
+          EDICION: ${{ github.event.inputs.edicion }}
+        run: |
+          APP=$(ls bc-extension/dist/*_"$EDICION"_*.app | head -1)
+          echo "· Subiendo $(basename "$APP")"
+          CODIGO=$(curl -sS -o op.json -w '%{http_code}' -X POST -H "Authorization: Bearer $TOKEN" \
+            -F "extensionFile=@$APP;type=application/octet-stream" -F deploymentSchedule=Immediate -F syncMode=Add \
+            -F languageId=es-MX -F acceptIsvEula=true -F installOrUpdateNeededDependencies=true \
+            "$API/$AMBIENTE/apps/pteInstall")
+          if [ "$CODIGO" != 200 ]; then echo "::error::La subida respondió $CODIGO"; cat op.json; exit 1; fi
+          APPID=$(jq -r .appId op.json); OPID=$(jq -r .id op.json)
+          for i in $(seq 1 60); do
+            sleep 20
+            curl -sS -H "Authorization: Bearer $TOKEN" "$API/$AMBIENTE/apps/$APPID/operations/$OPID" -o op.json
+            ESTADO=$(jq -r '.status // (.value[0].status)' op.json)
+            echo "  estado: $ESTADO"
+            case "$ESTADO" in
+              succeeded) echo "✓ Instalada la versión $(jq -r '.targetAppVersion // .value[0].targetAppVersion' op.json) en $AMBIENTE"; exit 0;;
+              failed|canceled|skipped) echo "::error::$(jq -r '.errorMessage // .value[0].errorMessage' op.json)"; exit 1;;
+            esac
+          done
+          echo "::error::La instalación sigue en curso después de 20 minutos. Revisa el centro de administración."; exit 1

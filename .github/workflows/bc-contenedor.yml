@@ -1,0 +1,119 @@
+name: Business Central en contenedor
+
+# Levanta un Business Central de verdad (localización México) en un runner Windows de GitHub, instala la extensión
+# y la app de pruebas, corre las 26 pruebas AL y toma capturas reales del cliente web. No usa credenciales:
+# el usuario del contenedor se crea en cada corrida con una contraseña aleatoria y el contenedor se destruye al final.
+# Tarda de 30 a 50 minutos, por eso no corre en cada push de cualquier archivo.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión de BC (26.5 = la mínima soportada; vacío = la última)"
+        default: "26.5"
+        required: false
+      capturas:
+        description: "Tomar capturas reales del cliente web"
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths: ["bc-extension/**", ".github/workflows/bc-contenedor.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bc-contenedor-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compilar:
+    name: Compilar las apps (Linux)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - uses: actions/cache@v4
+        with: { path: .bc-cache, key: bc-26.5-29.1-alc-18.1.43.24897 }
+      - run: tools/bc/compilar.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: apps, path: bc-extension/dist/*.app }
+
+  contenedor:
+    name: Pruebas AL y capturas en Business Central (contenedor)
+    needs: compilar
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      CONTENEDOR: kfa
+      VERSION_BC: ${{ github.event.inputs.version || '26.5' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apps, path: apps }
+
+      - name: Instalar BcContainerHelper
+        shell: pwsh
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module BcContainerHelper -Force -AllowClobber
+          Import-Module BcContainerHelper
+          Write-Host "BcContainerHelper $((Get-Module BcContainerHelper).Version)"
+
+      - name: Crear el contenedor (BC México, sandbox)
+        shell: pwsh
+        run: |
+          Import-Module BcContainerHelper
+          # Usuario de un solo uso: contraseña aleatoria, enmascarada en el log y descartada con el runner.
+          $pwd = -join ((48..57 + 65..90 + 97..122) | Get-Random -Count 20 | ForEach-Object { [char]$_ }) + "#9a"
+          Write-Host "::add-mask::$pwd"
+          "BC_PWD=$pwd" | Out-File -FilePath $env:GITHUB_ENV -Append
+          $cred = New-Object pscredential 'admin', (ConvertTo-SecureString $pwd -AsPlainText -Force)
+          $url = if ($env:VERSION_BC) { Get-BcArtifactUrl -type Sandbox -country mx -version $env:VERSION_BC -select Latest } else { Get-BcArtifactUrl -type Sandbox -country mx -select Latest }
+          Write-Host "Artefacto: $url"
+          New-BcContainer -accept_eula -accept_outdated -containerName $env:CONTENEDOR -artifactUrl $url `
+            -auth NavUserPassword -Credential $cred -updateHosts `
+            -includeTestToolkit -includeTestFrameworkOnly -memoryLimit 8G
+
+      - name: Instalar la extensión y la app de pruebas
+        shell: pwsh
+        run: |
+          Import-Module BcContainerHelper
+          $principal = Get-ChildItem apps -Filter "*Empresarial_*.app" | Select-Object -First 1
+          $pruebas  = Get-ChildItem apps -Filter "*Pruebas_*.app" | Select-Object -First 1
+          Publish-BcContainerApp -containerName $env:CONTENEDOR -appFile $principal.FullName -skipVerification -sync -install
+          Publish-BcContainerApp -containerName $env:CONTENEDOR -appFile $pruebas.FullName -skipVerification -sync -install
+          Get-BcContainerAppInfo -containerName $env:CONTENEDOR -tenantSpecificProperties | Where-Object Publisher -eq 'KOSMOS TEK' | Format-Table Name, Version, IsInstalled
+
+      - name: Correr las pruebas AL
+        shell: pwsh
+        run: |
+          Import-Module BcContainerHelper
+          $cred = New-Object pscredential 'admin', (ConvertTo-SecureString $env:BC_PWD -AsPlainText -Force)
+          New-Item -ItemType Directory -Force resultados | Out-Null
+          $ok = Run-TestsInBcContainer -containerName $env:CONTENEDOR -credential $cred `
+            -extensionId 'b7e1c9a4-2f5d-4c3b-9a8e-1d6f0e4a7c52' -detailed -returnTrueIfAllPassed `
+            -XUnitResultFileName (Join-Path $PWD 'resultados\pruebas-al.xml')
+          if (-not $ok) { throw "Hay pruebas AL que fallaron. Revisa el detalle arriba o el archivo resultados/pruebas-al.xml." }
+
+      - name: Capturas reales del cliente web
+        if: ${{ always() && github.event.inputs.capturas != 'false' }}
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          npm install --no-save --prefix tools/bc playwright@1.49.1
+          npx --prefix tools/bc playwright install chromium
+          node tools/bc/capturas-reales.js "http://$env:CONTENEDOR/BC/" admin $env:BC_PWD resultados/capturas
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: resultados-business-central, path: resultados, if-no-files-found: ignore }
+
+      - name: Borrar el contenedor
+        if: always()
+        shell: pwsh
+        run: |
+          Import-Module BcContainerHelper
+          Remove-BcContainer -containerName $env:CONTENEDOR
