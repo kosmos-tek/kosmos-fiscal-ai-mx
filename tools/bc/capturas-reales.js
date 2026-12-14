@@ -7,6 +7,8 @@ const path = require("path");
 const [base, usuario, clave, salida] = process.argv.slice(2);
 // Los artefactos «sandbox» corren en modo multiinquilino: sin ?tenant=default el inicio de sesión falla con
 // «You cannot sign in due to a technical issue» (NavTenantNotFoundException en el registro de eventos).
+// Tras entrar, la URL conserva «signInRedirected=1»: hay que revisar la ruta, no la URL completa.
+const enAcceso = (u) => /\/signin$/i.test(new URL(u.toString()).pathname);
 const url = (pagina) => `${base}?tenant=default${pagina ? `&page=${pagina}` : ""}`;
 if (!base || !usuario || !clave || !salida) { console.error("Uso: capturas-reales.js <url-base> <usuario> <contraseña> <carpeta>"); process.exit(2); }
 
@@ -36,7 +38,7 @@ async function iniciarSesion(browser, locale) {
   await page.fill("#Password", clave);
   await page.press("#Password", "Enter");
   try {
-    await page.waitForURL((u) => !/signin/i.test(u.toString()), { timeout: 90000 });
+    await page.waitForURL((u) => !enAcceso(u), { timeout: 90000 });
     return page;
   } catch (e) {
     await page.screenshot({ path: path.join(salida, `error-inicio-${locale || "sin-idioma"}.png`) });
@@ -59,7 +61,7 @@ async function iniciarSesion(browser, locale) {
     await page.goto(url(id), { waitUntil: "domcontentloaded" });
     await page.waitForLoadState("networkidle", { timeout: 90000 }).catch(() => {});
     await page.waitForTimeout(6000);
-    if (/signin/i.test(page.url())) throw new Error(`Se perdió la sesión al abrir la página ${id}.`);
+    if (enAcceso(page.url())) throw new Error(`Se perdió la sesión al abrir la página ${id}.`);
     await page.screenshot({ path: path.join(salida, nombre + ".png") });
     console.log("captura", nombre);
     if (nombre === "real-01-bandeja") { // acepta los términos para poder ver lo demás
