@@ -68,7 +68,7 @@ $url  = Get-BcArtifactUrl -type Sandbox -country mx -version 26.5 -select Latest
 New-BcContainer -accept_eula -containerName kfa -artifactUrl $url -auth NavUserPassword -Credential $cred -updateHosts -includeTestToolkit -includeTestFrameworkOnly
 ```
 
-Luego abre `http://kfa/BC/` en el navegador. Para instalar la extensión y correr las pruebas:
+Luego abre `http://kfa/BC/?tenant=default` en el navegador (los artefactos *sandbox* son multiinquilino; sin `?tenant=default` no te deja entrar). Para instalar la extensión y correr las pruebas:
 
 ```powershell
 Publish-BcContainerApp -containerName kfa -appFile ".\KOSMOS TEK_KOSMOS Fiscal AI MX_Empresarial_1.1.0.0.app" -skipVerification -sync -install
@@ -88,7 +88,7 @@ También puedes conectar VS Code (extensión AL Language) al contenedor para dep
 | Falla al crear el contenedor por la imagen de Windows | La imagen genérica no coincide con el sistema del runner | Cambia `runs-on` a otra versión de Windows Server o actualiza BcContainerHelper |
 | Una prueba AL falla | Un cambio rompió una regla | Abre el paso «Correr las pruebas AL», busca la ✗ y el mensaje |
 | «The path for XUnitResultFileName … is not shared with the container» | El archivo de resultados debe estar en una carpeta compartida | Usa `C:\ProgramData\BcContainerHelper\Extensions\<contenedor>\` (el flujo ya lo hace) |
-| «You cannot sign in due to a technical issue» en el navegador | Las cookies de sesión son `Secure` y el navegador las descarta en `http://<contenedor>` | Publica el puerto y entra por `http://localhost:8180/BC/` (el flujo ya lo hace) o crea el contenedor con `-useSSL` |
+| «You cannot sign in due to a technical issue» en el navegador | Los artefactos *sandbox* son multiinquilino y falta el inquilino (en el registro de eventos: `NavTenantNotFoundException`) | Entra por `http://<contenedor>/BC/?tenant=default` (el flujo ya lo hace). Para ver la causa de un error así: `Get-BcContainerEventLog -containerName kfa` |
 | No hay capturas | El paso de capturas es «mejor esfuerzo» y no tumba el flujo | Revisa su log; el cliente web a veces tarda en abrir |
 
 ---

@@ -5,6 +5,9 @@ const { chromium } = require("playwright");
 const fs = require("fs");
 const path = require("path");
 const [base, usuario, clave, salida] = process.argv.slice(2);
+// Los artefactos «sandbox» corren en modo multiinquilino: sin ?tenant=default el inicio de sesión falla con
+// «You cannot sign in due to a technical issue» (NavTenantNotFoundException en el registro de eventos).
+const url = (pagina) => `${base}?tenant=default${pagina ? `&page=${pagina}` : ""}`;
 if (!base || !usuario || !clave || !salida) { console.error("Uso: capturas-reales.js <url-base> <usuario> <contraseña> <carpeta>"); process.exit(2); }
 
 const pantallas = [
@@ -28,7 +31,7 @@ async function clicTexto(page, texto) {
 
 async function iniciarSesion(browser, locale) {
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, ...(locale ? { locale } : {}) });
-  await page.goto(base, { waitUntil: "domcontentloaded" });
+  await page.goto(url(), { waitUntil: "domcontentloaded" });
   await page.fill("#UserName", usuario);
   await page.fill("#Password", clave);
   await page.press("#Password", "Enter");
@@ -53,7 +56,7 @@ async function iniciarSesion(browser, locale) {
   await page.waitForTimeout(8000);
   await page.screenshot({ path: path.join(salida, "real-00-inicio.png") });
   for (const [id, nombre] of pantallas) {
-    await page.goto(`${base}?page=${id}`, { waitUntil: "domcontentloaded" });
+    await page.goto(url(id), { waitUntil: "domcontentloaded" });
     await page.waitForLoadState("networkidle", { timeout: 90000 }).catch(() => {});
     await page.waitForTimeout(6000);
     if (/signin/i.test(page.url())) throw new Error(`Se perdió la sesión al abrir la página ${id}.`);
