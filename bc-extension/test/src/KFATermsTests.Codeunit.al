@@ -21,12 +21,24 @@ codeunit 50603 "KFA Terms Tests"
     end;
 
     [Test]
-    procedure BackgroundProcessesStopWithoutAcceptance()
+    [HandlerFunctions('DeclineTermsHandler')]
+    procedure DecliningTheTermsStopsEverything()
     begin
         Initialize();
-        Assert.IsFalse(TermsMgt.IsAccepted(), 'Nadie ha aceptado.');
+        Assert.IsFalse(TermsMgt.IsAcceptedByAnyone(), 'Sin aceptación, los procesos en segundo plano no corren.');
         asserterror TermsMgt.EnsureAccepted();
-        Assert.ExpectedError('Nadie ha aceptado todavía los términos');
+        Assert.ExpectedError('necesitas aceptar los términos');
+        Assert.IsFalse(TermsMgt.IsAccepted(), 'No queda aceptación si la persona dice que no.');
+    end;
+
+    [Test]
+    [HandlerFunctions('AcceptTermsHandler')]
+    procedure AcceptingInTheDialogRecordsTheEvidence()
+    begin
+        Initialize();
+        TermsMgt.EnsureAccepted();
+        Assert.IsTrue(TermsMgt.IsAccepted(), 'La persona aceptó en la ventana.');
+        Assert.IsTrue(TermsMgt.IsAcceptedByAnyone(), 'Los procesos en segundo plano ya pueden correr.');
     end;
 
     [Test]
@@ -48,13 +60,13 @@ codeunit 50603 "KFA Terms Tests"
     end;
 
     [Test]
-    [CommitBehavior(CommitBehavior::Ignore)]
     procedure EvidenceCannotBeChangedOrDeleted()
     var
         Acceptance: Record "KFA Terms Acceptance";
     begin
         Initialize();
         TermsMgt.RegisterAcceptance();
+        Commit(); // asserterror revierte lo que no se ha confirmado, incluida la evidencia de esta prueba
         Acceptance.FindLast();
         Acceptance."Terms Version" := '2020-01';
         asserterror Acceptance.Modify(true);
@@ -62,6 +74,20 @@ codeunit 50603 "KFA Terms Tests"
         Acceptance.Get(Acceptance."Entry No.");
         asserterror Acceptance.Delete(true);
         Assert.ExpectedError('no se puede modificar ni borrar');
+    end;
+
+    [ModalPageHandler]
+    procedure DeclineTermsHandler(var Terms: TestPage "KFA Terms")
+    begin
+        Terms.DeclineAction.Invoke();
+    end;
+
+    [ModalPageHandler]
+    procedure AcceptTermsHandler(var Terms: TestPage "KFA Terms")
+    begin
+        Assert.IsFalse(Terms.AcceptAction.Enabled(), 'No se puede aceptar sin marcar la casilla.');
+        Terms.AcceptField.SetValue(true);
+        Terms.AcceptAction.Invoke();
     end;
 
     local procedure Initialize()

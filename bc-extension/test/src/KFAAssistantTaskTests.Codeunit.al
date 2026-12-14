@@ -119,6 +119,7 @@ codeunit 50602 "KFA Assistant Task Tests"
         Task."Executed Automatically" := true;
         Task."In Sample" := true;
         Task.Modify();
+        Commit(); // asserterror revierte lo que no se ha confirmado, incluida la tarea de esta prueba
         asserterror AgentMgt.ReviewSample(Task, false, '');
         Assert.ExpectedError('Escribe qué estaba mal');
         AgentMgt.ReviewSample(Task, false, 'Era otro proveedor.');

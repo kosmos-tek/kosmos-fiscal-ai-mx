@@ -33,12 +33,20 @@ async function clicTexto(page, texto) {
   await page.goto(base, { waitUntil: "domcontentloaded" });
   await page.fill("#UserName", usuario);
   await page.fill("#Password", clave);
-  await page.click("#submitButton");
+  // Espera a que termine el inicio de sesión (redirección fuera de SignIn) antes de navegar; si no, se pierde la sesión.
+  await Promise.all([
+    page.waitForURL((u) => !/signin/i.test(u.toString()), { timeout: 120000 }),
+    page.click("#submitButton"),
+  ]);
   await page.waitForLoadState("networkidle", { timeout: 120000 }).catch(() => {});
+  await page.waitForTimeout(8000);
+  await page.screenshot({ path: path.join(salida, "real-00-inicio.png") });
+  if (/signin/i.test(page.url())) throw new Error("No se pudo iniciar sesión en el cliente web (sigue en la página de acceso).");
   for (const [id, nombre] of pantallas) {
     await page.goto(`${base}?page=${id}`, { waitUntil: "domcontentloaded" });
     await page.waitForLoadState("networkidle", { timeout: 90000 }).catch(() => {});
     await page.waitForTimeout(6000);
+    if (/signin/i.test(page.url())) throw new Error(`Se perdió la sesión al abrir la página ${id}.`);
     await page.screenshot({ path: path.join(salida, nombre + ".png") });
     console.log("captura", nombre);
     if (nombre === "real-01-bandeja") { // acepta los términos para poder ver lo demás

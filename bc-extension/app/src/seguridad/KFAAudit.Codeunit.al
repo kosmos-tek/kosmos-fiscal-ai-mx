@@ -20,7 +20,8 @@ codeunit 50503 "KFA Audit"
             AuditEntry."Previous Hash" := LastEntry.Hash;
         end else
             AuditEntry."Entry No." := 1;
-        AuditEntry."Created At" := CurrentDateTime();
+        // A segundos: SQL Server guarda datetime con ~3 ms de precisión y la huella debe coincidir al releer.
+        AuditEntry."Created At" := RoundDateTime(CurrentDateTime(), 1000, '<');
         AuditEntry."User ID" := CopyStr(UserId(), 1, MaxStrLen(AuditEntry."User ID"));
         AuditEntry.Action := CopyStr(ActionName, 1, MaxStrLen(AuditEntry.Action));
         AuditEntry."Table Caption" := CopyStr(TableName, 1, MaxStrLen(AuditEntry."Table Caption"));
