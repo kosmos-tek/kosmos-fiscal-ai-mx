@@ -34,10 +34,14 @@ async function clicTexto(page, texto) {
   await page.fill("#UserName", usuario);
   await page.fill("#Password", clave);
   // Espera a que termine el inicio de sesión (redirección fuera de SignIn) antes de navegar; si no, se pierde la sesión.
-  await Promise.all([
-    page.waitForURL((u) => !/signin/i.test(u.toString()), { timeout: 120000 }),
-    page.click("#submitButton"),
-  ]);
+  await page.press("#Password", "Enter");
+  try {
+    await page.waitForURL((u) => !/signin/i.test(u.toString()), { timeout: 120000 });
+  } catch (e) {
+    await page.screenshot({ path: path.join(salida, "error-inicio.png") });
+    const aviso = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 400);
+    throw new Error(`No se pudo iniciar sesión. URL: ${page.url()} · Texto: ${aviso}`);
+  }
   await page.waitForLoadState("networkidle", { timeout: 120000 }).catch(() => {});
   await page.waitForTimeout(8000);
   await page.screenshot({ path: path.join(salida, "real-00-inicio.png") });
