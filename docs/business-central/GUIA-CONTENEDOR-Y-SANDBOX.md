@@ -23,7 +23,7 @@ Hay dos formas de probar la extensión en un Business Central de verdad. Se comp
 
 1. **Compilar (Linux).** Compila las dos ediciones y la app de pruebas con el compilador AL oficial (`tools/bc/compilar.sh`).
 2. **Instalar BcContainerHelper.** Es el módulo de PowerShell de Microsoft para crear contenedores de Business Central.
-3. **Crear el contenedor.** Descarga el «artefacto» de Business Central (sandbox, México, versión 26.5 por omisión) y levanta el servidor con el kit de pruebas (Test Runner y Library Assert). El usuario es `admin` con una contraseña aleatoria que no aparece en el log.
+3. **Crear el contenedor.** Descarga el «artefacto» de Business Central (sandbox, México; por omisión **BC 21.5 y la última**, en paralelo) y levanta el servidor con el kit de pruebas (Test Runner y Library Assert). El usuario es `admin` con una contraseña aleatoria que no aparece en el log.
 4. **Instalar** la extensión (edición Empresarial) y la app de pruebas.
 5. **Correr las pruebas AL.** Las 26 pruebas de `bc-extension/test`. Si una falla, el flujo queda en rojo y dice cuál.
 6. **Capturas reales.** Abre el cliente web con Playwright y fotografía la bandeja, los términos, la autonomía, la configuración y más.
@@ -35,13 +35,13 @@ Corre solo cuando cambia algo en `bc-extension/`. Para correrlo a mano:
 
 1. En GitHub abre el repositorio › **Actions** › **Business Central en contenedor**.
 2. Pulsa **Run workflow**.
-3. Elige la versión de Business Central (deja `26.5`, la mínima soportada, o déjalo vacío para la última) y si quieres capturas.
+3. Elige la versión de Business Central (deja `ambas` para probar BC 21.5, la mínima soportada, y la última; o escribe una, como `24.5`) y si quieres capturas.
 4. Pulsa **Run workflow** otra vez y espera de 30 a 50 minutos.
 
 Desde la terminal, con `gh`:
 
 ```bash
-gh workflow run "Business Central en contenedor" -f version=26.5 -f capturas=true
+gh workflow run "Business Central en contenedor" -f version=ambas -f capturas=true
 ```
 
 ### 1.3 Cómo ver los resultados
@@ -64,7 +64,7 @@ Necesitas Windows 10/11 Pro o Windows Server con **Docker Desktop en modo Window
 ```powershell
 Install-Module BcContainerHelper -Force
 $cred = Get-Credential admin   # tú escoges la contraseña; se queda en tu PC
-$url  = Get-BcArtifactUrl -type Sandbox -country mx -version 26.5 -select Latest
+$url  = Get-BcArtifactUrl -type Sandbox -country mx -version 21.5 -select Latest
 New-BcContainer -accept_eula -containerName kfa -artifactUrl $url -auth NavUserPassword -Credential $cred -updateHosts -includeTestToolkit -includeTestFrameworkOnly
 ```
 

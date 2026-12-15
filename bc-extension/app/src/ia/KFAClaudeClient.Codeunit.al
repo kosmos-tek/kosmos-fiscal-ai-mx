@@ -98,7 +98,7 @@ codeunit 50507 "KFA Claude Client"
         Format: JsonObject;
         SchemaObject: JsonObject;
         Result: JsonObject;
-        ApiKey: SecretText;
+        ApiKey: Text;
         BodyText: Text;
         ResponseText: Text;
         OutputText: Text;

@@ -9,8 +9,8 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Versión de BC (26.5 = la mínima soportada; vacío = la última)"
-        default: "26.5"
+        description: "Versión de BC: «ambas» = 21.5 (la mínima) y la última; o una versión como 24.5"
+        default: "ambas"
         required: false
       capturas:
         description: "Tomar capturas reales del cliente web"
@@ -36,21 +36,38 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: "8.0.x" }
       - uses: actions/cache@v4
-        with: { path: .bc-cache, key: bc-26.5-29.1-alc-18.1.43.24897 }
+        with: { path: .bc-cache, key: bc-21.5-29.1-alc-18.1.43.24897 }
       - run: tools/bc/compilar.sh
       - uses: actions/upload-artifact@v4
         with: { name: apps, path: bc-extension/dist/*.app }
 
+  versiones:
+    name: Versiones a probar
+    runs-on: ubuntu-24.04
+    outputs:
+      lista: ${{ steps.v.outputs.lista }}
+    steps:
+      - id: v
+        env:
+          PEDIDA: ${{ github.event.inputs.version || 'ambas' }}
+        run: |
+          if [ "$PEDIDA" = ambas ]; then echo 'lista=["21.5","ultima"]' >> "$GITHUB_OUTPUT"
+          else echo "lista=[\"$PEDIDA\"]" >> "$GITHUB_OUTPUT"; fi
+
   contenedor:
-    name: Pruebas AL y capturas en Business Central (contenedor)
-    needs: compilar
+    name: Pruebas AL y capturas · BC ${{ matrix.version }}
+    needs: [compilar, versiones]
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.versiones.outputs.lista) }}
     permissions:
       contents: write # sólo para publicar capturas y resultados en la rama capturas-business-central
     runs-on: windows-2022
     timeout-minutes: 90
     env:
       CONTENEDOR: kfa
-      VERSION_BC: ${{ github.event.inputs.version || '26.5' }}
+      VERSION_BC: ${{ matrix.version }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -74,7 +91,7 @@ jobs:
           Write-Host "::add-mask::$pwd"
           "BC_PWD=$pwd" | Out-File -FilePath $env:GITHUB_ENV -Append
           $cred = New-Object pscredential 'admin', (ConvertTo-SecureString $pwd -AsPlainText -Force)
-          $url = if ($env:VERSION_BC) { Get-BcArtifactUrl -type Sandbox -country mx -version $env:VERSION_BC -select Latest } else { Get-BcArtifactUrl -type Sandbox -country mx -select Latest }
+          $url = if ($env:VERSION_BC -ne 'ultima') { Get-BcArtifactUrl -type Sandbox -country mx -version $env:VERSION_BC -select Latest } else { Get-BcArtifactUrl -type Sandbox -country mx -select Latest }
           Write-Host "Artefacto: $url"
           New-BcContainer -accept_eula -accept_outdated -containerName $env:CONTENEDOR -artifactUrl $url `
             -auth NavUserPassword -Credential $cred -updateHosts `
@@ -129,10 +146,10 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: resultados-business-central, path: resultados, if-no-files-found: ignore }
+        with: { name: "resultados-business-central-${{ matrix.version }}", path: resultados, if-no-files-found: ignore }
 
       - name: Publicar resultados y capturas en la rama capturas-business-central
-        if: ${{ always() && github.ref == 'refs/heads/main' }}
+        if: ${{ always() && github.ref == 'refs/heads/main' && matrix.version == 'ultima' }}
         continue-on-error: true
         shell: pwsh
         run: |

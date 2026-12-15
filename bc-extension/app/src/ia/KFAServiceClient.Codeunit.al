@@ -117,7 +117,7 @@ codeunit 50506 "KFA Service Client"
         ContentHeaders: HttpHeaders;
         RequestHeaders: HttpHeaders;
         Result: JsonObject;
-        LicenseKey: SecretText;
+        LicenseKey: Text;
         ResponseText: Text;
     begin
         Setup.GetRecordOnce();
@@ -130,7 +130,7 @@ codeunit 50506 "KFA Service Client"
         Request.Method := Method;
         Request.SetRequestUri(Setup."Service URL".TrimEnd('/') + Path);
         Request.GetHeaders(RequestHeaders);
-        RequestHeaders.Add('Authorization', SecretStrSubstNo(BearerTok, LicenseKey));
+        RequestHeaders.Add('Authorization', StrSubstNo(BearerTok, LicenseKey));
         RequestHeaders.Add(TenantHeaderTok, AzureADTenant.GetAadTenantId());
         RequestHeaders.Add('Accept', 'application/json');
         if Method = 'POST' then begin

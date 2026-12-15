@@ -21,14 +21,14 @@ jobs:
       - run: go build -trimpath -o bin/kosmos-fiscal-ai ./cmd/kosmos-fiscal-ai
 
   business-central:
-    name: Business Central · Completa y Lite contra BC 26.5 y la última (CodeCop, UICop, PerTenantExtensionCop)
+    name: Business Central · Completa y Lite contra BC 21.5 y la última (CodeCop, UICop, PerTenantExtensionCop)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: "8.0.x" }
       - uses: actions/cache@v4
-        with: { path: .bc-cache, key: bc-26.5-29.1-alc-18.1.43.24897 }
+        with: { path: .bc-cache, key: bc-21.5-29.1-alc-18.1.43.24897 }
       - name: El prompt y el esquema de la extensión son los del servicio
         run: python3 tools/bc/recursos_al.py --verificar
       - name: La edición Lite no lleva prompts, esquema ni clientes de IA

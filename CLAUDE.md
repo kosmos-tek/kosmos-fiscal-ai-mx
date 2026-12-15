@@ -103,11 +103,15 @@ Son nombres internos del código.
 
 - **Objetos y textos**:
   - prefijo `KFA` y rango 50500–50599;
-  - BC 26.5 mínimo (runtime 15), en línea y on-premises;
+  - **BC 21 o superior (runtime 10), en línea y on-premises: un solo .app por edición.** No uses funciones
+    posteriores a BC 21 (`SecretText`, `resourceFolders`, `InherentPermissions`, `ToolTip` en tablas,
+    codeunit `No. Series`, namespaces…). Los secretos van en `Text` dentro de procedimientos `[NonDebuggable]`;
+    los textos largos, como los términos, se generan como código AL con `tools/bc/recursos_al.py`;
   - nombres de objeto en inglés y textos en español de México con tuteo.
-- **On-premises**: requiere permitir HttpClient a la extensión. Para BC 21–25 se necesita una compilación aparte.
+- **On-premises**: requiere permitir HttpClient a la extensión.
 - **Cero advertencias** con CodeCop, UICop y PerTenantExtensionCop. `tools/bc/compilar.sh` compila ambas ediciones
-  contra BC 26.5 y la última versión.
+  contra BC 21.5 (mínima) y la última versión; el flujo «Business Central en contenedor» corre las pruebas AL en
+  BC 21.5 y en la última.
 - **Objetos estándar**: se usan los de Business Central (conciliación, diarios, aprobaciones con nuestros niveles).
   No se inventan libros paralelos.
 - **Eventos de cada módulo**: se suscribe a `OnExecuteTask` / `OnRevertTask` de `KFA Agent Mgt`.

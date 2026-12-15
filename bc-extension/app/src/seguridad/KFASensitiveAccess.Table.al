@@ -4,8 +4,6 @@
 /// </summary>
 table 50510 "KFA Sensitive Access"
 {
-    InherentEntitlements = R;
-    InherentPermissions = R;
     Caption = 'Acceso a tesorería sensible';
     DataClassification = SystemMetadata;
 

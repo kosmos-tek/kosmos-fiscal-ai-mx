@@ -36,11 +36,43 @@ def generar():
         "",
     ])
 
+TERMINOS = RAIZ / "bc-extension/recursos/terminos-es-MX.txt"
+SALIDA_TERMINOS = RAIZ / "bc-extension/app/src/terminos/KFATermsText.Codeunit.al"
+
+def generar_terminos():
+    """Los términos van como código AL (no como recurso) para que la extensión funcione desde BC 21:
+    los recursos de la app (resourceFolders) sólo existen desde BC 26. Las líneas se unen con LF para que la
+    huella SHA-256 sea la misma en cualquier servidor."""
+    texto = TERMINOS.read_text(encoding="utf-8").replace("\r\n", "\n").rstrip("\n")
+    lineas = [
+        "// ARCHIVO GENERADO por tools/bc/recursos_al.py desde bc-extension/recursos/terminos-es-MX.txt. No lo edites a mano.",
+        "/// <summary>Texto vigente de los términos y condiciones (ambas ediciones).</summary>",
+        "codeunit 50504 \"KFA Terms Text\"",
+        "{",
+        "    Access = Internal;",
+        "",
+        "    procedure Text(): Text",
+        "    var",
+        "        Builder: TextBuilder;",
+        "        Lf: Text[1];",
+        "    begin",
+        "        Lf[1] := 10;",
+    ]
+    partes = texto.split("\n")
+    for i, l in enumerate(partes):
+        lineas.append("        Builder.Append('" + l.replace("'", "''") + "');")
+        if i < len(partes) - 1:
+            lineas.append("        Builder.Append(Lf);")
+    lineas += ["        exit(Builder.ToText());", "    end;", "}", ""]
+    return "\n".join(lineas)
+
 if __name__ == "__main__":
-    nuevo = generar()
+    salidas = [(SALIDA, generar()), (SALIDA_TERMINOS, generar_terminos())]
     if "--verificar" in sys.argv:
-        if not SALIDA.exists() or SALIDA.read_text(encoding="utf-8") != nuevo:
-            sys.exit("KFAAIResources.Codeunit.al no está al día: ejecuta tools/bc/recursos_al.py")
+        for ruta, nuevo in salidas:
+            if not ruta.exists() or ruta.read_text(encoding="utf-8") != nuevo:
+                sys.exit(f"{ruta.name} no está al día: ejecuta tools/bc/recursos_al.py")
         sys.exit(0)
-    SALIDA.write_text(nuevo, encoding="utf-8")
-    print("generado", SALIDA.relative_to(RAIZ))
+    for ruta, nuevo in salidas:
+        ruta.write_text(nuevo, encoding="utf-8")
+        print("generado", ruta.relative_to(RAIZ))

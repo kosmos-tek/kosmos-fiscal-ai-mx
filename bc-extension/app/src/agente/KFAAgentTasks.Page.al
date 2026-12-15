@@ -25,7 +25,7 @@ page 50512 "KFA Agent Tasks"
                 field(Title; Rec.Title) { ToolTip = 'Qué propone el asistente.'; }
                 field(Amount; Rec.Amount) { ToolTip = 'Importe involucrado.'; }
                 field(Confidence; Rec."Confidence %") { ToolTip = 'Qué tan seguro está el asistente.'; }
-                field(ReadyToConfirm; Rec."Ready To Confirm") { }
+                field(ReadyToConfirm; Rec."Ready To Confirm") { ToolTip = 'Pasó el candado contable y la IA no tiene dudas. Sólo espera porque el proceso todavía está aprendiendo; se puede confirmar en bloque.'; }
                 field(DoubtReason; Rec."Doubt Reason") { ToolTip = 'Por qué necesita a una persona.'; }
                 field(Reasoning; Rec.Reasoning) { ToolTip = 'Por qué lo propone, en español.'; }
                 field(SourceReference; Rec."Source Reference") { ToolTip = 'Documento de origen.'; }

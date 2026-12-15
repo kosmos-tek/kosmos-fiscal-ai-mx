@@ -13,8 +13,8 @@
   "contextSensitiveHelpUrl": "https://www.kosmostek.com/fiscal-ai",
   "dependencies": [],
   "screenshots": [],
-  "platform": "26.0.0.0",
-  "application": "26.0.0.0",
+  "platform": "21.0.0.0",
+  "application": "21.0.0.0",
   "idRanges": [
     {
       "from": 50500,
@@ -26,12 +26,9 @@
     "allowDownloadingSource": false,
     "includeSourceInSymbolFile": false
   },
-  "runtime": "15.0",
+  "runtime": "10.0",
   "target": "Cloud",
   "features": [
     "NoImplicitWith"
-  ],
-  "resourceFolders": [
-    "recursos"
   ]
 }

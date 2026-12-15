@@ -37,7 +37,7 @@ codeunit 50508 "KFA Azure OpenAI Client"
         Choices: JsonArray;
         ChoiceToken: JsonToken;
         AnswerMessage: JsonObject;
-        ApiKey: SecretText;
+        ApiKey: Text;
         BodyText: Text;
         ResponseText: Text;
     begin

@@ -93,7 +93,7 @@ codeunit 50524 "KFA OpenAI Compat Client"
         Choices: JsonArray;
         ChoiceToken: JsonToken;
         AnswerMessage: JsonObject;
-        ApiKey: SecretText;
+        ApiKey: Text;
         BodyText: Text;
         ResponseText: Text;
         StrictSchema: Boolean;
@@ -138,7 +138,7 @@ codeunit 50524 "KFA OpenAI Compat Client"
         Request.GetHeaders(RequestHeaders);
         if Setup.HasCompatibleKey() then begin
             ApiKey := Setup.GetCompatibleKey();
-            RequestHeaders.Add('Authorization', SecretStrSubstNo(BearerTok, ApiKey));
+            RequestHeaders.Add('Authorization', StrSubstNo(BearerTok, ApiKey));
         end;
         HttpBody.WriteFrom(BodyText);
         HttpBody.GetHeaders(ContentHeaders);

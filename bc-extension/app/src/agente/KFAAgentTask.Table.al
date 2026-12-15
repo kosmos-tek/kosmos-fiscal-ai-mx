@@ -120,7 +120,6 @@ table 50511 "KFA Agent Task"
         field(25; "Ready To Confirm"; Boolean)
         {
             Caption = 'Lista para confirmar';
-            ToolTip = 'Pasó el candado contable y la IA no tiene dudas. Sólo espera porque el proceso todavía está aprendiendo; se puede confirmar en bloque.';
         }
     }
 

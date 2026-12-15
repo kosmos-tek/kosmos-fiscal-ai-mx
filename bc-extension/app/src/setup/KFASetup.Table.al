@@ -4,8 +4,6 @@
 /// </summary>
 table 50500 "KFA Setup"
 {
-    InherentEntitlements = R;
-    InherentPermissions = R;
     Caption = 'Configuración de KOSMOS Fiscal AI';
     DataClassification = CustomerContent;
     DrillDownPageId = "KFA Setup";

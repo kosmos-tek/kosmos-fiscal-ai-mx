@@ -134,7 +134,7 @@ c.push(H1("4. Decisiones clave"),
     ["**Asistentes, no puestos virtuales**: nada de «CFO, contralor, contador o tesorero virtual». Se llaman «Asistente de…» y la bandeja «Bandeja KOSMOS AI» (sección 7.6)", "Decidido"],
     ["MCP sólo de lectura para el Asistente de Dirección Financiera, en fase 3 (sección 8)", "Recomendado"],
     ["Precios de la Licencia empresarial (sección 5.3)", "Por decidir"],
-    ["Compilación aparte para BC 21–25 on-premises", "Por decidir"],
+    ["Compatibilidad: **BC 21 o superior**, en línea y on-premises, un solo .app por edición", "Decidido"],
   ], [7360, 2000]),
 );
 
@@ -226,7 +226,7 @@ c.push(H1("6. Arquitectura"),
   B("Business Central **jala** las decisiones de aprobación y las respuestas de la IA, así que no hay que abrir puertos de entrada."),
   B("Hay que permitir que la extensión haga llamadas HTTP (HttpClient)."),
   B("Con IA local (Ollama, LM Studio o vLLM), la información no sale de la red del cliente."),
-  B("Versión mínima: BC 26.5. Para BC 21–25 se necesita una compilación aparte (por decidir)."),
+  B("**BC 21 o superior, en línea y on-premises, con un solo .app por edición.** Se compila sin advertencias contra BC 21.5 y la última versión, y las pruebas AL corren en contenedores de ambas."),
 );
 
 // 7
@@ -514,9 +514,8 @@ c.push(H1("19. Pendientes de decisión"),
   ...NL([
     "Precios de la Licencia empresarial: ¿propuesta recomendada ($290,000 / $490,000 / $890,000) o la anterior?",
     "¿El primer año de mantenimiento se vende junto con la licencia?",
-    "¿Se hace la compilación para BC 21–25 on-premises?",
     "Revisión de los términos y del contrato por un abogado.",
-    "Un Business Central sandbox (en línea, de prueba) con acceso de administrador para instalar la extensión, correr las pruebas AL y tomar capturas de las pantallas reales.",
+    "Configurar la aplicación de Microsoft Entra del sandbox en línea (guía en docs/business-central/GUIA-CONTENEDOR-Y-SANDBOX.md). Las pruebas AL y las capturas reales ya corren en el contenedor.",
   ]),
 );
 
@@ -554,7 +553,7 @@ c.push(H1("Anexo A. Datos técnicos"),
     ["KOSMOS_MODELO_LECTURA, _SUGERENCIA, _TRIAJE, _EXCEPCION", "Modelos por tarea"],
   ], [4600, 4760]),
   H2("Objetos de Business Central"),
-  P("Prefijo KFA, rango 50500–50599, BC 26.5 o superior (runtime 15). Versión actual de la extensión: 1.1.0.0. Archivos: `KOSMOS TEK_KOSMOS Fiscal AI MX_Empresarial_<versión>.app` y `…_Suscripcion_<versión>.app`."),
+  P("Prefijo KFA, rango 50500–50599, BC 21 o superior (runtime 10), en línea y on-premises. Versión actual de la extensión: 1.1.0.0. Archivos: `KOSMOS TEK_KOSMOS Fiscal AI MX_Empresarial_<versión>.app` y `…_Suscripcion_<versión>.app`."),
 
   H2("Pruebas AL (app de pruebas)"),
   P("`bc-extension/test/`: 4 codeunits y 26 pruebas (candado contable, autonomía, Bandeja KOSMOS AI y confirmación en bloque, términos). Compilan sin advertencias; se ejecutan en un contenedor de Business Central (CI) o en un sandbox."),

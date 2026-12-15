@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compila las dos ediciones de KOSMOS Fiscal AI MX con el compilador AL oficial (Linux, NuGet) contra los símbolos
-# públicos de BC 26 (mínima) y de la última versión, con CodeCop, UICop y PerTenantExtensionCop sin advertencias:
+# públicos de BC 21 (mínima; en línea y on-premises) y de la última versión, con CodeCop, UICop y PerTenantExtensionCop sin advertencias:
 #   - Completa: bc-extension/app (símbolo KOSMOS_COMPLETA: el cliente administra su IA)
 #   - Lite:     el mismo código con bc-extension/ediciones/lite/app.json (sin el símbolo: la IA vive en KOSMOS)
 #   - Pruebas:  bc-extension/test contra la edición Completa
@@ -11,7 +11,7 @@ CACHE="${BC_CACHE:-$RAIZ/.bc-cache}"
 ALC_VERSION="${ALC_VERSION:-18.1.43.24897}"
 CDN="https://bcartifacts-exdbf9fwegejdqak.b02.azurefd.net/sandbox"
 PAIS="${BC_PAIS:-mx}"
-BC_MIN="${BC_MIN:-26.5.38752.58949}"
+BC_MIN="${BC_MIN:-21.5.53619.63803}"
 BC_ULTIMA="${BC_ULTIMA:-29.1.57326.58990}"
 DIST="$RAIZ/bc-extension/dist"
 mkdir -p "$CACHE/alc" "$DIST"
@@ -53,7 +53,7 @@ S_MIN=$(simbolos "$BC_MIN"); S_ULT=$(simbolos "$BC_ULTIMA")
 
 # Edición Lite: mismo código, otro app.json (sin KOSMOS_COMPLETA) y sin los recursos de IA.
 mkdir -p "$TMP/lite"
-cp -r "$RAIZ/bc-extension/app/src" "$RAIZ/bc-extension/app/logo" "$RAIZ/bc-extension/app/recursos" "$TMP/lite/"
+cp -r "$RAIZ/bc-extension/app/src" "$RAIZ/bc-extension/app/logo" "$TMP/lite/"
 cp "$RAIZ/bc-extension/ediciones/lite/app.json" "$TMP/lite/app.json"
 
 COMPLETA="$DIST/KOSMOS TEK_KOSMOS Fiscal AI MX_Empresarial_$VERSION.app"

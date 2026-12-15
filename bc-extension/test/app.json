@@ -12,14 +12,14 @@
   "logo": "",
   "dependencies": [
     { "id": "5d2b8c1e-7a43-4f6e-9b1d-3c9e0a6f4d21", "name": "KOSMOS Fiscal AI MX", "publisher": "KOSMOS TEK", "version": "1.1.0.0" },
-    { "id": "dd0be2ea-f733-4d65-bb34-a28f4624fb14", "name": "Library Assert", "publisher": "Microsoft", "version": "26.0.0.0" }
+    { "id": "dd0be2ea-f733-4d65-bb34-a28f4624fb14", "name": "Library Assert", "publisher": "Microsoft", "version": "21.0.0.0" }
   ],
   "screenshots": [],
-  "platform": "26.0.0.0",
-  "application": "26.0.0.0",
+  "platform": "21.0.0.0",
+  "application": "21.0.0.0",
   "idRanges": [ { "from": 50600, "to": 50649 } ],
   "resourceExposurePolicy": { "allowDebugging": false, "allowDownloadingSource": false, "includeSourceInSymbolFile": false },
-  "runtime": "15.0",
+  "runtime": "10.0",
   "target": "Cloud",
   "features": [ "NoImplicitWith" ]
 }

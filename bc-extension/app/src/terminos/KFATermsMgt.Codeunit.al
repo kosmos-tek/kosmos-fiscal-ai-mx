@@ -9,7 +9,6 @@ codeunit 50525 "KFA Terms Mgt"
 
     var
         VersionTok: Label '2026-12', Locked = true;
-        ResourceTok: Label 'terminos-es-MX.txt', Locked = true;
         AuditActionTok: Label 'TERMINOS_ACEPTADOS', Locked = true;
         AuditDetailTok: Label 'Versión %1 · huella %2', Locked = true, Comment = '%1 = versión, %2 = SHA-256';
         DeclinedErr: Label 'Para usar KOSMOS Fiscal AI MX necesitas aceptar los términos y condiciones. Vuelve a abrir la página y acéptalos, o pide ayuda a tu administrador.';
@@ -21,8 +20,10 @@ codeunit 50525 "KFA Terms Mgt"
     end;
 
     procedure TermsText(): Text
+    var
+        TermsSource: Codeunit "KFA Terms Text";
     begin
-        exit(NavApp.GetResourceAsText(ResourceTok, TextEncoding::UTF8));
+        exit(TermsSource.Text());
     end;
 
     procedure TextHash(): Text[64]

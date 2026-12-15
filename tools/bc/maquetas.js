@@ -8,7 +8,7 @@ const path = require("path");
 const RAIZ = path.join(__dirname, "..", "..");
 const OUT = process.argv[2] || path.join(RAIZ, "docs", "business-central", "maquetas");
 const isotipo = fs.readFileSync(path.join(RAIZ, "brand", "kosmos-isotipo.svg"), "utf8");
-const terminos = fs.readFileSync(path.join(RAIZ, "bc-extension", "app", "recursos", "terminos-es-MX.txt"), "utf8");
+const terminos = fs.readFileSync(path.join(RAIZ, "bc-extension", "recursos", "terminos-es-MX.txt"), "utf8");
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 const css = `
