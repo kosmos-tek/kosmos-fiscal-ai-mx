@@ -17,3 +17,4 @@ uso.jsonl
 .alpackages/
 .snapshots/
 *.code-workspace
+__pycache__/
