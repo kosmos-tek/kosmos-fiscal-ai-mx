@@ -24,6 +24,7 @@ const (
 	TareaLectura    Tarea = "lectura"    // leer un estado de cuenta completo
 	TareaSugerencia Tarea = "sugerencia" // proponer con qué movimiento conciliar un renglón
 	TareaExcepcion  Tarea = "excepcion"  // explicar diferencias complejas (cierre, auditoría)
+	TareaAsistente  Tarea = "asistente"  // contestar una pregunta libre en el chat de Business Central
 )
 
 // Modelo devuelve el modelo de Claude para la tarea. Se puede cambiar por variable de entorno
@@ -34,6 +35,7 @@ func Modelo(t Tarea) string {
 		TareaLectura:    "claude-sonnet-5-5",
 		TareaSugerencia: "claude-sonnet-5-5",
 		TareaExcepcion:  "claude-opus-5-5",
+		TareaAsistente:  "claude-haiku-5-5",
 	}
 	if v := os.Getenv("KOSMOS_MODELO_" + upper(string(t))); v != "" {
 		return v
@@ -98,6 +100,8 @@ type Sugerencia struct {
 type Motor interface {
 	LeerEstadoCuenta(ctx context.Context, pdf []byte, pista string) (EstadoCuenta, Consumo, error)
 	SugerirConciliacion(ctx context.Context, renglon json.RawMessage, candidatos json.RawMessage) (Sugerencia, Consumo, error)
+	// Responder contesta una pregunta libre del asistente Kosmo (lo que sus temas no contestan) con el contexto que da BC.
+	Responder(ctx context.Context, pregunta, contexto string) (string, Consumo, error)
 }
 
 // ErrNoLegible se devuelve cuando el modelo declina o no termina la lectura; la API lo traduce a 422.

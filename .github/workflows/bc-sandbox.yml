@@ -96,22 +96,27 @@ jobs:
         env:
           EDICION: ${{ github.event.inputs.edicion }}
         run: |
-          APP=$(ls bc-extension/dist/*_"$EDICION"_*.app | head -1)
-          echo "· Subiendo $(basename "$APP")"
-          CODIGO=$(curl -sS -o op.json -w '%{http_code}' -X POST -H "Authorization: Bearer $TOKEN" \
-            -F "extensionFile=@$APP;type=application/octet-stream" -F deploymentSchedule=Immediate -F syncMode=Add \
-            -F languageId=es-MX -F acceptIsvEula=true -F installOrUpdateNeededDependencies=true \
-            "$API/$AMBIENTE/apps/pteInstall")
-          if [ "$CODIGO" != 200 ]; then echo "::error::La subida respondió $CODIGO"; cat op.json; exit 1; fi
-          APPID=$(jq -r .appId op.json); OPID=$(jq -r .id op.json)
-          for i in $(seq 1 60); do
-            sleep 20
-            curl -sS -H "Authorization: Bearer $TOKEN" "$API/$AMBIENTE/apps/$APPID/operations/$OPID" -o op.json
-            ESTADO=$(jq -r '.status // (.value[0].status)' op.json)
-            echo "  estado: $ESTADO"
-            case "$ESTADO" in
-              succeeded) echo "✓ Instalada la versión $(jq -r '.targetAppVersion // .value[0].targetAppVersion' op.json) en $AMBIENTE"; exit 0;;
-              failed|canceled|skipped) echo "::error::$(jq -r '.errorMessage // .value[0].errorMessage' op.json)"; exit 1;;
-            esac
-          done
-          echo "::error::La instalación sigue en curso después de 20 minutos. Revisa el centro de administración."; exit 1
+          # Primero el asistente Kosmo (las dos ediciones dependen de él), luego la edición elegida.
+          instalar() {
+            local APP="$1"
+            echo "· Subiendo $(basename "$APP")"
+            CODIGO=$(curl -sS -o op.json -w '%{http_code}' -X POST -H "Authorization: Bearer $TOKEN" \
+              -F "extensionFile=@$APP;type=application/octet-stream" -F deploymentSchedule=Immediate -F syncMode=Add \
+              -F languageId=es-MX -F acceptIsvEula=true -F installOrUpdateNeededDependencies=true \
+              "$API/$AMBIENTE/apps/pteInstall")
+            if [ "$CODIGO" != 200 ]; then echo "::error::La subida respondió $CODIGO"; cat op.json; exit 1; fi
+            APPID=$(jq -r .appId op.json); OPID=$(jq -r .id op.json)
+            for i in $(seq 1 60); do
+              sleep 20
+              curl -sS -H "Authorization: Bearer $TOKEN" "$API/$AMBIENTE/apps/$APPID/operations/$OPID" -o op.json
+              ESTADO=$(jq -r '.status // (.value[0].status)' op.json)
+              echo "  estado: $ESTADO"
+              case "$ESTADO" in
+                succeeded) echo "✓ Instalada la versión $(jq -r '.targetAppVersion // .value[0].targetAppVersion' op.json) en $AMBIENTE"; return 0;;
+                failed|canceled|skipped) echo "::error::$(jq -r '.errorMessage // .value[0].errorMessage' op.json)"; exit 1;;
+              esac
+            done
+            echo "::error::La instalación sigue en curso después de 20 minutos. Revisa el centro de administración."; exit 1
+          }
+          instalar "$(ls bc-extension/dist/*KOSMOS\ Business\ Assistant*.app | head -1)"
+          instalar "$(ls bc-extension/dist/*_"$EDICION"_*.app | head -1)"

@@ -3,7 +3,7 @@ permissionset 50504 "KFA ADMIN"
 {
     Caption = 'KOSMOS Fiscal AI - administrador';
     Assignable = true;
-    IncludedPermissionSets = "KFA VIEW";
+    IncludedPermissionSets = "KFA VIEW", "KBA ADMIN";
     Permissions =
         tabledata "KFA Setup" = RIMD,
         tabledata "KFA Mexican Bank" = RIMD,

@@ -3,6 +3,7 @@ permissionset 50500 "KFA VIEW"
 {
     Caption = 'KOSMOS Fiscal AI - consulta';
     Assignable = true;
+    IncludedPermissionSets = "KBA USER";
     Permissions =
         tabledata "KFA Setup" = R,
         tabledata "KFA Mexican Bank" = R,
@@ -26,6 +27,8 @@ permissionset 50500 "KFA VIEW"
         page "KFA Terms" = X,
         page "KFA Terms Acceptances" = X,
         codeunit "KFA Terms Mgt" = X,
+        codeunit "KFA Assistant Bridge" = X,
+        codeunit "KFA Assistant AI" = X,
         table "KFA Agent Task" = X,
         table "KFA Agent Task Step" = X,
         table "KFA Autonomy" = X,

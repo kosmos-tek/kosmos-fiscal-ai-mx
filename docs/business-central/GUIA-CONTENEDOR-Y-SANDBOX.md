@@ -24,7 +24,7 @@ Hay dos formas de probar la extensión en un Business Central de verdad. Se comp
 1. **Compilar (Linux).** Compila las dos ediciones y la app de pruebas con el compilador AL oficial (`tools/bc/compilar.sh`).
 2. **Instalar BcContainerHelper.** Es el módulo de PowerShell de Microsoft para crear contenedores de Business Central.
 3. **Crear el contenedor.** Descarga el «artefacto» de Business Central (sandbox, México; por omisión **BC 21.5 y la última**, en paralelo) y levanta el servidor con el kit de pruebas (Test Runner y Library Assert). El usuario es `admin` con una contraseña aleatoria que no aparece en el log.
-4. **Instalar** la extensión (edición Empresarial) y la app de pruebas.
+4. **Instalar** el asistente Kosmo (app KOSMOS Business Assistant, va primero porque Fiscal AI MX depende de él), la extensión (edición Empresarial) y la app de pruebas.
 5. **Correr las pruebas AL.** Las 26 pruebas de `bc-extension/test`. Si una falla, el flujo queda en rojo y dice cuál.
 6. **Capturas reales.** Abre el cliente web con Playwright y fotografía la bandeja, los términos, la autonomía, la configuración y más.
 7. **Borrar el contenedor.**
@@ -71,6 +71,7 @@ New-BcContainer -accept_eula -containerName kfa -artifactUrl $url -auth NavUserP
 Luego abre `http://kfa/BC/?tenant=default` en el navegador (los artefactos *sandbox* son multiinquilino; sin `?tenant=default` no te deja entrar). Para instalar la extensión y correr las pruebas:
 
 ```powershell
+Publish-BcContainerApp -containerName kfa -appFile ".\Kosmos Tek Software ©_KOSMOS Business Assistant ©_1.1.0.0.app" -skipVerification -sync -install
 Publish-BcContainerApp -containerName kfa -appFile ".\KOSMOS TEK_KOSMOS Fiscal AI MX_Empresarial_1.1.0.0.app" -skipVerification -sync -install
 Publish-BcContainerApp -containerName kfa -appFile ".\KOSMOS TEK_KOSMOS Fiscal AI MX - Pruebas_1.1.0.0.app" -skipVerification -sync -install
 Run-TestsInBcContainer -containerName kfa -credential $cred -extensionId b7e1c9a4-2f5d-4c3b-9a8e-1d6f0e4a7c52 -detailed
@@ -178,7 +179,7 @@ gh variable set BC_CLIENT_ID --env bc-sandbox --body "<application-client-id>"
 
 1. **Actions** › **Business Central sandbox en línea** › **Run workflow**.
 2. Primero corre con acción **probar**. Revisa la conexión y lista los ambientes que ve la aplicación.
-3. Si sale bien, córrelo con acción **instalar**, el nombre del ambiente y la edición (Empresarial o Suscripción). Compila, sube el `.app` con la API del centro de administración y espera a que diga «Instalada».
+3. Si sale bien, córrelo con acción **instalar**, el nombre del ambiente y la edición (Empresarial o Suscripción). Compila, sube primero el asistente Kosmo y luego el `.app` de la edición con la API del centro de administración y espera a que diga «Instalada».
 
 Desde la terminal:
 

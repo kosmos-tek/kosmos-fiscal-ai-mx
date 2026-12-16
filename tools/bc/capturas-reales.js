@@ -70,6 +70,35 @@ async function aceptarTerminos(page) {
   return false;
 }
 
+// Chat de Kosmo (página 95000): el chat vive en el iframe del control add-in; escribe en #kcI y espera la respuesta.
+async function capturarKosmo(page) {
+  await page.goto(url(95000), { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle", { timeout: 90000 }).catch(() => {});
+  await page.waitForTimeout(8000);
+  const marco = await buscarMarco(page);
+  if (!marco) { console.log("no se encontró el chat de Kosmo"); await page.screenshot({ path: path.join(salida, "real-08-kosmo.png") }); return; }
+  await page.screenshot({ path: path.join(salida, "real-08-kosmo.png") });
+  console.log("captura real-08-kosmo");
+  const preguntas = [["¿Cómo importo un estado de cuenta en PDF?", "real-09-kosmo-tema"], ["¿Cuántas tareas tengo pendientes en la bandeja?", "real-10-kosmo-datos"]];
+  for (const [pregunta, nombre] of preguntas) {
+    const antes = await marco.locator(".kc-bot").count();
+    await marco.fill("#kcI", pregunta);
+    await marco.press("#kcI", "Enter");
+    await marco.waitForFunction((n) => document.querySelectorAll(".kc-bot").length > n, antes, { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: path.join(salida, nombre + ".png") });
+    console.log("captura", nombre);
+  }
+}
+
+async function buscarMarco(page) {
+  for (let i = 0; i < 10; i++) {
+    for (const f of page.frames()) if (await f.locator("#kcI").count().catch(() => 0)) return f;
+    await page.waitForTimeout(2000);
+  }
+  return null;
+}
+
 (async () => {
   fs.mkdirSync(salida, { recursive: true });
   const browser = await chromium.launch();
@@ -91,5 +120,6 @@ async function aceptarTerminos(page) {
       await page.waitForTimeout(4000);
     }
   }
+  await capturarKosmo(page);
   await browser.close();
 })().catch((e) => { console.error("No se pudieron tomar las capturas:", e.message); process.exit(1); });

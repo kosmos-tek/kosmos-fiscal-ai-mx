@@ -10,6 +10,7 @@ codeunit 50506 "KFA Service Client"
         ReadPathTok: Label '/v1/estados-cuenta/leer', Locked = true;
         SuggestPathTok: Label '/v1/conciliacion/sugerir', Locked = true;
         UsagePathTok: Label '/v1/uso', Locked = true;
+        AssistantPathTok: Label '/v1/asistente/preguntar', Locked = true;
         LicensePathTok: Label '/v1/licencia', Locked = true;
         ApprovalsPathTok: Label '/v1/aprobaciones', Locked = true;
         DecisionsPathTok: Label '/v1/aprobaciones/decisiones', Locked = true;
@@ -50,6 +51,18 @@ codeunit 50506 "KFA Service Client"
     begin
         Request.WriteTo(BodyText);
         Suggestion := Send('POST', SuggestPathTok, BodyText);
+    end;
+
+    /// <summary>Pregunta libre del asistente Kosmo. El servicio no guarda la pregunta: sólo mide los tokens.</summary>
+    procedure AskAssistant(Question: Text; Context: Text): JsonObject
+    var
+        Body: JsonObject;
+        BodyText: Text;
+    begin
+        Body.Add('pregunta', Question);
+        Body.Add('contexto', CopyStr(Context, 1, 6000));
+        Body.WriteTo(BodyText);
+        exit(Send('POST', AssistantPathTok, BodyText));
     end;
 
     procedure GetUsage(): JsonObject

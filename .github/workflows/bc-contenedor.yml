@@ -102,11 +102,13 @@ jobs:
         shell: pwsh
         run: |
           Import-Module BcContainerHelper
+          $asistente = Get-ChildItem apps -Filter "*KOSMOS Business Assistant*.app" | Select-Object -First 1
           $principal = Get-ChildItem apps -Filter "*Empresarial_*.app" | Select-Object -First 1
           $pruebas  = Get-ChildItem apps -Filter "*Pruebas_*.app" | Select-Object -First 1
+          Publish-BcContainerApp -containerName $env:CONTENEDOR -appFile $asistente.FullName -skipVerification -sync -install
           Publish-BcContainerApp -containerName $env:CONTENEDOR -appFile $principal.FullName -skipVerification -sync -install
           Publish-BcContainerApp -containerName $env:CONTENEDOR -appFile $pruebas.FullName -skipVerification -sync -install
-          Get-BcContainerAppInfo -containerName $env:CONTENEDOR -tenantSpecificProperties | Where-Object Publisher -eq 'KOSMOS TEK' | Format-Table Name, Version, IsInstalled
+          Get-BcContainerAppInfo -containerName $env:CONTENEDOR -tenantSpecificProperties | Where-Object Publisher -match 'Kosmos Tek' | Format-Table Name, Version, IsInstalled
 
       - name: Correr las pruebas AL
         timeout-minutes: 20

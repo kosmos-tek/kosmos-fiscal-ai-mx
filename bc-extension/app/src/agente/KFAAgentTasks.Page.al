@@ -37,6 +37,10 @@ page 50512 "KFA Agent Tasks"
                 field(DecidedBy; Rec."Decided By") { ToolTip = 'Quién decidió.'; }
             }
         }
+        area(FactBoxes)
+        {
+            part(Kosmo; "KBA Assistant FactBox") { ApplicationArea = All; }
+        }
     }
 
     actions
@@ -214,6 +218,7 @@ page 50512 "KFA Agent Tasks"
         RejectLbl: Label '¿Por qué la rechazas?';
         BulkDoneMsg: Label 'Confirmadas: %1. Se quedaron para revisar una por una: %2.', Comment = '%1 = confirmadas, %2 = saltadas';
         InstructionLbl: Label '¿Qué debe hacer el asistente?';
+        TaskContextTok: Label 'Tarea %1', Comment = '%1 = número';
 
     local procedure AskText(Question: Text): Text
     var
@@ -231,4 +236,10 @@ page 50512 "KFA Agent Tasks"
     begin
         TermsMgt.EnsureAccepted();
     end;
+
+    trigger OnAfterGetCurrRecord()
+    begin
+        CurrPage.Kosmo.Page.SetContext(CurrPage.Caption(), StrSubstNo(TaskContextTok, Rec."Entry No."));
+    end;
+
 }

@@ -13,7 +13,8 @@ codeunit 50502 "KFA Defaults"
                   tabledata "KFA Autonomy" = ri,
                   tabledata "KFA Account Guard" = ri,
                   tabledata "Job Queue Entry" = rim,
-                  tabledata "KFA Sensitive Access" = ri;
+                  tabledata "KFA Sensitive Access" = ri,
+                  tabledata "KBA AI Setup" = rim;
 
     var
         CurrentVersion: Integer;
@@ -61,12 +62,36 @@ codeunit 50502 "KFA Defaults"
         LoadAccountGuards();
         EnsureApprovalJob();
         EnsureJournalBatch(Setup);
+        LoadAssistant();
 
         Setup."Defaults Version" := CurrentVersion;
         Setup."Defaults Loaded At" := CurrentDateTime();
         Setup."Defaults Loaded By" := CopyStr(UserId(), 1, MaxStrLen(Setup."Defaults Loaded By"));
         Setup.Modify();
         Audit.Log('CONFIGURACION_INICIAL', Setup.TableCaption(), '', StrSubstNo(LoadedTok, CurrentVersion, ResetAll));
+    end;
+
+    /// <summary>
+    /// Kosmo usa la IA de KOSMOS Fiscal AI (una sola configuración, mismos términos) con un tope mensual de tokens. Si la empresa
+    /// ya eligió otro proveedor para el asistente, no se toca.
+    /// </summary>
+    local procedure LoadAssistant()
+    var
+        AssistantAISetup: Record "KBA AI Setup";
+    begin
+        if not AssistantAISetup.Get() then begin
+            AssistantAISetup.Init();
+            AssistantAISetup.Insert();
+        end;
+        if (AssistantAISetup.Provider <> AssistantAISetup.Provider::"None") and not ResetAll then
+            exit;
+        AssistantAISetup.Provider := AssistantAISetup.Provider::"KOSMOS Fiscal AI";
+        AssistantAISetup.Enabled := true;
+        if AssistantAISetup."Monthly Token Limit" = 0 then
+            AssistantAISetup."Monthly Token Limit" := 300000;
+        if AssistantAISetup."Max Answer Tokens" = 0 then
+            AssistantAISetup."Max Answer Tokens" := 800;
+        AssistantAISetup.Modify();
     end;
 
     local procedure LoadSetup(var Setup: Record "KFA Setup")

@@ -90,10 +90,10 @@ Son nombres internos del código.
   - Cada persona los acepta una vez por versión al abrir cualquier página KFA; sin aceptarlos no continúa.
   - Evidencia de sólo inserción en `KFA Terms Acceptance` (con huella SHA-256 del texto) y en la bitácora.
   - El servicio responde 403 `TERMINOS_PENDIENTES` mientras nadie del tenant acepte `KOSMOS_TERMINOS_MINIMA`.
-  - El texto está en `bc-extension/app/recursos/terminos-es-MX.txt`. Al cambiarlo, sube `VersionTok` y la mínima del
-    servicio.
-- **Secretos**: `IsolatedStorage`, `[NonDebuggable]` y `SecretText`. Nunca en código, en `app.json` ni en el
-  repositorio.
+  - El texto está en `bc-extension/recursos/terminos-es-MX.txt` y se vuelve código AL (`KFA Terms Text`) con
+    `tools/bc/recursos_al.py`. Al cambiarlo, sube `VersionTok` y la mínima del servicio.
+- **Secretos**: `IsolatedStorage` y `Text` dentro de procedimientos `[NonDebuggable]` (`SecretText` no existe en BC 21).
+  Nunca en código, en `app.json` ni en el repositorio.
 - **Configuración simple**: `KFA Defaults.Load` corre al instalar, al actualizar y con el botón «Cargar configuración
   inicial».
   - Carga autonomía, cuentas protegidas desde los grupos contables y la cola de aprobaciones.
@@ -118,6 +118,28 @@ Son nombres internos del código.
 - **Permisos**:
   - `KFA VIEW`, `KFA ANALYST`, `KFA APPROVER`, `KFA BANK SENSITIVE`, `KFA ADMIN`, `KFA INTEGRATION`;
   - `KFA AGENT`, para el usuario del agente.
+
+## 4b. Asistente Kosmo (app KOSMOS Business Assistant)
+
+- **Qué es**: el chat con la mascota Kosmo, traído de KOSMOS Nómina. Vive en `bc-extension/asistente/` como **app
+  propia** (prefijo `KBA`, rango 95000–95099, publisher `Kosmos Tek Software ©`). Las dos ediciones de Fiscal AI MX
+  dependen de ella: se instala primero. Su guía original está en `bc-extension/asistente/LEEME_PARA_CLAUDE.md`.
+- **Cómo responde**: «temas» → lista; pregunta de datos → `OnTryDataAnswer`; mejor tema por palabras clave; si nada
+  sirve, la IA; si no hay IA, «señal débil» y soporte.
+- **Puente** `KFA Assistant Bridge` (`bc-extension/app/src/asistente/`):
+  - **cada función nueva de Fiscal AI MX agrega su tema en el mismo cambio** y sube `KnowledgeVersionTok`;
+  - palabras clave en español y en inglés, sin acentos; corre `python3 tools/bc/kosmo_temas.py` (la compilación lo
+    exige) y agrega ahí la pregunta típica del tema nuevo;
+  - respuestas con datos reales **sólo si la persona puede leer esas tablas**; a la IA, sólo cifras agregadas
+    (nunca nombres, RFC ni cuentas);
+  - temas de la Licencia empresarial con `Required Edition = EMPRESARIAL`: se ocultan en la Suscripción.
+- **IA de Kosmo**: el valor `KOSMOS Fiscal AI` de `KBA AI Provider` usa la IA ya configurada en Fiscal AI MX
+  (servicio KOSMOS en la Suscripción, ruta `POST /v1/asistente/preguntar` con `claude-haiku-5-5`). Sin términos
+  aceptados no llama a nadie. `KFA Defaults` la deja encendida con tope de 300,000 tokens al mes.
+- **Traducciones**: los textos de `KBA` están en inglés con archivos `.xlf`. El español de México debe estar completo
+  en `bc-extension/asistente/traducciones/es-MX.json` (`tools/bc/traducir_xlf.py` falla si falta uno). No uses
+  `CaptionML`: usa `Caption` y agrega la traducción.
+- **Permisos**: `KFA VIEW` incluye `KBA USER`; `KFA ADMIN` incluye `KBA ADMIN`.
 
 ## 5. IA
 
@@ -158,7 +180,8 @@ Son nombres internos del código.
 ```bash
 cd servicio && go test -race ./...                 # servicio
 python3 tools/bc/recursos_al.py                    # regenera prompt y esquema en AL
-BC_CACHE=.bc-cache tools/bc/compilar.sh            # compila Licencia empresarial y Suscripción
+BC_CACHE=.bc-cache tools/bc/compilar.sh            # compila Kosmo, Licencia empresarial, Suscripción y pruebas
+python3 tools/bc/kosmo_temas.py "pregunta"         # qué tema elige Kosmo (sin abrir Business Central)
 cd tools/brand && npm install && node gen.js       # regenera logos
 node tools/docs/diseno-word.js                     # regenera el documento maestro en Word
 node tools/bc/maquetas.js                          # maquetas (simulación) de Business Central

@@ -1,0 +1,1248 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+  <file datatype="xml" source-language="en-US" target-language="fr-FR" original="KOSMOS Business Assistant ©">
+    <body>
+      <group id="body">
+        <trans-unit id="Table 147433169 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>AI Setup</source>
+          <target>Configuration de l'IA</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Setup - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 147433169 - Field 3687300662 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>API Version</source>
+          <target>Version de l'API</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Setup - Field API Version - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 147433169 - Field 2658086630 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Cost per 1K Completion Tokens</source>
+          <target>Coût par 1K jetons de réponse</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Setup - Field Cost per 1K Completion Tokens - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 147433169 - Field 685948246 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Cost per 1K Prompt Tokens</source>
+          <target>Coût par 1K jetons envoyés</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Setup - Field Cost per 1K Prompt Tokens - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 147433169 - Field 1074193981 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Deployment or Model</source>
+          <target>Déploiement ou modèle</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Setup - Field Deployment or Model - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 147433169 - Field 2891538263 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Enabled</source>
+          <target>Activé</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Setup - Field Enabled - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 147433169 - Field 2695595997 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Endpoint</source>
+          <target>Endpoint</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Setup - Field Endpoint - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 147433169 - Field 1748621728 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Key Stored</source>
+          <target>Clé enregistrée</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Setup - Field Key Stored - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 147433169 - Field 3762071828 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Max Answer Tokens</source>
+          <target>Jetons max. par réponse</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Setup - Field Max Answer Tokens - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 147433169 - Field 1822194373 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Monthly Token Limit</source>
+          <target>Limite mensuelle de jetons</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Setup - Field Monthly Token Limit - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 147433169 - Field 1663593181 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Primary Key</source>
+          <target>Clé primaire</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Setup - Field Primary Key - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 147433169 - Field 297635827 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Provider</source>
+          <target>Fournisseur</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Setup - Field Provider - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 889190843 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>AI Usage Log</source>
+          <target>Journal d'utilisation de l'IA</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Usage Log - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 889190843 - Field 4231725218 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Answered By</source>
+          <target>Répondue par</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Usage Log - Field Answered By - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 889190843 - Field 3317980560 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Completion Tokens</source>
+          <target>Jetons de réponse</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Usage Log - Field Completion Tokens - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 889190843 - Field 2206507320 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Date-Time</source>
+          <target>Date et heure</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Usage Log - Field Date-Time - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 889190843 - Field 883711285 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Entry No.</source>
+          <target>N° d'écriture</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Usage Log - Field Entry No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 889190843 - Field 1476062623 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Error Text</source>
+          <target>Texte de l'erreur</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Usage Log - Field Error Text - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 889190843 - Field 4090353555 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Estimated Cost</source>
+          <target>Coût estimé</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Usage Log - Field Estimated Cost - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 889190843 - Field 3981453184 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Prompt Tokens</source>
+          <target>Jetons envoyés</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Usage Log - Field Prompt Tokens - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 889190843 - Field 1761921010 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Question</source>
+          <target>Question</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Usage Log - Field Question - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 889190843 - Field 3878926381 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Success</source>
+          <target>Succès</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Usage Log - Field Success - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 889190843 - Field 2708250016 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>User ID</source>
+          <target>Utilisateur</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA AI Usage Log - Field User ID - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2155277773 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Assistant Setup</source>
+          <target>Configuration de l'assistant d'affaires</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Setup - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2155277773 - Field 2940887449 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assistant Voice Enabled</source>
+          <target>Voix de l'assistant</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Setup - Field Assistant Voice Enabled - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2155277773 - Field 1663593181 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Primary Key</source>
+          <target>Clé primaire</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Setup - Field Primary Key - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2155277773 - Field 2667599315 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Support Service URL</source>
+          <target>URL du service de support</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Setup - Field Support Service URL - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4283616487 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assistant Topic</source>
+          <target>Sujet de l'assistant</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Topic - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4283616487 - Field 3365865613 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Action Code</source>
+          <target>Code d'action</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Topic - Field Action Code - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4283616487 - Field 1090351696 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Active</source>
+          <target>Actif</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Topic - Field Active - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4283616487 - Field 2183871104 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Answer</source>
+          <target>Réponse</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Topic - Field Answer - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4283616487 - Field 3702373668 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Category</source>
+          <target>Catégorie</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Topic - Field Category - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4283616487 - Field 3004954119 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Code</source>
+          <target>Code</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Topic - Field Code - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4283616487 - Field 3431463797 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Custom</source>
+          <target>Personnalisé</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Topic - Field Custom - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4283616487 - Field 1009384294 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Keywords</source>
+          <target>Mots clés</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Topic - Field Keywords - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4283616487 - Field 3974629198 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Last Asked</source>
+          <target>Dernière question</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Topic - Field Last Asked - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4283616487 - Field 894914730 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Page ID</source>
+          <target>ID de page</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Topic - Field Page ID - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4283616487 - Field 4147652855 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Related Topics</source>
+          <target>Sujets associés</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Topic - Field Related Topics - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4283616487 - Field 1272245069 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Report ID</source>
+          <target>ID du rapport</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Topic - Field Report ID - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4283616487 - Field 227174735 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Required Edition</source>
+          <target>Édition requise</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Topic - Field Required Edition - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4283616487 - Field 3799421171 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Steps</source>
+          <target>Étapes</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Topic - Field Steps - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4283616487 - Field 418262946 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Times Asked</source>
+          <target>Nombre de questions</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Topic - Field Times Asked - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4283616487 - Field 329424276 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Title</source>
+          <target>Titre</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Topic - Field Title - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4283616487 - Field 237762718 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Version</source>
+          <target>Version</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Assistant Topic - Field Version - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4114954506 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Support Request</source>
+          <target>Demande de support</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Support Request - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4114954506 - Field 2709452997 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>App Version</source>
+          <target>Version de l'application</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Support Request - Field App Version - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4114954506 - Field 3133801257 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Company</source>
+          <target>Entreprise</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Support Request - Field Company - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4114954506 - Field 1043218467 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Contact E-Mail</source>
+          <target>E-mail du contact</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Support Request - Field Contact E-Mail - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4114954506 - Field 2951585809 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Context</source>
+          <target>Contexte</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Support Request - Field Context - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4114954506 - Field 2570673311 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Created At</source>
+          <target>Créé le</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Support Request - Field Created At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4114954506 - Field 3461834954 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Description</source>
+          <target>Description</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Support Request - Field Description - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4114954506 - Field 883711285 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Entry No.</source>
+          <target>N° d'écriture</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Support Request - Field Entry No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4114954506 - Field 1317552199 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Environment</source>
+          <target>Environnement</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Support Request - Field Environment - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4114954506 - Field 495560298 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Last Answer</source>
+          <target>Dernière réponse</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Support Request - Field Last Answer - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4114954506 - Field 401751910 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Last Error</source>
+          <target>Dernière erreur</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Support Request - Field Last Error - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4114954506 - Field 3415266616 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Last Question</source>
+          <target>Dernière question</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Support Request - Field Last Question - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4114954506 - Field 875965287 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Screen</source>
+          <target>Écran</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Support Request - Field Page Caption - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4114954506 - Field 2278520725 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Response</source>
+          <target>Réponse</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Support Request - Field Response - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4114954506 - Field 2996990955 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sent At</source>
+          <target>Envoyé le</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Support Request - Field Sent At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4114954506 - Field 513339096 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Status</source>
+          <target>Statut</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Support Request - Field Status - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4114954506 - Field 2708250016 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>User ID</source>
+          <target>Utilisateur</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table KBA Support Request - Field User ID - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428819960 - NamedType 156397543" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Anthropic answered %1: %2</source>
+          <note from="Developer" annotates="general" priority="2">%1 = status, %2 = body</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA AI Anthropic - NamedType HttpErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428819960 - NamedType 3284203181" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Store the key of Anthropic in AI Setup (Set Key).</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA AI Anthropic - NamedType NoKeyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428819960 - NamedType 2435527213" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Fill the model in AI Setup (Deployment or Model).</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA AI Anthropic - NamedType NoModelErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3428819960 - NamedType 2185969689" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The AI declined to answer this question. Rephrase it or open the topic that applies.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA AI Anthropic - NamedType RefusalErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 544321815 - NamedType 156397543" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Azure OpenAI answered %1: %2</source>
+          <note from="Developer" annotates="general" priority="2">%1 = status, %2 = body</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA AI Azure OpenAI - NamedType HttpErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 544321815 - NamedType 3371905490" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The endpoint must start with https://.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA AI Azure OpenAI - NamedType HttpsErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 544321815 - NamedType 3284203181" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Store the key of the Azure OpenAI resource in AI Setup (Set Key).</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA AI Azure OpenAI - NamedType NoKeyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 544321815 - NamedType 193132053" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Fill the endpoint and the deployment in AI Setup.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA AI Azure OpenAI - NamedType NoSetupErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3820295898 - NamedType 1475722668" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The AI did not answer: %1</source>
+          <note from="Developer" annotates="general" priority="2">%1 = error</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA AI Mgt - NamedType AiErrorTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3820295898 - NamedType 2147240913" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Link an AI in AI Setup to answer free questions.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA AI Mgt - NamedType AiOffTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3820295898 - NamedType 910052759" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The monthly token limit of the AI (%1) was reached; ask the administrator.</source>
+          <note from="Developer" annotates="general" priority="2">%1 = limit</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA AI Mgt - NamedType LimitTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3194063294 - NamedType 812084608" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No AI provider is linked (AI Setup).</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA AI None - NamedType NoAiErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1453672266 - NamedType 1300009300" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The two keys are not the same.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA AI Secret - NamedType DifferentErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1453672266 - NamedType 64258721" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You do not have permission to change the AI setup.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA AI Secret - NamedType NoPermissionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1453672266 - NamedType 3520986678" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The key of the AI provider was stored (%1 characters). It is never shown again.</source>
+          <note from="Developer" annotates="general" priority="2">%1 = length</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA AI Secret - NamedType StoredMsg</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 471342374 - NamedType 594007030" size-unit="char" translate="yes" xml:space="preserve">
+          <source>answered by the AI of the company</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Assistant Mgt - NamedType AiTagTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 471342374 - NamedType 173130309" size-unit="char" translate="yes" xml:space="preserve">
+          <source>This is everything I know in this company (%1 topics). Choose one:</source>
+          <note from="Developer" annotates="general" priority="2">%1 = count</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Assistant Mgt - NamedType AllTopicsTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 471342374 - NamedType 2874167718" size-unit="char" translate="yes" xml:space="preserve">
+          <source>real data of your company</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Assistant Mgt - NamedType DataTagTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 471342374 - NamedType 1826587716" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Assistant</source>
+          <target>Assistant d'affaires</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Assistant Mgt - NamedType ModuleTagTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 471342374 - NamedType 3269154660" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Maybe you mean:</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Assistant Mgt - NamedType NearTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 471342374 - NamedType 3886226461" size-unit="char" translate="yes" xml:space="preserve">
+          <source>I did not find that in what I know yet. Try with other words, or choose one of these topics:</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Assistant Mgt - NamedType NotFoundTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 471342374 - NamedType 3122009214" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 is part of %2, which is not active in this company.</source>
+          <note from="Developer" annotates="general" priority="2">%1 = topic, %2 = edition</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Assistant Mgt - NamedType NotLicensedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 471342374 - NamedType 2821169536" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Open %1</source>
+          <note from="Developer" annotates="general" priority="2">%1 = what</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Assistant Mgt - NamedType OpenTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 471342374 - NamedType 2193968713" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Related:</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Assistant Mgt - NamedType RelatedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 471342374 - NamedType 3881422122" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Open the report</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Assistant Mgt - NamedType ReportTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 471342374 - NamedType 4053836379" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Run it now</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Assistant Mgt - NamedType RunTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 471342374 - NamedType 833188416" size-unit="char" translate="yes" xml:space="preserve">
+          <source>by KOSMOS TEK - %1</source>
+          <note from="Developer" annotates="general" priority="2">%1 = company</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Assistant Mgt - NamedType SubtitleTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 471342374 - NamedType 3510366238" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the page</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Assistant Mgt - NamedType ThePageTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 471342374 - NamedType 1286919902" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Hello, I am &lt;b&gt;Business Assistant&lt;/b&gt;, the finance and accounting assistant of &lt;b&gt;KOSMOS TEK&lt;/b&gt;. Ask me how to do something, where a screen is, what a figure means or which report to use. Write &lt;b&gt;topics&lt;/b&gt; to see everything I know, or choose a suggestion.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Assistant Mgt - NamedType WelcomeTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3151577564 - NamedType 4071128895" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Describe what you were doing and what happened.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Support Request Mgt - NamedType EmptyTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3151577564 - NamedType 833699045" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Support request #%1 saved; it could not be sent now (%2). It stays in Support Requests to send it later.</source>
+          <note from="Developer" annotates="general" priority="2">%1 = number, %2 = reason</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Support Request Mgt - NamedType FailedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3151577564 - NamedType 848331221" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The support service URL must start with https://.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Support Request Mgt - NamedType HttpsTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3151577564 - NamedType 487312990" size-unit="char" translate="yes" xml:space="preserve">
+          <source>There is no Support Service URL in Business Assistant Setup.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Support Request Mgt - NamedType NoUrlTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3151577564 - NamedType 158028551" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Support request #%1 saved with the screen "%2". The support team will see exactly where you were.</source>
+          <note from="Developer" annotates="general" priority="2">%1 = number, %2 = screen</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Support Request Mgt - NamedType SavedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3151577564 - NamedType 2628133520" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Support request #%1 sent to the support team with the screen "%2".</source>
+          <note from="Developer" annotates="general" priority="2">%1 = number, %2 = screen</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Support Request Mgt - NamedType SentTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 697688246 - NamedType 449505999" size-unit="char" translate="yes" xml:space="preserve">
+          <source>without RESPUESTA</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Topic Transfer - NamedType NoAnswerTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 697688246 - NamedType 1007303265" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The sheet %1 has no column CODIGO in row 1: use the template of the assistant topics.</source>
+          <note from="Developer" annotates="general" priority="2">%1 = sheet</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Topic Transfer - NamedType NoCodeColumnErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 697688246 - NamedType 402624891" size-unit="char" translate="yes" xml:space="preserve">
+          <source>without CODIGO or TITULO</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Topic Transfer - NamedType NoTitleTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 697688246 - NamedType 1000503204" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assistant topics imported: %1 new, %2 updated, %3 skipped.%4</source>
+          <note from="Developer" annotates="general" priority="2">%1 = new, %2 = updated, %3 = skipped, %4 = problems</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Topic Transfer - NamedType ResultMsg</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 697688246 - NamedType 3836390803" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Row %1: %2</source>
+          <note from="Developer" annotates="general" priority="2">%1 = row, %2 = problem</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Topic Transfer - NamedType RowProblemTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 697688246 - NamedType 3237890445" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Import assistant topics (Excel)</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit KBA Topic Transfer - NamedType UploadTitleTxt</note>
+        </trans-unit>
+        <trans-unit id="Page 604630225 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Key of the AI provider</source>
+          <target>Clé du fournisseur d'IA</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Key Dialog - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 604630225 - Control 4233707119 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Key of the AI resource.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Key Dialog - Control KeyField - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 604630225 - Control 4233707119 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Key</source>
+          <target>Clé</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Key Dialog - Control KeyField - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 604630225 - Control 3746547474 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>AI provider of the setup.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Key Dialog - Control ProviderName - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 604630225 - Control 3746547474 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Provider</source>
+          <target>Fournisseur</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Key Dialog - Control ProviderName - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 604630225 - Control 1145752855 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Write the same key again.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Key Dialog - Control RepeatField - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 604630225 - Control 1145752855 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Repeat the key</source>
+          <target>Répétez la clé</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Key Dialog - Control RepeatField - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>AI Setup</source>
+          <target>Configuration de l'IA</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Control 4231510117 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Tokens and Cost</source>
+          <target>Jetons et coût</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Control Cost - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Control 2658086630 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Price of your Azure contract, to estimate the cost in the usage log.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Control Cost per 1K Completion Tokens - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Control 685948246 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Price of your Azure contract, to estimate the cost in the usage log.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Control Cost per 1K Prompt Tokens - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Control 2044232982 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Estimated cost this month with your prices.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Control CostMonthCtrl - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Control 2044232982 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Estimated Cost This Month</source>
+          <target>Coût estimé ce mois-ci</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Control CostMonthCtrl - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Control 3762071828 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Maximum length of each answer.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Control Max Answer Tokens - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Control 1822194373 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No more calls to the AI this month after this many tokens. 0 = no limit.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Control Monthly Token Limit - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Control 2944275659 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Tokens used this month.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Control TokensMonthCtrl - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Control 2944275659 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Tokens This Month</source>
+          <target>Jetons ce mois-ci</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Control TokensMonthCtrl - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Control 2445482498 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>General</source>
+          <target>Général</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Control General - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Control 3687300662 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>API version of Azure OpenAI.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Control API Version - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Control 1074193981 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Azure OpenAI: name of the deployment (for example gpt-4o-mini). Anthropic: name of the model.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Control Deployment or Model - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Control 2891538263 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send to the AI the questions that the fixed functions do not understand.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Control Enabled - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Control 2695595997 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Azure OpenAI: https://&lt;your-resource&gt;.openai.azure.com. Anthropic: empty.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Control Endpoint - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Control 1748621728 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The key is stored encrypted (never shown).</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Control Key Stored - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Control 297635827 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Azure OpenAI or Anthropic Claude (or a provider added by an extension). None = only the topics and data functions.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Control Provider - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Action 2817077858 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Deletes the stored key (custodians only).</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Action DeleteKey - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Action 2817077858 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Delete Key</source>
+          <target>Supprimer la clé</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Action DeleteKey - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Action 3655466567 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Stores the key of the AI resource in the encrypted storage (custodians only).</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Action SetKey - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Action 3655466567 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Set Key</source>
+          <target>Définir la clé</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Action SetKey - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Action 416738827 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Every question with its tokens and estimated cost.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Action UsageLog - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 147433169 - Action 416738827 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>AI Usage Log</source>
+          <target>Journal d'utilisation de l'IA</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Setup - Action UsageLog - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 889190843 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>AI Usage Log</source>
+          <target>Journal d'utilisation de l'IA</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Usage Log - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 889190843 - Control 4231725218 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Kosmos (fixed functions, no cost) or the AI provider.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Usage Log - Control Answered By - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 889190843 - Control 3317980560 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Tokens of the answer.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Usage Log - Control Completion Tokens - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 889190843 - Control 2206507320 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>When.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Usage Log - Control Date-Time - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 889190843 - Control 1476062623 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Why it was not answered.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Usage Log - Control Error Text - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 889190843 - Control 4090353555 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>With the prices of AI Setup.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Usage Log - Control Estimated Cost - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 889190843 - Control 3981453184 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Tokens sent.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Usage Log - Control Prompt Tokens - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 889190843 - Control 1761921010 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The question.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Usage Log - Control Question - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 889190843 - Control 3878926381 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The question was answered.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Usage Log - Control Success - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 889190843 - Control 2708250016 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Who asked.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA AI Usage Log - Control User ID - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 2884823707 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Kosmo · Business Assistant</source>
+          <target>Kosmo · Assistant d'affaires</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant FactBox - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 2884823707 - NamedType 1699156376" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Kosmo · Business Assistant</source>
+          <target>Kosmo · Assistant d'affaires</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant FactBox - NamedType AssistantTitleTxt</note>
+        </trans-unit>
+        <trans-unit id="Page 2884823707 - NamedType 3937766361" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Central</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant FactBox - NamedType DefaultScreenTxt</note>
+        </trans-unit>
+        <trans-unit id="Page 2884823707 - NamedType 3735607150" size-unit="char" translate="yes" xml:space="preserve">
+          <source>I am here with you in &lt;b&gt;%1&lt;/b&gt;. Ask me about this screen; if something fails, ask for support below and I send it with this screen.</source>
+          <note from="Developer" annotates="general" priority="2">%1 = screen</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant FactBox - NamedType HereTxt</note>
+        </trans-unit>
+        <trans-unit id="Page 2155277773 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Assistant Setup</source>
+          <target>Configuration de l'assistant d'affaires</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Setup - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 2155277773 - Control 2445482498 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>General</source>
+          <target>Général</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Setup - Control General - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 2155277773 - Control 2940887449 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Kosmo may read its short phrases aloud with the voice of the browser, only after the user asks something. Each user can mute it.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Setup - Control Assistant Voice Enabled - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 2155277773 - Control 2667599315 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>https address that receives the support requests as JSON. Empty = they stay Pending in Support Requests.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Setup - Control Support Service URL - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 2155277773 - Action 2848761649 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Optional: link the AI of the company.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Setup - Action AISetup - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 2155277773 - Action 2848761649 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>AI Setup</source>
+          <target>Configuration de l'IA</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Setup - Action AISetup - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 2155277773 - Action 3973944814 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>What the assistant knows.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Setup - Action Topics - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 2155277773 - Action 3973944814 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assistant Topics</source>
+          <target>Sujets de l'assistant</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Setup - Action Topics - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assistant Topics</source>
+          <target>Sujets de l'assistant</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Control 3365865613 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Code of a process of the host app that Run it now runs (event OnRunAction of KBA Assistant Mgt).</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Control Action Code - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Control 1090351696 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Only active topics are used.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Control Active - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Control 2183871104 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Short explanation.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Control Answer - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Control 3702373668 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>How to, where is, explain, report, process, setup, security or intelligence.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Control Category - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Control 3004954119 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Code of the topic.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Control Code - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Control 3431463797 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A topic of your company: the updates of the product never change it.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Control Custom - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Control 1009384294 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Words of the questions that find this topic, separated by commas (without accents).</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Control Keywords - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Control 894914730 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Page that the Open link opens.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Control Page ID - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Control 4147652855 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Codes of related topics, separated by commas.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Control Related Topics - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Control 1272245069 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Report that the link opens.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Control Report ID - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Control 227174735 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Edition or module that the topic needs (the host app decides with OnIsTopicAvailable). Empty = everyone.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Control Required Edition - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Control 3799421171 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Steps separated by |.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Control Steps - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Control 418262946 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>How many times it answered.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Control Times Asked - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Control 329424276 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>What the topic answers.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Control Title - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Control 237762718 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Build that wrote the topic.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Control Version - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Action 3438415016 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Downloads the empty template of Kosmo topics (Excel) with an example of a frequent error and of a support question, and the instructions.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Action DownloadTemplate - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Action 3438415016 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Download Topic Template</source>
+          <target>Télécharger le modèle de sujets</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Action DownloadTemplate - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Action 3614836242 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Downloads the topics in the template of Kosmo (Excel): the topics of the module and your own ones. Edit it and import it again.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Action ExportTopics - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Action 3614836242 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Export Topics to Excel</source>
+          <target>Exporter les sujets vers Excel</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Action ExportTopics - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Action 2208946017 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reads the template of Kosmo topics (Excel) and adds or updates the topics. Imported topics are your own: the updates of the module never overwrite them.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Action ImportTopics - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Action 2208946017 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Import Topics from Excel</source>
+          <target>Importer des sujets depuis Excel</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Action ImportTopics - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Action 2243314236 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Opens the chat.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Action OpenAssistant - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Action 2243314236 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Assistant</source>
+          <target>Assistant d'affaires</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Action OpenAssistant - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Action 3796592595 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Writes again the topics of the module of this build (your own topics are not touched).</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Action Reload - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3383609746 - Action 3796592595 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Update Topics of the Module</source>
+          <target>Mettre à jour les sujets du module</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Assistant Topics - Action Reload - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3210663678 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Assistant</source>
+          <target>Assistant d'affaires</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Business Assistant - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3210663678 - NamedType 1699156376" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Assistant</source>
+          <target>Assistant d'affaires</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Business Assistant - NamedType AssistantTitleTxt</note>
+        </trans-unit>
+        <trans-unit id="Page 3210663678 - Action 2848761649 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Optional: link the AI of the company (Azure OpenAI, Anthropic Claude...) for free questions.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Business Assistant - Action AISetup - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3210663678 - Action 2848761649 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>AI Setup</source>
+          <target>Configuration de l'IA</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Business Assistant - Action AISetup - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3210663678 - Action 1251177117 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Voice of Kosmo and the web address where support requests are sent.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Business Assistant - Action AssistantSetup - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3210663678 - Action 1251177117 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assistant Setup</source>
+          <target>Configuration de l'assistant</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Business Assistant - Action AssistantSetup - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3210663678 - Action 2869583343 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Support requests written from the assistant, with the screen and record where the user was.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Business Assistant - Action SupportRequests - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3210663678 - Action 2869583343 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Support Requests</source>
+          <target>Demandes de support</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Business Assistant - Action SupportRequests - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3210663678 - Action 3973944814 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>What the assistant knows: topics of the module and the ones of your company. You can add your own.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Business Assistant - Action Topics - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3210663678 - Action 3973944814 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assistant Topics</source>
+          <target>Sujets de l'assistant</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Business Assistant - Action Topics - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3652698679 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Support Requests</source>
+          <target>Demandes de support</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Support Requests - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3652698679 - Control 2709452997 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Version of the app.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Support Requests - Control App Version - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3652698679 - Control 2951585809 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Record of that screen (document, customer, vendor).</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Support Requests - Control Context - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3652698679 - Control 2570673311 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>When the user asked for support.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Support Requests - Control Created At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3652698679 - Control 3461834954 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>What the user was doing and what happened, in their words.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Support Requests - Control Description - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3652698679 - Control 883711285 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Number of the support request.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Support Requests - Control Entry No. - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3652698679 - Control 1317552199 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sandbox or production.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Support Requests - Control Environment - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3652698679 - Control 401751910 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Last error of the session of the user, if there was one.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Support Requests - Control Last Error - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3652698679 - Control 3415266616 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Last question asked to the assistant before asking for support.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Support Requests - Control Last Question - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3652698679 - Control 875965287 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Screen where the user was when asking for support.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Support Requests - Control Page Caption - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3652698679 - Control 2278520725 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Answer of the support service or reason it failed.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Support Requests - Control Response - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3652698679 - Control 2996990955 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>When it was sent to KOSMOS TEK.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Support Requests - Control Sent At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3652698679 - Control 513339096 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Pending until there is a Support Service URL in Business Assistant Setup; Sent or Failed after sending.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Support Requests - Control Status - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3652698679 - Control 2708250016 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>User who asked for support.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Support Requests - Control User ID - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3652698679 - Action 2570859989 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the pending and failed requests to the Support Service URL of Business Assistant Setup.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Support Requests - Action SendPending - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3652698679 - Action 2570859989 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send Pending</source>
+          <target>Envoyer les demandes en attente</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page KBA Support Requests - Action SendPending - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 1769747907 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>AI Provider</source>
+          <target>Fournisseur d'IA</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum KBA AI Provider - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 1769747907 - EnumValue 2220348538 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Anthropic Claude</source>
+          <target>Anthropic Claude</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum KBA AI Provider - EnumValue Anthropic Claude - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 1769747907 - EnumValue 1158040007 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Azure OpenAI</source>
+          <target>Azure OpenAI</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum KBA AI Provider - EnumValue Azure OpenAI - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 1769747907 - EnumValue 3371220206 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>None</source>
+          <target>Aucun</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum KBA AI Provider - EnumValue None - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 3933315784 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assistant Category</source>
+          <target>Catégorie de l'assistant</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum KBA Assistant Category - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 3933315784 - EnumValue 3511487911 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Common Error</source>
+          <target>Erreur fréquente</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum KBA Assistant Category - EnumValue Common Error - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 3933315784 - EnumValue 4265235417 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Explain</source>
+          <target>Explication</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum KBA Assistant Category - EnumValue Explain - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 3933315784 - EnumValue 227682173 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>How To</source>
+          <target>Comment faire</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum KBA Assistant Category - EnumValue How To - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 3933315784 - EnumValue 820327783 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Intelligence</source>
+          <target>Intelligence</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum KBA Assistant Category - EnumValue Intelligence - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 3933315784 - EnumValue 2675496269 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Process</source>
+          <target>Processus</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum KBA Assistant Category - EnumValue Process - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 3933315784 - EnumValue 3375155882 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Report</source>
+          <target>Rapport</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum KBA Assistant Category - EnumValue Report - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 3933315784 - EnumValue 1414360946 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Security</source>
+          <target>Sécurité</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum KBA Assistant Category - EnumValue Security - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 3933315784 - EnumValue 1514883969 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Setup</source>
+          <target>Configuration</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum KBA Assistant Category - EnumValue Setup - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 3933315784 - EnumValue 138452323 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Support Question</source>
+          <target>Question de support</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum KBA Assistant Category - EnumValue Support Question - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 3933315784 - EnumValue 3595793481 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Where Is</source>
+          <target>Où se trouve</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum KBA Assistant Category - EnumValue Where Is - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2074998421 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Support Status</source>
+          <target>Statut du support</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum KBA Support Status - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2074998421 - EnumValue 3826689261 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Failed</source>
+          <target>Échec</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum KBA Support Status - EnumValue Failed - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2074998421 - EnumValue 3481143665 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Pending</source>
+          <target>En attente</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum KBA Support Status - EnumValue Pending - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2074998421 - EnumValue 2561328176 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sent</source>
+          <target>Envoyé</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum KBA Support Status - EnumValue Sent - Property Caption</note>
+        </trans-unit>
+      </group>
+    </body>
+  </file>
+</xliff>

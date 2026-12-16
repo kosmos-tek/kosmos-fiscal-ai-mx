@@ -4,6 +4,8 @@
 #   - Completa: bc-extension/app (símbolo KOSMOS_COMPLETA: el cliente administra su IA)
 #   - Lite:     el mismo código con bc-extension/ediciones/lite/app.json (sin el símbolo: la IA vive en KOSMOS)
 #   - Pruebas:  bc-extension/test contra la edición Completa
+#   - Asistente: bc-extension/asistente (Kosmo, app KOSMOS Business Assistant). Va primero: las dos ediciones dependen de él.
+#     Antes de compilarlo se generan sus traducciones (tools/bc/traducir_xlf.py; el español de México debe estar completo).
 # Requisitos: .NET 8, python3, curl, unzip. Uso: tools/bc/compilar.sh
 set -euo pipefail
 RAIZ="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -17,6 +19,7 @@ DIST="$RAIZ/bc-extension/dist"
 mkdir -p "$CACHE/alc" "$DIST"
 
 python3 "$RAIZ/tools/bc/recursos_al.py" --verificar
+python3 "$RAIZ/tools/bc/kosmo_temas.py" >/dev/null || { python3 "$RAIZ/tools/bc/kosmo_temas.py"; echo "✗ Kosmo eligió otro tema en las preguntas de ejemplo"; exit 1; }
 
 if [ ! -f "$CACHE/alc/$ALC_VERSION/tools/net8.0/any/alc.dll" ]; then
   echo "· Descargando el compilador AL $ALC_VERSION (NuGet)"
@@ -55,6 +58,18 @@ S_MIN=$(simbolos "$BC_MIN"); S_ULT=$(simbolos "$BC_ULTIMA")
 mkdir -p "$TMP/lite"
 cp -r "$RAIZ/bc-extension/app/src" "$RAIZ/bc-extension/app/logo" "$TMP/lite/"
 cp "$RAIZ/bc-extension/ediciones/lite/app.json" "$TMP/lite/app.json"
+
+# Asistente Kosmo: una compilación para generar Translations/*.g.xlf, las traducciones, y la compilación final.
+ASIS_VERSION=$(python3 -c "import json;print(json.load(open('$RAIZ/bc-extension/asistente/app.json'))['version'])")
+ASISTENTE="$DIST/Kosmos Tek Software ©_KOSMOS Business Assistant ©_$ASIS_VERSION.app"
+dotnet "$ALC/alc.dll" /project:"$RAIZ/bc-extension/asistente" /packagecachepath:"$S_MIN" /out:"$TMP/asis-g.app" >/dev/null 2>&1 || true
+python3 "$RAIZ/tools/bc/traducir_xlf.py" "$RAIZ/bc-extension/asistente"
+compilar "$RAIZ/bc-extension/asistente" "$S_ULT" "$TMP/a-ult.app" "Asistente con BC $BC_ULTIMA"
+compilar "$RAIZ/bc-extension/asistente" "$S_MIN" "$ASISTENTE" "Asistente con BC $BC_MIN"
+# Las ediciones compilan contra los símbolos de Microsoft más el asistente.
+mkdir -p "$TMP/s-min" "$TMP/s-ult"
+cp "$S_MIN"/*.app "$ASISTENTE" "$TMP/s-min/"; cp "$S_ULT"/*.app "$TMP/a-ult.app" "$TMP/s-ult/"
+S_MIN="$TMP/s-min"; S_ULT="$TMP/s-ult"
 
 COMPLETA="$DIST/KOSMOS TEK_KOSMOS Fiscal AI MX_Empresarial_$VERSION.app"
 LITE="$DIST/KOSMOS TEK_KOSMOS Fiscal AI MX_Suscripcion_$VERSION.app"

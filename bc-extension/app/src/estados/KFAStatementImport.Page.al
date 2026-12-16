@@ -151,6 +151,10 @@ page 50506 "KFA Statement Import"
                 }
             }
         }
+        area(FactBoxes)
+        {
+            part(Kosmo; "KBA Assistant FactBox") { ApplicationArea = All; }
+        }
     }
 
     actions
@@ -280,6 +284,12 @@ page 50506 "KFA Statement Import"
 
     var
         StatusStyle: Text;
+        ImportContextTok: Label 'Estado de cuenta %1', Comment = '%1 = número';
+
+    trigger OnAfterGetCurrRecord()
+    begin
+        CurrPage.Kosmo.Page.SetContext(CurrPage.Caption(), StrSubstNo(ImportContextTok, Rec."Entry No."));
+    end;
 
     trigger OnAfterGetRecord()
     var

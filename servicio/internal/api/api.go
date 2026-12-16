@@ -17,6 +17,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/aprobaciones"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/ia"
@@ -30,7 +31,9 @@ const (
 	maxCuerpoLeer   = 28 << 20 // JSON con el PDF en Base64
 	maxCuerpoOtro   = 1 << 20
 	maxCandidatos   = 25
-	lecturasEnCurso = 2 // por cliente, para que nadie acapare el servicio
+	maxPregunta     = 1000 // caracteres de una pregunta del asistente
+	maxContexto     = 6000 // caracteres de temas y cifras agregadas que manda BC
+	lecturasEnCurso = 2    // por cliente, para que nadie acapare el servicio
 )
 
 // Servidor HTTP.
@@ -60,6 +63,7 @@ func Nuevo(m ia.Motor, l *licencias.Registro, med *medidor.Medidor, log *slog.Lo
 	s.mux.HandleFunc("GET /salud", func(w http.ResponseWriter, r *http.Request) { s.json(w, 200, map[string]string{"estado": "ok"}) })
 	s.mux.HandleFunc("POST /v1/estados-cuenta/leer", s.conLicencia("bancos", s.leer))
 	s.mux.HandleFunc("POST /v1/conciliacion/sugerir", s.conLicencia("bancos", s.sugerir))
+	s.mux.HandleFunc("POST /v1/asistente/preguntar", s.conLicencia("", s.preguntar))
 	s.mux.HandleFunc("GET /v1/uso", s.conLicencia("", s.uso))
 	s.mux.HandleFunc("GET /v1/licencia", s.conLicencia("", s.licencia))
 	s.mux.HandleFunc("GET /v1/terminos", s.conLicencia("", s.estadoTerminos))
@@ -240,6 +244,40 @@ func (s *Servidor) sugerir(w http.ResponseWriter, r *http.Request, lic licencias
 		sug.Confianza = 0
 	}
 	s.json(w, 200, sug)
+}
+
+type solicitudPregunta struct {
+	Pregunta string `json:"pregunta"`
+	Contexto string `json:"contexto"`
+}
+
+// preguntar contesta en el chat de Business Central lo que los temas del asistente no contestan. Ni la pregunta ni el
+// contexto se guardan ni se registran: sólo se miden los tokens.
+func (s *Servidor) preguntar(w http.ResponseWriter, r *http.Request, lic licencias.Licencia) {
+	var sol solicitudPregunta
+	if !s.leerJSON(w, r, &sol) {
+		return
+	}
+	sol.Pregunta = strings.TrimSpace(sol.Pregunta)
+	if sol.Pregunta == "" {
+		s.error(w, 400, "PREGUNTA_VACIA", "Escribe tu pregunta.", nil)
+		return
+	}
+	if utf8.RuneCountInString(sol.Pregunta) > maxPregunta {
+		s.error(w, 400, "PREGUNTA_LARGA", "La pregunta es muy larga: resúmela en menos de 1,000 caracteres.", nil)
+		return
+	}
+	if c := []rune(sol.Contexto); len(c) > maxContexto {
+		sol.Contexto = string(c[:maxContexto])
+	}
+	respuesta, consumo, err := s.Motor.Responder(r.Context(), sol.Pregunta, sol.Contexto)
+	s.Medidor.Registrar(lic.Tenant, s.Ahora(), "asistente", 0, consumo.Modelo, consumo.TokensEntrada, consumo.TokensSalida)
+	if err != nil {
+		s.Log.Error("asistente", "err", err.Error(), "tenant", lic.Tenant)
+		s.error(w, 502, "IA_NO_DISPONIBLE", "La IA no respondió. Usa los temas del asistente o intenta en unos minutos.", nil)
+		return
+	}
+	s.json(w, 200, map[string]any{"respuesta": respuesta, "consumo": consumo})
 }
 
 func (s *Servidor) uso(w http.ResponseWriter, r *http.Request, lic licencias.Licencia) {

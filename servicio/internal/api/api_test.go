@@ -32,6 +32,31 @@ func (m *motorFalso) SugerirConciliacion(_ context.Context, _, _ json.RawMessage
 	return ia.Sugerencia{Candidato: "BLE-7", Confianza: 88, Razon: "Mismo importe y referencia."}, ia.Consumo{Modelo: "claude-sonnet-5-5"}, nil
 }
 
+func (m *motorFalso) Responder(_ context.Context, pregunta, _ string) (string, ia.Consumo, error) {
+	return "Abre Estados de cuenta con IA.", ia.Consumo{Modelo: "claude-haiku-5-5", TokensEntrada: 400, TokensSalida: 30}, nil
+}
+
+func TestAsistente(t *testing.T) {
+	s, _, logs := preparar(t, licencias.Licencia{})
+	w := pedir(s, "/v1/asistente/preguntar", "llave-prueba", `{"pregunta":"¿Cómo importo un estado de cuenta de RFC XAXX010101000?","contexto":"temas"}`)
+	if w.Code != 200 || !strings.Contains(w.Body.String(), "Estados de cuenta con IA") || !strings.Contains(w.Body.String(), "tokensEntrada") {
+		t.Fatalf("%d %s", w.Code, w.Body)
+	}
+	if strings.Contains(logs.String(), "XAXX010101000") {
+		t.Fatal("la pregunta no debe quedar en los logs")
+	}
+	if w := pedir(s, "/v1/asistente/preguntar", "llave-prueba", `{"pregunta":"  "}`); w.Code != 400 || !strings.Contains(w.Body.String(), "PREGUNTA_VACIA") {
+		t.Fatalf("vacía: %d %s", w.Code, w.Body)
+	}
+	larga := strings.Repeat("á", 1001)
+	if w := pedir(s, "/v1/asistente/preguntar", "llave-prueba", `{"pregunta":"`+larga+`"}`); w.Code != 400 || !strings.Contains(w.Body.String(), "PREGUNTA_LARGA") {
+		t.Fatalf("larga: %d %s", w.Code, w.Body)
+	}
+	if w := pedir(s, "/v1/asistente/preguntar", "", `{"pregunta":"hola"}`); w.Code != 401 {
+		t.Fatalf("sin llave: %d", w.Code)
+	}
+}
+
 const tenant = "11111111-2222-3333-4444-555555555555"
 
 func preparar(t *testing.T, lic licencias.Licencia) (*Servidor, *motorFalso, *bytes.Buffer) {

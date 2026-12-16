@@ -1,0 +1,34 @@
+{
+  "id": "6dd0b555-5cb5-4bd9-9c4f-f6adbcd3d49c",
+  "name": "KOSMOS Business Assistant ©",
+  "publisher": "Kosmos Tek Software ©",
+  "version": "1.1.0.0",
+  "brief": "Chat assistant (Kosmo) inside Business Central for finance and accounting: trainable topics, optional AI.",
+  "description": "Business Assistant: Kosmo, the chat inside Business Central that answers how to do things, where each page is and which report to use, with links that open them. Trainable topics (code, page or Excel template), optional AI (Azure OpenAI, Anthropic or a new provider) with monthly limit and usage log, FactBox and support requests.",
+  "privacyStatement": "",
+  "EULA": "",
+  "help": "",
+  "url": "",
+  "logo": "logo.png",
+  "dependencies": [],
+  "screenshots": [],
+  "platform": "21.0.0.0",
+  "application": "21.0.0.0",
+  "idRanges": [
+    {
+      "from": 95000,
+      "to": 95099
+    }
+  ],
+  "runtime": "10.0",
+  "target": "Cloud",
+  "features": [
+    "NoImplicitWith",
+    "TranslationFile"
+  ],
+  "resourceExposurePolicy": {
+    "allowDebugging": true,
+    "allowDownloadingSource": false,
+    "includeSourceInSymbolFile": false
+  }
+}

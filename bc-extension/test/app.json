@@ -11,6 +11,7 @@
   "url": "https://www.kosmostek.com",
   "logo": "",
   "dependencies": [
+    { "id": "6dd0b555-5cb5-4bd9-9c4f-f6adbcd3d49c", "name": "KOSMOS Business Assistant ©", "publisher": "Kosmos Tek Software ©", "version": "1.1.0.0" },
     { "id": "5d2b8c1e-7a43-4f6e-9b1d-3c9e0a6f4d21", "name": "KOSMOS Fiscal AI MX", "publisher": "KOSMOS TEK", "version": "1.1.0.0" },
     { "id": "dd0be2ea-f733-4d65-bb34-a28f4624fb14", "name": "Library Assert", "publisher": "Microsoft", "version": "21.0.0.0" }
   ],
