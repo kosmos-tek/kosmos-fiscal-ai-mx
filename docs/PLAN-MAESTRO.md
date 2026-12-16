@@ -107,7 +107,7 @@ Está en `KFA Posting Guard`. Se ejecuta antes de crear cualquier diario y es de
 | 0 | Aprobaciones multicanal | Correo, WhatsApp, Telegram, Slack, Google Chat, Teams y portal | Hecho |
 | 0 | Multi-IA | Servicio KOSMOS; licencia empresarial con Claude, OpenAI, Azure, Gemini, Grok, Mistral, DeepSeek (**no recomendado**, a discreción del cliente y con consentimiento), local u otra | Hecho |
 | 0 | Términos y condiciones obligatorios | Cada persona los acepta por versión; sin aceptarlos no se continúa; evidencia en BC y en el servicio | Hecho |
-| 1 | Bancos | Lee PDF de todas las cuentas; detecta depósitos sin capturar; propone qué hacer con las diferencias; hace asientos; concilia | Hecho (lectura y conciliación) / Siguiente (depósitos y diferencias) |
+| 1 | Bancos | Lee PDF de todas las cuentas; detecta depósitos sin capturar; propone qué hacer con las diferencias; hace asientos; concilia | Hecho (lectura, conciliación conectada a la bandeja, autonomía, muestreo y candado en comisiones) / Siguiente (depósitos y diferencias) |
 | 2 | Auditoría de CFDI contra Business Central | Descarga masiva con e.Firma; cruce de ingresos, egresos, pagos y nómina; IVA, IEPS y retenciones; duplicados; 69-B; complementos faltantes | Siguiente |
 | 3 | Cuentas por pagar sin captura | Lee XML y PDF del correo; empata OC y recepción; deja la factura lista; redacta el correo de diferencias | Siguiente |
 | 4 | Cobranza y complementos de pago | Predice atrasos; envía recordatorios con PDF, XML y estado de cuenta; lee comprobantes; prepara el cobro; timbra el complemento | Siguiente |
@@ -210,9 +210,9 @@ Está en `KFA Posting Guard`. Se ejecuta antes de crear cualquier diario y es de
 
 ## 9. Próximo paso de construcción
 
-1. **Conectar los estados de cuenta al núcleo del agente.** Cada renglón dudoso se vuelve tarea. Los depósitos sin
-   capturar y las diferencias se proponen como asientos, pasan por el candado contable y se aplican sólo con
-   autonomía ganada.
+1. **Depósitos sin capturar y diferencias.** La conciliación ya está conectada al núcleo (cada propuesta es tarea,
+   autonomía ganada, muestreo con reversión y candado en comisiones). Falta proponer como asientos los depósitos sin
+   capturar y las diferencias, con el mismo candado y la misma autonomía.
 2. **Auditoría de CFDI y descarga masiva.** La e.Firma va cifrada en la extensión y cada solicitud se autoriza con el
    servicio Go.
 3. **Cobranza y complementos de pago**, de clientes y de proveedores.

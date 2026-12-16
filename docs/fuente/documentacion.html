@@ -93,7 +93,8 @@ trabajo repetitivo. Además, cada banco tiene su propio formato de PDF y los lay
 cubren a todos.</p>
 <p><strong>KOSMOS Fiscal AI MX</strong> lee el PDF de cualquier banco con inteligencia artificial y lo convierte en
 movimientos. Business Central valida que la lectura cuadre al centavo y propone con qué movimiento contable va cada
-renglón. Lo que es claro se concilia solo. Lo dudoso lo decide una persona, con la evidencia a la vista.</p>
+renglón. Al principio una persona confirma cada propuesta (en bloque, con un clic); con una racha de aciertos el
+proceso gana su autonomía y lo claro se concilia solo. Lo dudoso siempre lo decide una persona, con la evidencia a la vista.</p>
 
 <div class="dos">
   <div class="tarjeta"><h3>Lo que resuelve</h3>
@@ -213,13 +214,15 @@ borró ni cambia lo que modificó. «Restablecer valores de fábrica» sólo reg
 <table>
   <tr><th>Parámetro</th><th class="n">De fábrica</th><th>Efecto</th></tr>
   <tr><td>Confianza mínima de lectura</td><td class="n">95 %</td><td>Renglones con menor confianza se señalan para revisión.</td></tr>
-  <tr><td>Conciliar solo</td><td class="n">activado</td><td>Apágalo para revisar absolutamente todo.</td></tr>
+  <tr><td>Conciliar solo</td><td class="n">activado</td><td>Sólo actúa cuando el proceso ganó su autonomía (100 aciertos seguidos de fábrica). Apágalo para revisar absolutamente todo.</td></tr>
   <tr><td>Puntaje para conciliar solo</td><td class="n">90</td><td>Importe exacto 40 + fecha hasta 25 + referencia 25 + concepto hasta 10.</td></tr>
   <tr><td>Puntaje para proponer</td><td class="n">60</td><td>Debajo de esto el renglón queda abierto, sin candidato.</td></tr>
   <tr><td>Importe máximo para conciliar solo</td><td class="n">$50,000.00</td><td>Arriba siempre lo decide una persona. 0 = sin límite.</td></tr>
   <tr><td>Tolerancia de fecha</td><td class="n">3 días</td><td>Diferencia aceptada entre banco y Business Central.</td></tr>
 </table>
-<p>La conciliación automática exige además que el candidato sea <strong>único</strong> y que el monto no requiera aprobación.
+<p>La conciliación automática exige además autonomía ganada, que el candidato sea <strong>único</strong> y que el monto no requiera aprobación.
+Cada propuesta es una tarea de la <strong>Bandeja KOSMOS AI</strong>; una muestra de lo que se hizo solo llega al contador y, si
+estaba mal, se deshace y el proceso vuelve a aprender. Las comisiones pasan por el candado contable antes de ir al diario.
 Las sugerencias de la IA <strong>nunca se aplican solas</strong>: llegan como propuesta con su razón y su confianza.</p>
 
 <h3>3.3 Pantallas</h3>

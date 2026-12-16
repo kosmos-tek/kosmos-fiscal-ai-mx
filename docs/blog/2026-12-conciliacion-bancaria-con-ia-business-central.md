@@ -3,7 +3,7 @@ titulo: "Concilia tus bancos en Business Central con IA, sin perder el control"
 fecha: 2026-12-15
 autor: KOSMOS TEK Software
 categoria: Business Central · Tesorería · Inteligencia artificial
-resumen: "KOSMOS Fiscal AI MX lee el estado de cuenta en PDF de cualquier banco mexicano y propone la conciliación en Business Central. Lo claro se concilia solo; lo dudoso lo decides tú."
+resumen: "KOSMOS Fiscal AI MX lee el estado de cuenta en PDF de cualquier banco mexicano y propone la conciliación en Business Central. Primero confirmas tú; cuando el sistema demuestra que acierta, lo claro se concilia solo y lo dudoso lo sigues decidiendo tú."
 imagen: kosmos-fiscal-ai.png
 ---
 
@@ -23,11 +23,14 @@ Por eso creamos **KOSMOS Fiscal AI MX**.
 3. **Business Central lo comprueba.** Saldo inicial más abonos menos cargos debe dar el saldo final, al centavo. También
    revisa el saldo corrido, que la cuenta sea la correcta y que no hayas subido el mismo PDF dos veces.
 4. **Se propone la conciliación.** Cada renglón se compara con tus movimientos de banco por importe, fecha, referencia y
-   concepto. Si hay un único candidato claro, se concilia solo. Si no, queda en tu cola de revisión con la explicación.
+   concepto. Al principio tú confirmas cada propuesta, varias a la vez si quieres. Con una racha de aciertos, lo que
+   tiene un único candidato claro se concilia solo y una muestra te llega para revisarla. Lo dudoso queda en tu cola de
+   revisión con la explicación.
 5. **Tú decides lo dudoso** y registras la conciliación estándar de Business Central, como siempre.
 
 Las comisiones, el IVA de comisiones, los intereses y el ISR retenido se proponen en un diario para que sólo revises y
-registres.
+registres. Antes pasan por un candado contable: si la cuenta está protegida, bloqueada o no se ha usado en un año, te
+lo pregunta primero.
 
 ## La IA no asume
 

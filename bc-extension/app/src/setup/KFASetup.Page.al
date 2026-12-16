@@ -218,7 +218,7 @@ page 50500 "KFA Setup"
                 }
                 field(AutoMatchEnabled; Rec."Auto Match Enabled")
                 {
-                    ToolTip = 'Permite aplicar solas las conciliaciones con un único candidato claro. Apágalo para revisar todo a mano.';
+                    ToolTip = 'Permite aplicar solas las conciliaciones con un único candidato claro, sólo cuando el proceso ya ganó su autonomía (Autonomía del asistente). Apágalo para revisar todo a mano.';
                 }
                 field(AutoMatchThresholdPct; Rec."Auto Match Threshold %")
                 {

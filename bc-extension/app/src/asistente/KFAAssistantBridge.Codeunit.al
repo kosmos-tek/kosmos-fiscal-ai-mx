@@ -13,7 +13,7 @@ codeunit 50527 "KFA Assistant Bridge"
     SingleInstance = false;
 
     var
-        KnowledgeVersionTok: Label '+KFA-2', Locked = true;
+        KnowledgeVersionTok: Label '+KFA-3', Locked = true;
         SoonTxt: Label 'Está en el plan de KOSMOS Fiscal AI MX y todavía no está disponible; no tiene fecha comprometida. Cuando llegue, este tema te llevará a su pantalla.';
         EnterpriseTok: Label 'EMPRESARIAL', Locked = true;
         TermsActionTok: Label 'KFA-TERMS', Locked = true;
@@ -64,7 +64,7 @@ codeunit 50527 "KFA Assistant Bridge"
             Page::"KFA Account Guards", 0, '', '', 'KFA-INBOX,KFA-AUTONOMY');
         Knowledge.AddTopic('KFA-REVIEW', Cat::Process, 'Revisar la conciliación propuesta',
             'revisar conciliacion,por conciliar,sin conciliar,partidas abiertas,cola de revision,propuesto,review queue,unmatched,reconcile',
-            'La cola junta los renglones que la IA propuso conciliar y los que quedaron sin pareja. Revisa la evidencia (importe, fecha, referencia, RFC o nombre) antes de aplicar; nada se registra sin tu confirmación mientras el proceso está aprendiendo.',
+            'La cola junta los renglones que se propuso conciliar y los que quedaron sin pareja. Cada propuesta también está en la Bandeja KOSMOS AI: lo que decidas en un lado se refleja en el otro. Mientras el proceso aprende, nada se concilia sin tu confirmación.',
             'Abre Cola de revisión de conciliación|Filtra por cuenta bancaria|Abre cada renglón y revisa la propuesta|Aplica, cambia la pareja o ignóralo con un motivo',
             Page::"KFA Review Queue", 0, '', '', 'KFA-IMPORT,KFA-INBOX');
         Knowledge.AddTopic('KFA-ERR-NOTTIE', Cat::"Common Error", 'El estado de cuenta no cuadra',
@@ -109,7 +109,7 @@ codeunit 50527 "KFA Assistant Bridge"
             Page::"KFA Concept Rules", 0, '', '', 'KFA-IMPORT');
         Knowledge.AddTopic('KFA-SENSITIVE', Cat::Security, 'Cambio de cuenta bancaria de un proveedor',
             'cambiar cuenta bancaria,cambio de clabe,clabe,cuenta del proveedor,datos bancarios,bank account change',
-            'Un cambio de cuenta bancaria de proveedor es la puerta favorita de los fraudes: se pide, otra persona lo aprueba y queda en la bitácora. Sólo quien tiene el permiso de datos bancarios sensibles ve las cuentas completas.',
+            'Un cambio de cuenta bancaria de proveedor es la puerta favorita de los fraudes: se pide, otra persona lo aprueba (ese nivel de aprobación viene encendido de fábrica) y queda en la bitácora. Sólo quien tiene el permiso de datos bancarios sensibles ve las cuentas completas.',
             'Abre Solicitudes de cambio de cuenta bancaria|Revisa quién lo pidió y el soporte|Aprueba o rechaza: no puede ser la misma persona',
             Page::"KFA Bank Change Requests", 0, '', '', 'KFA-AUDIT');
         Knowledge.AddTopic('KFA-AUDIT', Cat::Security, 'Bitácora de KOSMOS Fiscal AI',

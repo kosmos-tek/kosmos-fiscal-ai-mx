@@ -95,6 +95,13 @@ codeunit 50521 "KFA Agent Mgt"
         exit(true);
     end;
 
+    /// <summary>El módulo no pudo terminar lo que el asistente iba a hacer solo: la tarea regresa a una persona con el motivo.</summary>
+    procedure SendToPerson(var AgentTask: Record "KFA Agent Task"; Reason: Text)
+    begin
+        AgentTask."Ready To Confirm" := false;
+        NeedsAttention(AgentTask, Reason);
+    end;
+
     local procedure NeedsAttention(var AgentTask: Record "KFA Agent Task"; Reason: Text): Boolean
     begin
         AgentTask.Status := AgentTask.Status::"Needs Attention";

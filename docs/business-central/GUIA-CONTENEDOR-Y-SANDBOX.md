@@ -25,7 +25,7 @@ Hay dos formas de probar la extensión en un Business Central de verdad. Se comp
 2. **Instalar BcContainerHelper.** Es el módulo de PowerShell de Microsoft para crear contenedores de Business Central.
 3. **Crear el contenedor.** Descarga el «artefacto» de Business Central (sandbox, México; por omisión **BC 21.5 y la última**, en paralelo) y levanta el servidor con el kit de pruebas (Test Runner y Library Assert). El usuario es `admin` con una contraseña aleatoria que no aparece en el log.
 4. **Instalar** el asistente Kosmo (app KOSMOS Business Assistant, va primero porque Fiscal AI MX depende de él), la extensión (edición Empresarial) y la app de pruebas.
-5. **Correr las pruebas AL.** Las 26 pruebas de `bc-extension/test`. Si una falla, el flujo queda en rojo y dice cuál.
+5. **Correr las pruebas AL.** Todas las pruebas de `bc-extension/test`. Si una falla, el flujo queda en rojo y dice cuál.
 6. **Capturas reales.** Abre el cliente web con Playwright y fotografía la bandeja, los términos, la autonomía, la configuración y más.
 7. **Borrar el contenedor.**
 

@@ -1,12 +1,12 @@
 /// <summary>
 /// Conciliación con humano en el ciclo. Usa la conciliación bancaria estándar de Business Central y propone, para cada
 /// renglón, el movimiento de banco con mejor puntaje (importe 40 + fecha hasta 25 + referencia 25 + texto hasta 10).
-/// Sólo aplica solo cuando el candidato es único, supera el umbral, está bajo el importe máximo y no requiere aprobación.
-/// Todo lo demás queda propuesto para que una persona decida. Las sugerencias de la IA nunca se aplican solas.
+/// Cada propuesta es una tarea de la Bandeja KOSMOS AI (KFA Bank Tasks). Sólo se aplica sola cuando el proceso ya ganó su
+/// autonomía, el candidato es único, supera el umbral, está bajo el importe máximo y no requiere aprobación. Todo lo demás
+/// lo decide una persona. Las sugerencias de la IA nunca se aplican solas.
 /// </summary>
 codeunit 50511 "KFA Matcher"
 {
-    Access = Internal;
     Permissions = tabledata "KFA Statement Import" = rm,
                   tabledata "KFA Statement Line" = rm,
                   tabledata "KFA Expected Movement" = rm,
@@ -40,13 +40,27 @@ codeunit 50511 "KFA Matcher"
         LineKeyTok: Label '%1/%2', Locked = true;
         StatementNoTok: Label 'KFA%1', Locked = true;
         SeparatorTok: Label ', ', Locked = true;
+        ManyDoubtTok: Label 'Hay %1 movimientos parecidos: una persona elige.', Comment = '%1 = cuántos';
+        BelowAutoTok: Label 'La certeza (%1 %) no alcanza la requerida para conciliar solo (%2 %).', Comment = '%1 = certeza, %2 = umbral';
+        AutoOffTok: Label '«Conciliar automáticamente» está apagado en la configuración.';
+        AiDoubtTok: Label 'Es una sugerencia de la IA: una persona la revisa antes de aplicarla.';
+        RevertedTok: Label 'Revertida en el muestreo: %1', Comment = '%1 = nota del contador';
 
     procedure Run(var StatementImport: Record "KFA Statement Import")
     var
-        StatementLine: Record "KFA Statement Line";
         AutoCount: Integer;
         ProposedCount: Integer;
         OpenCount: Integer;
+    begin
+        MatchAll(StatementImport, AutoCount, ProposedCount, OpenCount);
+        if GuiAllowed() then
+            Message(SummaryMsg, StatementImport."Statement No.", AutoCount, ProposedCount, OpenCount);
+    end;
+
+    /// <summary>Concilia lo abierto del estado de cuenta, sin mensajes. Devuelve cuántos se aplicaron solos, cuántos se propusieron y cuántos siguen sin candidato.</summary>
+    procedure MatchAll(var StatementImport: Record "KFA Statement Import"; var AutoCount: Integer; var ProposedCount: Integer; var OpenCount: Integer)
+    var
+        StatementLine: Record "KFA Statement Line";
     begin
         if not (StatementImport.Status in [StatementImport.Status::Validated, StatementImport.Status::Reconciling, StatementImport.Status::Completed]) then
             Error(NotValidatedErr, StatementImport."Entry No.", StatementImport.Status);
@@ -66,8 +80,6 @@ codeunit 50511 "KFA Matcher"
                 end;
             until StatementLine.Next() = 0;
         UpdateImportStatus(StatementImport);
-        if GuiAllowed() then
-            Message(SummaryMsg, StatementImport."Statement No.", AutoCount, ProposedCount, OpenCount);
     end;
 
     local procedure MatchLine(StatementImport: Record "KFA Statement Import"; var StatementLine: Record "KFA Statement Line"): Enum "KFA Line Status"
@@ -77,8 +89,11 @@ codeunit 50511 "KFA Matcher"
         ExpectedMovement: Record "KFA Expected Movement";
         ApprovalMgt: Codeunit "KFA Approval Mgt";
         RuleEngine: Codeunit "KFA Rule Engine";
+        BankTasks: Codeunit "KFA Bank Tasks";
         Evidence: Text;
         BestEvidence: Text;
+        Doubt: Text;
+        TaskEntryNo: Integer;
         Score: Decimal;
         BestScore: Decimal;
         BestEntryNo: Integer;
@@ -112,22 +127,31 @@ codeunit 50511 "KFA Matcher"
         if (BestEntryNo <> 0) and (BestScore >= Setup."Suggest Threshold %") then begin
             StatementLine."Bank Ledger Entry No." := BestEntryNo;
             StatementLine."Match Score %" := BestScore;
-            if AboveSuggest > 1 then
+            if AboveSuggest > 1 then begin
                 BestEvidence += StrSubstNo(ManyTok, AboveSuggest);
-            if (AboveAuto = 1) and Setup."Auto Match Enabled" then begin
-                if (Setup."Max Auto Amount" > 0) and (Abs(StatementLine.Amount) > Setup."Max Auto Amount") then
-                    Blocker := OverMaxTok;
-                if ApprovalMgt.RequiresApproval(Enum::"KFA Approval Type"::Reconciliation, Abs(StatementLine.Amount)) then
-                    Blocker += NeedsApprovalTok;
-                if (Blocker = '') and (AboveSuggest = 1) then begin
-                    StatementLine."Match Reason" := CopyStr(StrSubstNo(AutoReasonTok, BestEvidence), 1, MaxStrLen(StatementLine."Match Reason"));
-                    Apply(StatementImport, StatementLine, Enum::"KFA Line Status"::"Auto Applied");
-                    exit(StatementLine.Status);
-                end;
+                Doubt := StrSubstNo(ManyDoubtTok, AboveSuggest);
             end;
+            if (Setup."Max Auto Amount" > 0) and (Abs(StatementLine.Amount) > Setup."Max Auto Amount") then
+                Blocker := OverMaxTok;
+            if ApprovalMgt.RequiresApproval(Enum::"KFA Approval Type"::Reconciliation, Abs(StatementLine.Amount)) then
+                Blocker += NeedsApprovalTok;
+            if (Doubt = '') and (Blocker <> '') then
+                Doubt := CopyStr(Blocker, 3);
+            if (Doubt = '') and (AboveAuto <> 1) then
+                Doubt := StrSubstNo(BelowAutoTok, BestScore, Setup."Auto Match Threshold %");
+            if (Doubt = '') and not Setup."Auto Match Enabled" then
+                Doubt := AutoOffTok;
             StatementLine.Status := StatementLine.Status::Proposed;
             StatementLine."Match Reason" := CopyStr(StrSubstNo(ProposedReasonTok, BestEvidence + Blocker), 1, MaxStrLen(StatementLine."Match Reason"));
             StatementLine.Modify();
+            // La tarea decide: mientras el proceso aprende (o hay dudas) espera a una persona; con autonomía ganada se aplica sola.
+            if BankTasks.ProposeMatch(StatementLine, Doubt, '', TaskEntryNo) then begin
+                StatementLine."Match Reason" := CopyStr(StrSubstNo(AutoReasonTok, BestEvidence), 1, MaxStrLen(StatementLine."Match Reason"));
+                if Apply(StatementImport, StatementLine, Enum::"KFA Line Status"::"Auto Applied") then
+                    BankTasks.AutoApplied(TaskEntryNo, StatementLine)
+                else
+                    BankTasks.AutoApplyFailed(TaskEntryNo, StatementLine."Match Reason");
+            end;
             exit(StatementLine.Status);
         end;
 
@@ -240,6 +264,7 @@ codeunit 50511 "KFA Matcher"
     var
         BankLedgerEntry: Record "Bank Account Ledger Entry";
         Setup: Record "KFA Setup";
+        BankTasks: Codeunit "KFA Bank Tasks";
         Evidence: Text;
     begin
         Setup.GetRecordOnce();
@@ -255,6 +280,7 @@ codeunit 50511 "KFA Matcher"
         StatementLine."Match Reason" := CopyStr(StrSubstNo(ManualTok, UserId()), 1, MaxStrLen(StatementLine."Match Reason"));
         StatementLine.Status := StatementLine.Status::Proposed;
         StatementLine.Modify();
+        BankTasks.PersonChose(StatementLine);
     end;
 
     /// <summary>Acepta la propuesta: la aplica, o la manda a aprobación si el monto lo exige.</summary>
@@ -262,6 +288,7 @@ codeunit 50511 "KFA Matcher"
     var
         StatementImport: Record "KFA Statement Import";
         ApprovalMgt: Codeunit "KFA Approval Mgt";
+        BankTasks: Codeunit "KFA Bank Tasks";
         DescriptionTok: Label 'Conciliar %1 %2 con movimiento %3', Comment = '%1 = fecha, %2 = concepto, %3 = movimiento';
     begin
         if (StatementLine.Status <> StatementLine.Status::Proposed) or (StatementLine."Bank Ledger Entry No." = 0) then
@@ -272,9 +299,11 @@ codeunit 50511 "KFA Matcher"
                 StrSubstNo(DescriptionTok, StatementLine."Transaction Date", StatementLine.Description, StatementLine."Bank Ledger Entry No."), Abs(StatementLine.Amount));
             StatementLine.Status := StatementLine.Status::"Pending Approval";
             StatementLine.Modify();
+            BankTasks.PersonAccepted(StatementLine);
             exit;
         end;
-        Apply(StatementImport, StatementLine, Enum::"KFA Line Status"::Applied);
+        if Apply(StatementImport, StatementLine, Enum::"KFA Line Status"::Applied) then
+            BankTasks.PersonAccepted(StatementLine);
         UpdateImportStatus(StatementImport);
     end;
 
@@ -305,6 +334,7 @@ codeunit 50511 "KFA Matcher"
     procedure Ignore(var StatementLine: Record "KFA Statement Line"; Reason: Text)
     var
         Audit: Codeunit "KFA Audit";
+        BankTasks: Codeunit "KFA Bank Tasks";
         CannotIgnoreErr: Label 'Sólo se omiten renglones abiertos o propuestos.';
     begin
         if not (StatementLine.Status in [StatementLine.Status::Open, StatementLine.Status::Proposed]) then
@@ -315,6 +345,36 @@ codeunit 50511 "KFA Matcher"
         StatementLine."Reconciled By" := CopyStr(UserId(), 1, MaxStrLen(StatementLine."Reconciled By"));
         StatementLine.Modify();
         Audit.Log('OMITIR_RENGLON', StatementLine.TableCaption(), StrSubstNo(LineKeyTok, StatementLine."Import Entry No.", StatementLine."Line No."), Reason);
+        BankTasks.PersonIgnored(StatementLine, Reason);
+    end;
+
+    /// <summary>Deshace una conciliación que el asistente hizo solo y que el muestreo marcó como incorrecta.</summary>
+    procedure RevertAutomatic(var StatementLine: Record "KFA Statement Line"; Note: Text)
+    var
+        StatementImport: Record "KFA Statement Import";
+        BankLedgerEntry: Record "Bank Account Ledger Entry";
+        ExpectedMovement: Record "KFA Expected Movement";
+        BankAccEntrySetReconNo: Codeunit "Bank Acc. Entry Set Recon.-No.";
+        Audit: Codeunit "KFA Audit";
+    begin
+        if BankLedgerEntry.Get(StatementLine."Bank Ledger Entry No.") then
+            BankAccEntrySetReconNo.RemoveApplication(BankLedgerEntry);
+        if StatementLine."Expected Entry No." <> 0 then
+            if ExpectedMovement.Get(StatementLine."Expected Entry No.") then begin
+                ExpectedMovement.Matched := false;
+                ExpectedMovement."Matched Import No." := 0;
+                ExpectedMovement."Matched Line No." := 0;
+                ExpectedMovement.Modify();
+            end;
+        StatementLine.Status := StatementLine.Status::Open;
+        StatementLine."Bank Ledger Entry No." := 0;
+        StatementLine."Match Score %" := 0;
+        StatementLine."Reconciled By" := '';
+        StatementLine."Match Reason" := CopyStr(StrSubstNo(RevertedTok, Note), 1, MaxStrLen(StatementLine."Match Reason"));
+        StatementLine.Modify();
+        Audit.Log('REVERTIR_CONCILIACION', StatementLine.TableCaption(), StrSubstNo(LineKeyTok, StatementLine."Import Entry No.", StatementLine."Line No."), Note);
+        if StatementImport.Get(StatementLine."Import Entry No.") then
+            UpdateImportStatus(StatementImport);
     end;
 
     /// <summary>Pide a la IA una sugerencia. Sólo propone: nunca aplica.</summary>
@@ -322,7 +382,9 @@ codeunit 50511 "KFA Matcher"
     var
         BankLedgerEntry: Record "Bank Account Ledger Entry";
         ExpectedMovement: Record "KFA Expected Movement";
+        Setup: Record "KFA Setup";
         AIReader: Codeunit "KFA AI Reader";
+        BankTasks: Codeunit "KFA Bank Tasks";
         LineJson: JsonObject;
         Candidate: JsonObject;
         Candidates: JsonArray;
@@ -331,8 +393,11 @@ codeunit 50511 "KFA Matcher"
         Confidence: Integer;
         EntryNo: Integer;
         Window: Integer;
+        TaskEntryNo: Integer;
+        WasOpen: Boolean;
     begin
         Window := 15;
+        WasOpen := StatementLine.Status = StatementLine.Status::Open;
         LineJson.Add('fecha', Format(StatementLine."Transaction Date", 0, 9));
         LineJson.Add('descripcion', StatementLine.Description);
         LineJson.Add('referencia', StatementLine.Reference);
@@ -389,11 +454,17 @@ codeunit 50511 "KFA Matcher"
             if BankLedgerEntry.Get(EntryNo) and (BankLedgerEntry."Remaining Amount" = StatementLine.Amount) and (StatementLine.Status = StatementLine.Status::Open) then begin
                 StatementLine."Bank Ledger Entry No." := EntryNo;
                 StatementLine.Status := StatementLine.Status::Proposed;
+                StatementLine."Match Score %" := Confidence;
+                StatementLine."Match Reason" := StatementLine."AI Suggestion";
             end;
         if CandidateId.StartsWith('E') and Evaluate(EntryNo, CandidateId.Substring(2)) then
             if ExpectedMovement.Get(EntryNo) then
                 StatementLine."Expected Entry No." := EntryNo;
         StatementLine.Modify();
+        if WasOpen and (StatementLine.Status = StatementLine.Status::Proposed) then begin
+            Setup.GetRecordOnce();
+            BankTasks.ProposeMatch(StatementLine, AiDoubtTok, Format(Setup."AI Provider"), TaskEntryNo);
+        end;
     end;
 
     local procedure Apply(StatementImport: Record "KFA Statement Import"; var StatementLine: Record "KFA Statement Line"; NewStatus: Enum "KFA Line Status"): Boolean

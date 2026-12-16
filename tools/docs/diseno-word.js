@@ -556,7 +556,7 @@ c.push(H1("Anexo A. Datos técnicos"),
   P("Prefijo KFA, rango 50500–50599, BC 21 o superior (runtime 10), en línea y on-premises. Versión actual de la extensión: 1.1.0.0. Archivos: `KOSMOS TEK_KOSMOS Fiscal AI MX_Empresarial_<versión>.app` y `…_Suscripcion_<versión>.app`."),
 
   H2("Pruebas AL (app de pruebas)"),
-  P("`bc-extension/test/`: 4 codeunits y 26 pruebas (candado contable, autonomía, Bandeja KOSMOS AI y confirmación en bloque, términos). Compilan sin advertencias; se ejecutan en un contenedor de Business Central (CI) o en un sandbox."),
+  P("`bc-extension/test/`: 6 codeunits y 43 pruebas (candado contable, autonomía, Bandeja KOSMOS AI y confirmación en bloque, conciliación conectada a la bandeja, términos y Kosmo). Compilan sin advertencias; se ejecutan en un contenedor de Business Central (CI) o en un sandbox."),
 );
 
 // Anexo B: maquetas

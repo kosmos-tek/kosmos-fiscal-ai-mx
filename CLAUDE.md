@@ -114,7 +114,10 @@ Son nombres internos del código.
   BC 21.5 y en la última.
 - **Objetos estándar**: se usan los de Business Central (conciliación, diarios, aprobaciones con nuestros niveles).
   No se inventan libros paralelos.
-- **Eventos de cada módulo**: se suscribe a `OnExecuteTask` / `OnRevertTask` de `KFA Agent Mgt`.
+- **Eventos de cada módulo**: se suscribe a `OnExecuteTask` / `OnRevertTask` de `KFA Agent Mgt`. Ejemplo vivo:
+  `KFA Bank Tasks` (estados de cuenta). Cada propuesta crea su tarea, `Route` decide si espera a una persona o se
+  aplica sola, lo que se decide fuera de la bandeja (cola de revisión) cierra la tarea, y todo asiento pasa por
+  `KFA Posting Guard`. Un módulo no está «Hecho» hasta tener esto y sus pruebas AL.
 - **Permisos**:
   - `KFA VIEW`, `KFA ANALYST`, `KFA APPROVER`, `KFA BANK SENSITIVE`, `KFA ADMIN`, `KFA INTEGRATION`;
   - `KFA AGENT`, para el usuario del agente.

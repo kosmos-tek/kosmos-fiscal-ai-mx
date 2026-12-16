@@ -1,7 +1,7 @@
 name: Business Central en contenedor
 
 # Levanta un Business Central de verdad (localización México) en un runner Windows de GitHub, instala la extensión
-# y la app de pruebas, corre las 26 pruebas AL y toma capturas reales del cliente web. No usa credenciales:
+# y la app de pruebas, corre las pruebas AL y toma capturas reales del cliente web. No usa credenciales:
 # el usuario del contenedor se crea en cada corrida con una contraseña aleatoria y el contenedor se destruye al final.
 # Tarda de 30 a 50 minutos, por eso no corre en cada push de cualquier archivo.
 
