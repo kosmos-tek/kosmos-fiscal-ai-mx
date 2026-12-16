@@ -13,7 +13,8 @@ codeunit 50527 "KFA Assistant Bridge"
     SingleInstance = false;
 
     var
-        KnowledgeVersionTok: Label '+KFA-1', Locked = true;
+        KnowledgeVersionTok: Label '+KFA-2', Locked = true;
+        SoonTxt: Label 'Está en el plan de KOSMOS Fiscal AI MX y todavía no está disponible; no tiene fecha comprometida. Cuando llegue, este tema te llevará a su pantalla.';
         EnterpriseTok: Label 'EMPRESARIAL', Locked = true;
         TermsActionTok: Label 'KFA-TERMS', Locked = true;
         TestAIActionTok: Label 'KFA-TEST-AI', Locked = true;
@@ -121,6 +122,75 @@ codeunit 50527 "KFA Assistant Bridge"
             'Otras apps de KOSMOS (nómina, gastos) avisan qué pagos van a salir del banco. Así la conciliación los reconoce aunque todavía no estén registrados en contabilidad.',
             'Abre Movimientos esperados|Revisa los que siguen abiertos|Concílialos al llegar el estado de cuenta',
             Page::"KFA Expected Movements", 0, '', '', 'KFA-IMPORT,KFA-REVIEW');
+        RegisterComingSoon();
+    end;
+
+    // Módulos del plan maestro que todavía no existen: sin enlace y sin fecha. Cuando un módulo sale, su tema conserva el
+    // código, cambia a su categoría real, recibe su página y se sube KnowledgeVersionTok.
+    local procedure RegisterComingSoon()
+    begin
+        Soon('KFA-SOON-CFDI', 'Auditoría de CFDI contra Business Central',
+            'auditoria de cfdi,cfdi,xml del sat,descarga masiva,e.firma,efirma,69-b,69b,lista negra del sat,facturas del sat,cfdi audit',
+            'Planeado: descargar tus CFDI del SAT con la e.Firma y cruzarlos contra Business Central (ingresos, egresos, pagos y nómina), con IVA, IEPS, retenciones, duplicados, complementos faltantes y proveedores en el 69-B.');
+        Soon('KFA-SOON-AP', 'Cuentas por pagar sin captura',
+            'cuentas por pagar,factura de proveedor,facturas de proveedores,capturar facturas,empatar orden de compra,accounts payable,vendor invoice',
+            'Planeado: leer el XML y el PDF de las facturas que llegan por correo, empatarlas con la orden de compra y la recepción, dejarlas listas para registrar y redactar el correo cuando hay diferencias.');
+        Soon('KFA-SOON-AR', 'Cobranza y complementos de pago',
+            'cobranza,cobrar,clientes atrasados,recordatorio de pago,recordatorios de cobranza,complemento de pago,rep,collections',
+            'Planeado: anticipar qué clientes se van a atrasar, mandarles recordatorios con PDF, XML y estado de cuenta, leer sus comprobantes de pago, preparar el cobro y timbrar el complemento de pago.');
+        Soon('KFA-SOON-VENDOR-REP', 'Complementos de pago de proveedores',
+            'complemento del proveedor,complementos de proveedores,proveedor no manda complemento,bloquear pago al proveedor',
+            'Planeado: pedir al proveedor el complemento de pago que falta y detener su siguiente pago hasta que lo mande.');
+        Soon('KFA-SOON-EXPENSES', 'Gastos y reembolsos de empleados',
+            'hacer un reembolso,pedir un reembolso,comprobar gastos,comprobacion de gastos,gastos de viaje,viaticos,tickets,hoja de gastos,expense report',
+            'Planeado: separar hojas con varios tickets, leerlos, facturarlos, armar la hoja del empleado con presupuesto y topes, hacer el asiento y pagar con la quincena.');
+        Soon('KFA-SOON-TAX', 'KOSMOS Impuestos: hoja de ayuda',
+            'impuestos,isr,diot,declaracion mensual,contabilidad electronica,hoja de ayuda,pago provisional,taxes',
+            'Planeado: enviar pólizas y CFDI a KOSMOS Impuestos para preparar ISR, IVA, DIOT y contabilidad electrónica.');
+        Soon('KFA-SOON-MAILBOX', 'Buzón único de facturas',
+            'buzon,buzon unico,facturas por correo,correo de facturas,mailbox',
+            'Planeado: un correo de facturas que clasifica todo lo que llega y lo manda a su módulo, sin ruido.');
+        Soon('KFA-SOON-RULES', 'Reglas escritas en español',
+            'reglas en espanol,escribir una regla,regla en lenguaje natural,natural language rule',
+            'Planeado: escribes la regla como se la dirías a tu equipo y la IA la convierte en una regla que puedes revisar antes de activarla.');
+        Soon('KFA-SOON-CASH', 'Flujo de efectivo a 13 semanas y propuesta de pagos',
+            'flujo de efectivo,flujo de caja,13 semanas,propuesta de pagos,proyeccion de efectivo,cash flow',
+            'Planeado: proyectar cobros probables, pagos, nómina e impuestos a 13 semanas y proponer qué pagar, con el layout del banco.');
+        Soon('KFA-SOON-FRAUD', 'Antifraude',
+            'fraude,antifraude,pagos duplicados,proveedor fantasma,compras partidas,benford,fraud',
+            'Planeado: alertas de pagos duplicados, proveedores fantasma, compras partidas y patrones raros en los importes.');
+        Soon('KFA-SOON-CLOSE', 'Cierre mensual con el asistente',
+            'cierre mensual,cierre autonomo,revaluacion,provisiones,depreciacion,banxico,balanza previa,month end close',
+            'Planeado: preparar el cierre del mes con el tipo de cambio de Banxico, revaluación, provisiones, depreciación y balanza previa, para que una persona lo revise.');
+        Soon('KFA-SOON-ORDERS', 'Pedidos de venta desde correo o WhatsApp',
+            'pedido de venta,pedidos de venta,orden de compra del cliente,pedido por whatsapp,pedido por correo,sales order',
+            'Planeado: convertir en pedido de venta la orden de compra en PDF que manda tu cliente.');
+        Soon('KFA-SOON-CFO', 'Asistente de Dirección Financiera',
+            'direccion financiera,director de finanzas,indicadores financieros,tablero financiero,kpi,cfo',
+            'Planeado: preguntas de finanzas en lenguaje natural desde Business Central, WhatsApp, Slack, Google Chat o Teams.');
+        Soon('KFA-SOON-PURCHASING', 'Compras e inventario predictivo',
+            'inventario,compras sugeridas,rotacion de inventario,reabastecer,buen fin,inventory,purchase suggestion',
+            'Planeado: sugerir órdenes de compra con la rotación, la temporada y el tiempo real de entrega de cada proveedor.');
+        Soon('KFA-SOON-SAT', 'Simulador del SAT y expediente de materialidad',
+            'simulador del sat,materialidad,expediente de materialidad,discrepancia fiscal,revision del sat',
+            'Planeado: revisar discrepancia fiscal y deducciones sin pago, y armar el expediente para defenderte ante el SAT.');
+        Soon('KFA-SOON-VENDOR-ONBOARD', 'Alta de proveedores con IA',
+            'alta de proveedor,alta de proveedores,nuevo proveedor,constancia de situacion fiscal,opinion de cumplimiento,32-d,titularidad de la clabe,vendor onboarding',
+            'Planeado: dar de alta proveedores leyendo su constancia de situación fiscal, su opinión de cumplimiento 32-D y la titularidad de su CLABE.');
+        Soon('KFA-SOON-ADMIN', 'Asistente de Administración',
+            'asistente de administracion,contratos,vencimientos,seguros,arrendamientos,renovaciones',
+            'Planeado: vencimientos de contratos, seguros, licencias y arrendamientos, compras de servicios y control de gastos. Propone y prepara; una persona aprueba.');
+        Soon('KFA-SOON-OTHER', 'Comercio exterior, activos fijos, intercompañías y reporte al consejo',
+            'comercio exterior,pedimento,pedimentos,activos fijos,intercompania,intercompanias,reporte para el consejo,consejo de administracion',
+            'Planeado: módulos para comercio exterior, activos fijos, operaciones entre empresas del grupo, contratos y el reporte para el consejo.');
+    end;
+
+    local procedure Soon(TopicCode: Code[30]; Title: Text[100]; Keywords: Text[250]; Plan: Text)
+    var
+        Knowledge: Codeunit "KBA Assistant Knowledge";
+    begin
+        Knowledge.AddTopic(TopicCode, Enum::"KBA Assistant Category"::"Coming Soon", Title, Keywords,
+            CopyStr(Plan + ' ' + SoonTxt, 1, 1024), '', 0, 0, '', '', '');
     end;
 
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"KBA Assistant Mgt", 'OnIsTopicAvailable', '', false, false)]

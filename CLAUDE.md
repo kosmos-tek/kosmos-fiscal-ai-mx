@@ -133,6 +133,10 @@ Son nombres internos del código.
   - respuestas con datos reales **sólo si la persona puede leer esas tablas**; a la IA, sólo cifras agregadas
     (nunca nombres, RFC ni cuentas);
   - temas de la Licencia empresarial con `Required Edition = EMPRESARIAL`: se ocultan en la Suscripción.
+  - **Próximamente**: cada módulo del plan maestro que todavía no existe tiene un tema `KFA-SOON-*` en la categoría
+    «Próximamente», sin enlace ni fecha. Cuando el módulo sale, su tema **conserva el código**, cambia a su categoría
+    real, recibe su página y pasos, y se sube `KnowledgeVersionTok`. Un módulo nuevo en el plan agrega su tema
+    «Próximamente» en el mismo cambio.
 - **IA de Kosmo**: el valor `KOSMOS Fiscal AI` de `KBA AI Provider` usa la IA ya configurada en Fiscal AI MX
   (servicio KOSMOS en la Suscripción, ruta `POST /v1/asistente/preguntar` con `claude-haiku-5-5`). Sin términos
   aceptados no llama a nadie. `KFA Defaults` la deja encendida con tope de 300,000 tokens al mes.

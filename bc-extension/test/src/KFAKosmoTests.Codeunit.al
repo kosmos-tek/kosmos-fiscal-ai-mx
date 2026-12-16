@@ -72,6 +72,20 @@ codeunit 50604 "KFA Kosmo Tests"
     end;
 
     [Test]
+    procedure ComingSoonModulesSayTheyAreNotAvailable()
+    var
+        Links: List of [Text];
+        Answer: Text;
+    begin
+        Answer := AssistantMgt.Answer('¿pueden auditar mis CFDI del SAT?', Links);
+        Assert.IsTrue(Answer.Contains('Auditoría de CFDI contra Business Central'), Answer);
+        Assert.IsTrue(Answer.Contains('todavía no está disponible'), 'Dice que todavía no existe: ' + Answer);
+        Assert.AreEqual(0, CountPageLinks(Links), 'Un módulo que no existe no abre ninguna página.');
+        Answer := AssistantMgt.Answer('temas', Links);
+        Assert.IsTrue(Answer.Contains('Próximamente'), 'La lista agrupa lo que viene: ' + Answer);
+    end;
+
+    [Test]
     procedure SuggestionsAreTheOnesOfFiscalAI()
     begin
         Assert.IsTrue(AssistantMgt.Suggestions().Contains('KOSMOS Fiscal AI'), AssistantMgt.Suggestions());
@@ -86,6 +100,17 @@ codeunit 50604 "KFA Kosmo Tests"
         Assert.AreEqual(AISetup.Provider::"KOSMOS Fiscal AI", AISetup.Provider, 'Usa la IA que la empresa ya configuró.');
         Assert.IsTrue(AISetup.Enabled, 'Encendida.');
         Assert.IsTrue(AISetup."Monthly Token Limit" > 0, 'Con un tope mensual.');
+    end;
+
+    local procedure CountPageLinks(Links: List of [Text]): Integer
+    var
+        Target: Text;
+        Pages: Integer;
+    begin
+        foreach Target in Links do
+            if Target.StartsWith('PAGE:') then
+                Pages += 1;
+        exit(Pages);
     end;
 
     local procedure NewTask(var Task: Record "KFA Agent Task"; Status: Enum "KFA Agent Task Status"; Ready: Boolean)

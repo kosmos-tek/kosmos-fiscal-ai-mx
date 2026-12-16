@@ -8,7 +8,7 @@ import pathlib, re, sys
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
 ARCHIVOS = [RAIZ / "bc-extension/asistente/src/Codeunits/KBAAssistantKnowledge.Codeunit.al",
             RAIZ / "bc-extension/app/src/asistente/KFAAssistantBridge.Codeunit.al"]
-TEMA = re.compile(r"AddTopic\('([^']+)',\s*[^,]+,\s*'((?:[^']|'')*)',\s*'((?:[^']|'')*)'", re.S)
+TEMA = re.compile(r"(?:AddTopic\('([^']+)',\s*[^,]+,|Soon\('([^']+)',)\s*'((?:[^']|'')*)',\s*'((?:[^']|'')*)'", re.S)
 
 def normalizar(v):
     v = v.translate(str.maketrans("áéíóúÁÉÍÓÚüÜñÑ", "aeiouAEIOUuUnN")).lower()
@@ -37,8 +37,9 @@ def puntos(q, titulo, claves):
 def temas():
     t = []
     for f in ARCHIVOS:
-        for codigo, titulo, claves in TEMA.findall(f.read_text(encoding="utf-8")):
-            t.append((codigo, titulo.replace("''", "'"), claves))
+        for codigo, pronto, titulo, claves in TEMA.findall(f.read_text(encoding="utf-8")):
+            if (codigo or pronto) != "TopicCode":
+                t.append((codigo or pronto, titulo.replace("''", "'"), claves))
     return sorted(t)  # BC recorre la tabla por código y se queda con el primero de más puntos
 
 def mejor(pregunta):
@@ -64,6 +65,17 @@ EJEMPLOS = {
     "bitácora de auditoría": "KFA-AUDIT",
     "reglas de comisiones bancarias": "KFA-BANKS",
     "niveles de aprobación por monto": "KFA-APPROVALS",
+    "¿pueden auditar mis CFDI del SAT?": "KFA-SOON-CFDI",
+    "¿cómo hago un reembolso de gastos de viaje?": "KFA-SOON-EXPENSES",
+    "flujo de efectivo a 13 semanas": "KFA-SOON-CASH",
+    "¿cómo cierro el mes?": "PERIOD-CLOSE",
+    "cierre mensual con revaluación": "KFA-SOON-CLOSE",
+    "cobranza a clientes atrasados": "KFA-SOON-AR",
+    "pedido de venta por whatsapp": "KFA-SOON-ORDERS",
+    "alta de proveedores con constancia de situación fiscal": "KFA-SOON-VENDOR-ONBOARD",
+    "vencimientos de contratos y seguros": "KFA-SOON-ADMIN",
+    "pagos duplicados y proveedor fantasma": "KFA-SOON-FRAUD",
+    "declaración de ISR y DIOT": "KFA-SOON-TAX",
 }
 
 if __name__ == "__main__":

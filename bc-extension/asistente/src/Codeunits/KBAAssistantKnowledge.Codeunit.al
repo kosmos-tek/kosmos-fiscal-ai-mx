@@ -48,7 +48,7 @@ codeunit 95001 "KBA Assistant Knowledge"
             'Cada moneda tiene sus tipos de cambio por fecha. Un documento usa el tipo vigente en su fecha; el ajuste de tipos de cambio revalúa los saldos.',
             'Abre Monedas|Elige la moneda > Tipos de cambio|Captura fecha e importe del tipo|Para revaluar saldos: Ajustar tipos de cambio', 5, 0, '', '', 'GL-JOURNAL');
         AddTopic('PERIOD-CLOSE', Enum::"KBA Assistant Category"::Process, 'Cerrar un periodo contable',
-            'cerrar periodo,cierre de mes,cierre contable,periodo contable,close period,month end,fecha de registro permitida',
+            'cerrar periodo,cierre de mes,cierro el mes,cerrar el mes,cierre del mes,cierre contable,periodo contable,close period,month end,fecha de registro permitida',
             'Para cerrar el mes se limita el rango de fechas en que se puede registrar; el cierre del ejercicio usa Periodos contables y Cerrar ejercicio.',
             'Abre Configuración de contabilidad|Cambia Permitir registro desde y hasta|Para el año: Periodos contables > Cerrar ejercicio', 118, 0, '', '', 'TRIAL-BALANCE');
         AddTopic('TRIAL-BALANCE', Enum::"KBA Assistant Category"::Report, 'Balanza de comprobación',
