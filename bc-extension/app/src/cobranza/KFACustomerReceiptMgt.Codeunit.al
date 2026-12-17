@@ -118,7 +118,8 @@ codeunit 50533 "KFA Customer Receipt Mgt"
         MailboxItem.SetRange(Kind, MailboxItem.Kind::"Customer Payment Receipt");
         MailboxItem.SetRange("Customer No.", CustomerNo);
         MailboxItem.SetFilter(Status, '%1|%2', MailboxItem.Status::Processed, MailboxItem.Status::"Needs Attention");
-        MailboxItem.SetFilter("Received At", '>=%1', CreateDateTime(WorkDate() - 30, 0T));
+        // «Recibido el» es la hora real de llegada: se compara con la fecha de hoy, no con la fecha de trabajo.
+        MailboxItem.SetFilter("Received At", '>=%1', CreateDateTime(Today() - 30, 0T));
         MailboxItem.SetLoadFields("Applies-to Invoices");
         if MailboxItem.FindSet() then
             repeat

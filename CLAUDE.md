@@ -79,7 +79,9 @@ Son nombres internos del código.
 - **Datos bancarios sensibles**: sólo con `KFA BANK SENSITIVE` o con una solicitud de cambio aprobada. En la bitácora
   van sólo los últimos 4 dígitos.
 - **Bitácora** `KFA Audit Entry`: sólo inserción, encadenada por SHA-256. Las tareas del agente no se borran.
-- **Privacidad (Suscripción)**: el servicio no guarda PDF, XML, e.Firma ni movimientos; sólo mide uso por tenant.
+- **Privacidad (Suscripción)**: el servicio no guarda PDF, XML, e.Firma ni movimientos; sólo mide uso por tenant. Única
+  excepción, si la empresa la activa: el buzón de facturas@ guarda los adjuntos cifrados (AES-256-GCM) hasta que Business
+  Central los recoge, 7 días como máximo.
   Los registros nunca incluyen contenido del documento.
 - **DeepSeek**: KOSMOS **no lo recomienda** (guarda y procesa en servidores en China). Su uso es a discreción y bajo
   responsabilidad del cliente en todo momento.

@@ -16,7 +16,8 @@ flowchart TB
   end
   subgraph GO["Servicio KOSMOS en Go"]
     direction LR
-    NOGUARDA["No guarda documentos"]
+    NOGUARDA["Lee PDF y fotos<br/>sin guardarlos"]
+    BUZ["Buzón facturas@<br/>cifrado · 7 días máx."]
     LIC["Licencias y corte"]
     IAS["IA administrada"]
     APR["Relevo de aprobaciones"]
@@ -26,12 +27,15 @@ flowchart TB
   IA["IA · Suscripción: Claude administrado por KOSMOS<br/>Licencia empresarial: Claude, OpenAI, Azure OpenAI, Gemini, Grok, Mistral, DeepSeek, local u otra"]
   CAN["Canales: correo · WhatsApp · Telegram · Slack · Google Chat · Teams · portal"]
   SAT["SAT · descarga masiva de CFDI · siguiente fase"]
+  MAIL["Correo de la empresa<br/>facturas@ reenvía al buzón KOSMOS"]
   OTROS -- "API v1.0 · permiso KFA INTEGRATION" --> EXT
   EXT -- "HTTPS + licencia" --> GO
   IAS --> IA
   APR --> CAN
   EXT -. "Licencia empresarial: directo" .-> IA
   EXT -.-> SAT
+  MAIL -- "webhook de correo entrante" --> BUZ
+  COLA -- "recoge cada 10 min" --> BUZ
   classDef pend stroke:#f5b942,stroke-dasharray:6 4,color:#ffe9b8;
   classDef otro stroke:#a78bfa,color:#ddd6fe;
   class SAT pend;
