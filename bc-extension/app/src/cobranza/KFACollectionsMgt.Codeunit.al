@@ -419,16 +419,18 @@ codeunit 50530 "KFA Collections Mgt"
             SalesInvoiceHeader."Signed Document XML".CreateInStream(InStr);
             EmailMessage.AddAttachment(CopyStr(SalesInvoiceHeader."No." + '.xml', 1, 250), 'application/xml', InStr);
         end;
-        if TryAttachPdf(EmailMessage, SalesInvoiceHeader) then;
+        AttachPdf(EmailMessage, SalesInvoiceHeader);
     end;
 
-    [TryFunction]
-    local procedure TryAttachPdf(var EmailMessage: Codeunit "Email Message"; SalesInvoiceHeader: Record "Sales Invoice Header")
+    local procedure AttachPdf(var EmailMessage: Codeunit "Email Message"; SalesInvoiceHeader: Record "Sales Invoice Header")
     var
         ReportSelections: Record "Report Selections";
         TempBlob: Codeunit "Temp Blob";
         InStr: InStream;
     begin
+        ReportSelections.SetRange(Usage, ReportSelections.Usage::"S.Invoice");
+        if ReportSelections.IsEmpty() then
+            exit;
         SalesInvoiceHeader.SetRecFilter();
         ReportSelections.GetPdfReportForCust(TempBlob, Enum::"Report Selection Usage"::"S.Invoice", SalesInvoiceHeader, SalesInvoiceHeader."Bill-to Customer No.");
         if not TempBlob.HasValue() then
@@ -535,6 +537,14 @@ codeunit 50530 "KFA Collections Mgt"
         VendorComplement.Insert(true);
     end;
 
+    /// <summary>Nunca se le ha pedido, o ya pasaron los días desde la última vez. AL evalúa los dos lados de un «or».</summary>
+    local procedure AskAgain(VendorComplement: Record "KFA Vendor Complement"; AskDays: Integer): Boolean
+    begin
+        if VendorComplement."Last Requested At" = 0DT then
+            exit(true);
+        exit(DT2Date(VendorComplement."Last Requested At") + AskDays <= WorkDate());
+    end;
+
     local procedure AskVendors(AskDays: Integer)
     var
         VendorComplement: Record "KFA Vendor Complement";
@@ -545,7 +555,7 @@ codeunit 50530 "KFA Collections Mgt"
         if VendorComplement.FindSet() then
             repeat
                 if not OpenTaskExists(Source(VendorComplementTok, VendorComplement."Entry No."), AgentTask) then
-                    if (VendorComplement."Last Requested At" = 0DT) or (DT2Date(VendorComplement."Last Requested At") + AskDays <= WorkDate()) then
+                    if AskAgain(VendorComplement, AskDays) then
                         CreateVendorAskTask(VendorComplement);
             until VendorComplement.Next() = 0;
     end;
@@ -682,6 +692,32 @@ codeunit 50530 "KFA Collections Mgt"
     local procedure RegisterVendorComplement(Document: XmlDocument): Integer
     var
         VendorComplement: Record "KFA Vendor Complement";
+        Uuid: Text;
+        ErrorText: Text;
+    begin
+        if not MatchVendorComplement(Document, VendorComplement, Uuid, ErrorText) then
+            Error(ErrorText);
+        MarkReceived(VendorComplement, Uuid);
+        exit(VendorComplement."Entry No.");
+    end;
+
+    /// <summary>
+    /// Para el buzón único: busca a qué pago corresponde el complemento sin escribir nada. Si no se puede, devuelve false
+    /// con el motivo. Con el renglón y el UUID se llama a MarkReceived.
+    /// </summary>
+    procedure MatchVendorComplementStream(XmlStream: InStream; var VendorComplement: Record "KFA Vendor Complement"; var Uuid: Text; var ErrorText: Text): Boolean
+    var
+        Document: XmlDocument;
+    begin
+        if not XmlDocument.ReadFrom(XmlStream, Document) then begin
+            ErrorText := InvalidXmlErr;
+            exit(false);
+        end;
+        exit(MatchVendorComplement(Document, VendorComplement, Uuid, ErrorText));
+    end;
+
+    local procedure MatchVendorComplement(Document: XmlDocument; var VendorComplement: Record "KFA Vendor Complement"; var Uuid: Text; var ErrorText: Text): Boolean
+    var
         Vendor: Record Vendor;
         Payments: XmlNodeList;
         PaymentNode: XmlNode;
@@ -689,32 +725,44 @@ codeunit 50530 "KFA Collections Mgt"
         IssuerRfc: Text;
         ReceiverRfc: Text;
         CompanyRfcValue: Text;
-        Uuid: Text;
         AmountText: Text;
         PaymentAmount: Decimal;
         Total: Decimal;
     begin
+        ErrorText := '';
         DocumentType := AttributeOf(Document, 'Comprobante', 'TipoDeComprobante');
         if DocumentType = '' then
-            Error(InvalidXmlErr);
-        if UpperCase(DocumentType) <> 'P' then
-            Error(NotComplementErr, DocumentType);
+            ErrorText := InvalidXmlErr
+        else
+            if UpperCase(DocumentType) <> 'P' then
+                ErrorText := StrSubstNo(NotComplementErr, DocumentType);
+        if ErrorText <> '' then
+            exit(false);
         IssuerRfc := UpperCase(AttributeOf(Document, 'Emisor', 'Rfc'));
         ReceiverRfc := UpperCase(AttributeOf(Document, 'Receptor', 'Rfc'));
         Uuid := UpperCase(AttributeOf(Document, 'TimbreFiscalDigital', 'UUID'));
-        if Uuid = '' then
-            Error(MissingUuidErr);
+        if Uuid = '' then begin
+            ErrorText := MissingUuidErr;
+            exit(false);
+        end;
         CompanyRfcValue := CompanyRfc();
-        if (CompanyRfcValue <> '') and (ReceiverRfc <> '') and (ReceiverRfc <> CompanyRfcValue) then
-            Error(OtherCompanyErr, ReceiverRfc, CompanyRfcValue);
+        if (CompanyRfcValue <> '') and (ReceiverRfc <> '') and (ReceiverRfc <> CompanyRfcValue) then begin
+            ErrorText := StrSubstNo(OtherCompanyErr, ReceiverRfc, CompanyRfcValue);
+            exit(false);
+        end;
 
+        VendorComplement.Reset();
         VendorComplement.SetRange("Received UUID", CopyStr(Uuid, 1, MaxStrLen(VendorComplement."Received UUID")));
-        if VendorComplement.FindFirst() then
-            Error(AlreadyRegisteredErr, Uuid, VendorComplement."Payment Document No.");
+        if VendorComplement.FindFirst() then begin
+            ErrorText := StrSubstNo(AlreadyRegisteredErr, Uuid, VendorComplement."Payment Document No.");
+            exit(false);
+        end;
         VendorComplement.Reset();
 
-        if not FindVendorByRfc(IssuerRfc, Vendor) then
-            Error(UnknownVendorErr, IssuerRfc);
+        if not FindVendorByRfc(IssuerRfc, Vendor) then begin
+            ErrorText := StrSubstNo(UnknownVendorErr, IssuerRfc);
+            exit(false);
+        end;
         if Document.SelectNodes('//*[local-name()=''Pago'']', Payments) then
             foreach PaymentNode in Payments do begin
                 AmountText := NodeAttribute(PaymentNode, 'Monto');
@@ -726,10 +774,11 @@ codeunit 50530 "KFA Collections Mgt"
         VendorComplement.SetRange("Vendor No.", Vendor."No.");
         VendorComplement.SetFilter(Status, '%1|%2', VendorComplement.Status::Pending, VendorComplement.Status::Requested);
         VendorComplement.SetRange(Amount, Total - 0.01, Total + 0.01);
-        if not VendorComplement.FindFirst() then
-            Error(NoPendingPaymentErr, Vendor."No.", Money(Total));
-        MarkReceived(VendorComplement, Uuid);
-        exit(VendorComplement."Entry No.");
+        if not VendorComplement.FindFirst() then begin
+            ErrorText := StrSubstNo(NoPendingPaymentErr, Vendor."No.", Money(Total));
+            exit(false);
+        end;
+        exit(true);
     end;
 
     /// <summary>Una persona deja constancia de que el complemento llegó (por ejemplo, lo recibió por otro medio).</summary>
@@ -773,7 +822,8 @@ codeunit 50530 "KFA Collections Mgt"
         exit('');
     end;
 
-    local procedure FindVendorByRfc(Rfc: Text; var Vendor: Record Vendor): Boolean
+    /// <summary>Proveedor por su RFC (campo RFC de México y, si no, el RFC/NIF).</summary>
+    procedure FindVendorByRfc(Rfc: Text; var Vendor: Record Vendor): Boolean
     begin
         if Rfc = '' then
             exit(false);
@@ -817,20 +867,19 @@ codeunit 50530 "KFA Collections Mgt"
             AgentMgt.SendToPerson(AgentTask, NoEmailAccountTok);
             exit;
         end;
-        if not TryExecute(AgentTask) then begin
+        // El envío corre aparte: si falla, sólo se deshace ese envío y la tarea regresa a una persona con el motivo.
+        Commit();
+        if not Codeunit.Run(Codeunit::"KFA Collections Send", AgentTask) then begin
+            AgentTask.Get(AgentTask."Entry No.");
             AgentMgt.SendToPerson(AgentTask, StrSubstNo(SendFailedTok, GetLastErrorText()));
             exit;
         end;
+        AgentTask.Get(AgentTask."Entry No.");
         AgentMgt.MarkDoneAutomatically(AgentTask, AgentTask."Result Reference");
     end;
 
-    [TryFunction]
-    local procedure TryExecute(var AgentTask: Record "KFA Agent Task")
-    begin
-        Execute(AgentTask);
-    end;
-
-    local procedure Execute(var AgentTask: Record "KFA Agent Task"): Boolean
+    /// <summary>Ejecuta lo que propone la tarea (timbrar, mandar el recordatorio o pedir el complemento). False si no es de cobranza.</summary>
+    procedure Execute(var AgentTask: Record "KFA Agent Task"): Boolean
     var
         EntryNo: Integer;
     begin
@@ -972,7 +1021,7 @@ codeunit 50530 "KFA Collections Mgt"
             exit(List);
         if List = '' then
             exit(Item);
-        if (SeparatorTok + List + SeparatorTok).Contains(SeparatorTok + Item + SeparatorTok) then
+        if StrPos(SeparatorTok + List + SeparatorTok, SeparatorTok + Item + SeparatorTok) > 0 then
             exit(List);
         exit(List + SeparatorTok + Item);
     end;

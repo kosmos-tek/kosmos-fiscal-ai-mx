@@ -75,6 +75,8 @@ EJEMPLOS = {
     "cobranza a clientes atrasados": "KFA-SOON-AR",
     "¿cuándo vence el complemento de pago?": "KFA-SOON-AR",
     "el proveedor no manda su complemento": "KFA-SOON-VENDOR-REP",
+    "llegó una factura de proveedor por correo": "KFA-SOON-MAILBOX",
+    "capturar facturas de proveedores con la recepción": "KFA-SOON-AP",
     "pedido de venta por whatsapp": "KFA-SOON-ORDERS",
     "alta de proveedores con constancia de situación fiscal": "KFA-SOON-VENDOR-ONBOARD",
     "vencimientos de contratos y seguros": "KFA-SOON-ADMIN",

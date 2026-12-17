@@ -269,6 +269,14 @@ page 50500 "KFA Setup"
                     ToolTip = 'Si un proveedor tiene un complemento de pago pendiente desde hace más de estos días, Business Central no deja registrar otro pago a ese proveedor hasta recibirlo. Aplica a quien tiene un permiso de KOSMOS Fiscal AI (asigna KFA VIEW a quien registra pagos). 0 = no se detienen pagos.';
                 }
             }
+            group(Payables)
+            {
+                Caption = 'Cuentas por pagar y buzón único';
+                field(APAmountTolerance; Rec."AP Amount Tolerance")
+                {
+                    ToolTip = 'Diferencia máxima entre el subtotal de la factura del proveedor y lo recibido y no facturado para considerar que cuadran. Arriba de esto, el asistente redacta el correo de la diferencia.';
+                }
+            }
             group(AgentGroup)
             {
                 Caption = 'Asistente y aprobaciones';
@@ -459,6 +467,13 @@ page 50500 "KFA Setup"
                 ToolTip = 'Por dónde le llega a cada aprobador la solicitud: correo, WhatsApp, Telegram, Slack, Google Chat, Teams o portal.';
                 Image = ContactPerson;
                 RunObject = page "KFA Approver Contacts";
+            }
+            action(Mailbox)
+            {
+                Caption = 'Buzón único';
+                ToolTip = 'Todo lo que llega a facturas@: facturas, notas de crédito y complementos de proveedores, y lo que se archivó.';
+                Image = Import;
+                RunObject = page "KFA Mailbox";
             }
             action(VendorComplements)
             {

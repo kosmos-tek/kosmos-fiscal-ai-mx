@@ -13,7 +13,7 @@ codeunit 50527 "KFA Assistant Bridge"
     SingleInstance = false;
 
     var
-        KnowledgeVersionTok: Label '+KFA-5', Locked = true;
+        KnowledgeVersionTok: Label '+KFA-6', Locked = true;
         SoonTxt: Label 'Está en el plan de KOSMOS Fiscal AI MX y todavía no está disponible; no tiene fecha comprometida. Cuando llegue, este tema te llevará a su pantalla.';
         EnterpriseTok: Label 'EMPRESARIAL', Locked = true;
         TermsActionTok: Label 'KFA-TERMS', Locked = true;
@@ -83,6 +83,16 @@ codeunit 50527 "KFA Assistant Bridge"
             'Cada pago a facturas a crédito (PPD) de un proveedor espera su complemento de pago. Si no llega en los días configurados, el asistente prepara el correo para pedirlo. Al subir el XML se encuentra el pago por el RFC y el importe. Si la empresa lo activa, Business Central no deja registrar otro pago a ese proveedor mientras tenga complementos atrasados.',
             'Abre Complementos de pago de proveedores|Revisa los pendientes y los pedidos|Sube el XML que mandó el proveedor o márcalo como recibido con su UUID|Para detener pagos, captura los días en Configuración de KOSMOS Fiscal AI',
             Page::"KFA Vendor Complements", 0, '', '', 'KFA-SOON-AR,KFA-INBOX');
+        Knowledge.AddTopic('KFA-SOON-AP', Cat::Process, 'Cuentas por pagar sin captura',
+            'cuentas por pagar,factura de proveedor,facturas de proveedores,capturar facturas,captura de facturas,empatar orden de compra,recepcion,diferencia con el proveedor,accounts payable,vendor invoice',
+            'El asistente lee el XML de la factura del proveedor, lo encuentra por su RFC y empata el subtotal con lo recibido y no facturado (prefiere la recepción u orden que el XML menciona). Al confirmar deja la factura de compra lista con las líneas de la recepción, el folio y el UUID; nunca la registra. Si no cuadra, redacta el correo para el proveedor. Si el proveedor no existe o falta la recepción, te lo dice en la bandeja.',
+            'Abre Bandeja KOSMOS AI|Revisa la factura propuesta y con qué recepción se empató|Confírmala para dejar la factura de compra lista|Si no cuadra, manda al proveedor el correo de la razón|Revisa y registra la factura de compra',
+            Page::"KFA Agent Tasks", 0, '', '', 'KFA-SOON-MAILBOX,KFA-SOON-VENDOR-REP,KFA-INBOX');
+        Knowledge.AddTopic('KFA-SOON-MAILBOX', Cat::Process, 'Buzón único de facturas',
+            'buzon,buzon unico,facturas por correo,factura por correo,llego por correo,por correo,correo de facturas,facturas@,llego una factura,xml por correo,pdf sin xml,mailbox',
+            'Todo lo que llega a facturas@ (por el servicio KOSMOS o Power Automate) o se sube a mano se clasifica: las facturas y notas de crédito de proveedores van a cuentas por pagar, los complementos de pago a Complementos de pago de proveedores, y lo que no es de la empresa, la nómina y lo que emitió la propia empresa se archiva sin ruido. Los duplicados se marcan y un PDF sin XML se señala para pedirlo.',
+            'Abre Buzón único|Revisa lo que necesita tu atención|Usa Procesar de nuevo después de dar de alta al proveedor o registrar la recepción|Sube un XML o PDF a mano si llegó por otro medio',
+            Page::"KFA Mailbox", 0, '', '', 'KFA-SOON-AP,KFA-SOON-VENDOR-REP');
         Knowledge.AddTopic('KFA-ERR-NOTTIE', Cat::"Common Error", 'El estado de cuenta no cuadra',
             'estado de cuenta no cuadra,no cuadra,saldos no cuadran,diferencia de saldos,lectura dudosa,calificacion baja,quality,balances do not tie',
             'Si saldo inicial + abonos - cargos no da el saldo final, o la calificación de la lectura es baja, el estado queda «Por revisar» y no se concilia. Compara contra el PDF: suele faltar una página, un renglón partido o un cargo de comisión.',
@@ -148,18 +158,12 @@ codeunit 50527 "KFA Assistant Bridge"
         Soon('KFA-SOON-CFDI', 'Auditoría de CFDI contra Business Central',
             'auditoria de cfdi,cfdi,xml del sat,descarga masiva,e.firma,efirma,69-b,69b,lista negra del sat,facturas del sat,cfdi audit',
             'Planeado: descargar tus CFDI del SAT con la e.Firma y cruzarlos contra Business Central (ingresos, egresos, pagos y nómina), con IVA, IEPS, retenciones, duplicados, complementos faltantes y proveedores en el 69-B.');
-        Soon('KFA-SOON-AP', 'Cuentas por pagar sin captura',
-            'cuentas por pagar,factura de proveedor,facturas de proveedores,capturar facturas,empatar orden de compra,accounts payable,vendor invoice',
-            'Planeado: leer el XML y el PDF de las facturas que llegan por correo, empatarlas con la orden de compra y la recepción, dejarlas listas para registrar y redactar el correo cuando hay diferencias.');
         Soon('KFA-SOON-EXPENSES', 'Gastos y reembolsos de empleados',
             'hacer un reembolso,pedir un reembolso,comprobar gastos,comprobacion de gastos,gastos de viaje,viaticos,tickets,hoja de gastos,expense report',
             'Planeado: separar hojas con varios tickets, leerlos, facturarlos, armar la hoja del empleado con presupuesto y topes, hacer el asiento y pagar con la quincena.');
         Soon('KFA-SOON-TAX', 'KOSMOS Impuestos: hoja de ayuda',
             'impuestos,isr,diot,declaracion mensual,contabilidad electronica,hoja de ayuda,pago provisional,taxes',
             'Planeado: enviar pólizas y CFDI a KOSMOS Impuestos para preparar ISR, IVA, DIOT y contabilidad electrónica.');
-        Soon('KFA-SOON-MAILBOX', 'Buzón único de facturas',
-            'buzon,buzon unico,facturas por correo,correo de facturas,mailbox',
-            'Planeado: un correo de facturas que clasifica todo lo que llega y lo manda a su módulo, sin ruido.');
         Soon('KFA-SOON-RULES', 'Reglas escritas en español',
             'reglas en espanol,escribir una regla,regla en lenguaje natural,natural language rule',
             'Planeado: escribes la regla como se la dirías a tu equipo y la IA la convierte en una regla que puedes revisar antes de activarla.');

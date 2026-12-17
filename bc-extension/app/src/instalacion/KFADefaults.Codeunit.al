@@ -47,7 +47,7 @@ codeunit 50502 "KFA Defaults"
         Setup: Record "KFA Setup";
         Audit: Codeunit "KFA Audit";
     begin
-        CurrentVersion := 4;
+        CurrentVersion := 5;
         ResetAll := ResetValues;
         Setup.GetRecordOnce();
         StoredVersion := Setup."Defaults Version";
@@ -130,6 +130,9 @@ codeunit 50502 "KFA Defaults"
             if Setup."Vendor Complement Ask Days" = 0 then
                 Setup."Vendor Complement Ask Days" := 10;
         end;
+        // Versión 5: cuentas por pagar sin captura.
+        if (StoredVersion < 5) and (Setup."AP Amount Tolerance" = 0) then
+            Setup."AP Amount Tolerance" := 1;
         if not ResetAll then
             exit;
         DefaultSetup.Init();
@@ -145,6 +148,7 @@ codeunit 50502 "KFA Defaults"
         Setup."Overdue Reminder Every (Days)" := DefaultSetup."Overdue Reminder Every (Days)";
         Setup."Vendor Complement Ask Days" := DefaultSetup."Vendor Complement Ask Days";
         Setup."Vendor Complement Block Days" := DefaultSetup."Vendor Complement Block Days";
+        Setup."AP Amount Tolerance" := DefaultSetup."AP Amount Tolerance";
         Setup."Protect Bank Data" := DefaultSetup."Protect Bank Data";
         Setup."Request Timeout (ms)" := DefaultSetup."Request Timeout (ms)";
     end;

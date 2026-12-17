@@ -261,6 +261,13 @@ table 50500 "KFA Setup"
             MinValue = 0;
             MaxValue = 90;
         }
+        field(85; "AP Amount Tolerance"; Decimal)
+        {
+            Caption = 'Tolerancia al empatar facturas de proveedores';
+            AutoFormatType = 1;
+            InitValue = 1;
+            MinValue = 0;
+        }
         field(50; "Defaults Version"; Integer)
         {
             Caption = 'Versión de la configuración inicial';

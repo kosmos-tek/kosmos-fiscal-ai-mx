@@ -385,6 +385,7 @@ codeunit 50607 "KFA Collections Tests"
         DetailedEntry.Amount := Amount;
         DetailedEntry."Amount (LCY)" := Amount;
         DetailedEntry.Insert();
+        MarkLedgerEntryAmount(DetailedEntry);
     end;
 
     /// <summary>Factura a crédito (vence después de registrarse) liquidada por un pago. Devuelve el movimiento del pago.</summary>
@@ -446,6 +447,7 @@ codeunit 50607 "KFA Collections Tests"
         DetailedEntry.Amount := Amount;
         DetailedEntry."Amount (LCY)" := Amount;
         DetailedEntry.Insert();
+        MarkLedgerEntryAmount(DetailedEntry);
     end;
 
     local procedure NewJournalPayment(var TempPayment: Record "Gen. Journal Line" temporary)
@@ -485,5 +487,29 @@ codeunit 50607 "KFA Collections Tests"
     begin
         Task.SetRange("Source Reference", Kind + ' ' + Format(EntryNo, 0, 9));
         exit(Task.Count());
+    end;
+
+    /// <summary>
+    /// Desde BC 22 el importe del movimiento sólo suma los detalles marcados como «Ledger Entry Amount» (lo pone el
+    /// registro). El campo no existe en BC 21, así que se pone por nombre.
+    /// </summary>
+    local procedure MarkLedgerEntryAmount(DetailedEntry: Variant)
+    var
+        DetailRef: RecordRef;
+        EntryTypeRef: FieldRef;
+        FieldIndex: Integer;
+    begin
+        DetailRef.GetTable(DetailedEntry);
+        DetailRef.Find();
+        for FieldIndex := 1 to DetailRef.FieldCount() do
+            if DetailRef.FieldIndex(FieldIndex).Name() = 'Entry Type' then
+                EntryTypeRef := DetailRef.FieldIndex(FieldIndex);
+        if Format(EntryTypeRef.Value()) = Format(Enum::"Detailed CV Ledger Entry Type"::Application) then
+            exit;
+        for FieldIndex := 1 to DetailRef.FieldCount() do
+            if DetailRef.FieldIndex(FieldIndex).Name() = 'Ledger Entry Amount' then begin
+                DetailRef.FieldIndex(FieldIndex).Value := true;
+                DetailRef.Modify();
+            end;
     end;
 }
