@@ -1,0 +1,110 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<assemblies>
+  <assembly name="50600 KFA Posting Guard Tests" test-framework="PS Test Runner" run-date="2026-12-17" run-time="18:40:46" total="8" passed="8" failed="0" skipped="0" time="0.729">
+    <collection name="KFA Posting Guard Tests" total="8" passed="8" failed="0" skipped="0" time="0.729">
+      <test name="KFA Posting Guard Tests:BalancedEntryMatchingSourcePasses" method="BalancedEntryMatchingSourcePasses" time="0.576" result="Pass" />
+      <test name="KFA Posting Guard Tests:UnbalancedEntryIsRejected" method="UnbalancedEntryIsRejected" time="0.04" result="Pass" />
+      <test name="KFA Posting Guard Tests:TotalDifferentFromSourceIsRejected" method="TotalDifferentFromSourceIsRejected" time="0.017" result="Pass" />
+      <test name="KFA Posting Guard Tests:ProtectedAccountIsRejected" method="ProtectedAccountIsRejected" time="0.02" result="Pass" />
+      <test name="KFA Posting Guard Tests:BlockedAndHeadingAccountsAreRejected" method="BlockedAndHeadingAccountsAreRejected" time="0.026" result="Pass" />
+      <test name="KFA Posting Guard Tests:AccountUnusedForAYearNeedsAPerson" method="AccountUnusedForAYearNeedsAPerson" time="0.017" result="Pass" />
+      <test name="KFA Posting Guard Tests:OtherAccountTypesAreRejected" method="OtherAccountTypesAreRejected" time="0.017" result="Pass" />
+      <test name="KFA Posting Guard Tests:EmptyProposalIsRejected" method="EmptyProposalIsRejected" time="0.016" result="Pass" />
+    </collection>
+  </assembly>
+  <assembly name="50601 KFA Autonomy Tests" test-framework="PS Test Runner" run-date="2026-12-17" run-time="18:40:48" total="7" passed="7" failed="0" skipped="0" time="0.184">
+    <collection name="KFA Autonomy Tests" total="7" passed="7" failed="0" skipped="0" time="0.184">
+      <test name="KFA Autonomy Tests:EveryProcessStartsLearning" method="EveryProcessStartsLearning" time="0.02" result="Pass" />
+      <test name="KFA Autonomy Tests:StreakEarnsAutonomy" method="StreakEarnsAutonomy" time="0.043" result="Pass" />
+      <test name="KFA Autonomy Tests:CorrectionTakesAutonomyAway" method="CorrectionTakesAutonomyAway" time="0.023" result="Pass" />
+      <test name="KFA Autonomy Tests:SensitiveProcessesNeverGraduateAlone" method="SensitiveProcessesNeverGraduateAlone" time="0.03" result="Pass" />
+      <test name="KFA Autonomy Tests:AmountAboveLimitNeedsAPerson" method="AmountAboveLimitNeedsAPerson" time="0.034" result="Pass" />
+      <test name="KFA Autonomy Tests:LowConfidenceNeedsAPerson" method="LowConfidenceNeedsAPerson" time="0.017" result="Pass" />
+      <test name="KFA Autonomy Tests:ChangingTheAIStartsLearningAgain" method="ChangingTheAIStartsLearningAgain" time="0.017" result="Pass" />
+    </collection>
+  </assembly>
+  <assembly name="50602 KFA Assistant Task Tests" test-framework="PS Test Runner" run-date="2026-12-17" run-time="18:40:48" total="8" passed="8" failed="0" skipped="0" time="0.242">
+    <collection name="KFA Assistant Task Tests" total="8" passed="8" failed="0" skipped="0" time="0.242">
+      <test name="KFA Assistant Task Tests:GuardProblemsGoToAPersonAndAreNotReady" method="GuardProblemsGoToAPersonAndAreNotReady" time="0.05" result="Pass" />
+      <test name="KFA Assistant Task Tests:LearningTasksAreReadyToConfirm" method="LearningTasksAreReadyToConfirm" time="0.01" result="Pass" />
+      <test name="KFA Assistant Task Tests:AIDoubtIsNotReadyToConfirm" method="AIDoubtIsNotReadyToConfirm" time="0.01" result="Pass" />
+      <test name="KFA Assistant Task Tests:BulkConfirmOnlyConfirmsReadyTasks" method="BulkConfirmOnlyConfirmsReadyTasks" time="0.076" result="Pass" />
+      <test name="KFA Assistant Task Tests:CorrectingOrRejectingRequiresAReason" method="CorrectingOrRejectingRequiresAReason" time="0.03" result="Pass" />
+      <test name="KFA Assistant Task Tests:TasksCannotBeDeleted" method="TasksCannotBeDeleted" time="0.013" result="Pass" />
+      <test name="KFA Assistant Task Tests:WrongSampleRevertsAndDemotes" method="WrongSampleRevertsAndDemotes" time="0.04" result="Pass" />
+      <test name="KFA Assistant Task Tests:AuditChainStaysIntact" method="AuditChainStaysIntact" time="0.013" result="Pass" />
+    </collection>
+  </assembly>
+  <assembly name="50603 KFA Terms Tests" test-framework="PS Test Runner" run-date="2026-12-17" run-time="18:40:49" total="5" passed="5" failed="0" skipped="0" time="1.278">
+    <collection name="KFA Terms Tests" total="5" passed="5" failed="0" skipped="0" time="1.278">
+      <test name="KFA Terms Tests:TermsTextIsCompleteAndWarnsAboutDeepSeek" method="TermsTextIsCompleteAndWarnsAboutDeepSeek" time="0.013" result="Pass" />
+      <test name="KFA Terms Tests:DecliningTheTermsStopsEverything" method="DecliningTheTermsStopsEverything" time="1.12" result="Pass" />
+      <test name="KFA Terms Tests:AcceptingInTheDialogRecordsTheEvidence" method="AcceptingInTheDialogRecordsTheEvidence" time="0.104" result="Pass" />
+      <test name="KFA Terms Tests:AcceptanceIsRecordedAsEvidence" method="AcceptanceIsRecordedAsEvidence" time="0.017" result="Pass" />
+      <test name="KFA Terms Tests:EvidenceCannotBeChangedOrDeleted" method="EvidenceCannotBeChangedOrDeleted" time="0.024" result="Pass" />
+    </collection>
+  </assembly>
+  <assembly name="50604 KFA Kosmo Tests" test-framework="PS Test Runner" run-date="2026-12-17" run-time="18:40:50" total="8" passed="8" failed="0" skipped="0" time="0.245">
+    <collection name="KFA Kosmo Tests" total="8" passed="8" failed="0" skipped="0" time="0.245">
+      <test name="KFA Kosmo Tests:FiscalAITopicsAreRegisteredWithTheirVersion" method="FiscalAITopicsAreRegisteredWithTheirVersion" time="0.084" result="Pass" />
+      <test name="KFA Kosmo Tests:HowToQuestionFindsTheFiscalAITopic" method="HowToQuestionFindsTheFiscalAITopic" time="0.054" result="Pass" />
+      <test name="KFA Kosmo Tests:BulkConfirmQuestionFindsItsTopic" method="BulkConfirmQuestionFindsItsTopic" time="0.013" result="Pass" />
+      <test name="KFA Kosmo Tests:DataQuestionAnswersWithRealCounts" method="DataQuestionAnswersWithRealCounts" time="0.044" result="Pass" />
+      <test name="KFA Kosmo Tests:TopicsListIncludesFiscalAI" method="TopicsListIncludesFiscalAI" time="0.017" result="Pass" />
+      <test name="KFA Kosmo Tests:ComingSoonModulesSayTheyAreNotAvailable" method="ComingSoonModulesSayTheyAreNotAvailable" time="0.02" result="Pass" />
+      <test name="KFA Kosmo Tests:SuggestionsAreTheOnesOfFiscalAI" method="SuggestionsAreTheOnesOfFiscalAI" time="0.007" result="Pass" />
+      <test name="KFA Kosmo Tests:AssistantUsesTheFiscalAIByDefault" method="AssistantUsesTheFiscalAIByDefault" time="0.006" result="Pass" />
+    </collection>
+  </assembly>
+  <assembly name="50605 KFA Bank Task Tests" test-framework="PS Test Runner" run-date="2026-12-17" run-time="18:40:51" total="7" passed="7" failed="0" skipped="0" time="2.342">
+    <collection name="KFA Bank Task Tests" total="7" passed="7" failed="0" skipped="0" time="2.342">
+      <test name="KFA Bank Task Tests:LearningProcessSendsTheMatchToTheInbox" method="LearningProcessSendsTheMatchToTheInbox" time="0.823" result="Pass" />
+      <test name="KFA Bank Task Tests:EarnedAutonomyAppliesAloneAndLeavesEvidence" method="EarnedAutonomyAppliesAloneAndLeavesEvidence" time="0.046" result="Pass" />
+      <test name="KFA Bank Task Tests:WrongSampleUndoesTheAutomaticMatch" method="WrongSampleUndoesTheAutomaticMatch" time="0.113" result="Pass" />
+      <test name="KFA Bank Task Tests:AcceptingInTheReviewQueueClosesTheTask" method="AcceptingInTheReviewQueueClosesTheTask" time="0.053" result="Pass" />
+      <test name="KFA Bank Task Tests:ChoosingAnotherMovementCountsAsACorrection" method="ChoosingAnotherMovementCountsAsACorrection" time="0.057" result="Pass" />
+      <test name="KFA Bank Task Tests:IgnoringTheLineRejectsTheProposal" method="IgnoringTheLineRejectsTheProposal" time="0.05" result="Pass" />
+      <test name="KFA Bank Task Tests:GuardStopsFeesOnProtectedAccountsUntilAPersonConfirms" method="GuardStopsFeesOnProtectedAccountsUntilAPersonConfirms" time="1.2" result="Pass" />
+    </collection>
+  </assembly>
+  <assembly name="50606 KFA Unrecorded Tests" test-framework="PS Test Runner" run-date="2026-12-17" run-time="18:40:53" total="7" passed="7" failed="0" skipped="0" time="1.633">
+    <collection name="KFA Unrecorded Tests" total="7" passed="7" failed="0" skipped="0" time="1.633">
+      <test name="KFA Unrecorded Tests:DepositWithoutCaptureProposesTheCustomerPayment" method="DepositWithoutCaptureProposesTheCustomerPayment" time="0.727" result="Pass" />
+      <test name="KFA Unrecorded Tests:ChargeWithoutCaptureProposesTheVendorPayment" method="ChargeWithoutCaptureProposesTheVendorPayment" time="0.233" result="Pass" />
+      <test name="KFA Unrecorded Tests:EarnedAutonomyLeavesThePaymentInTheJournalButNeverPosts" method="EarnedAutonomyLeavesThePaymentInTheJournalButNeverPosts" time="0.35" result="Pass" />
+      <test name="KFA Unrecorded Tests:SmallDifferenceIsAdjustedAndBothMovementsAreReconciled" method="SmallDifferenceIsAdjustedAndBothMovementsAreReconciled" time="0.093" result="Pass" />
+      <test name="KFA Unrecorded Tests:AmbiguousDepositAsksWhoAndLearnsFromTheInstruction" method="AmbiguousDepositAsksWhoAndLearnsFromTheInstruction" time="0.143" result="Pass" />
+      <test name="KFA Unrecorded Tests:UnknownMovementGoesToTheInboxWithTheReason" method="UnknownMovementGoesToTheInboxWithTheReason" time="0.047" result="Pass" />
+      <test name="KFA Unrecorded Tests:BlockedVendorForPaymentsIsStoppedByTheGuard" method="BlockedVendorForPaymentsIsStoppedByTheGuard" time="0.04" result="Pass" />
+    </collection>
+  </assembly>
+  <assembly name="50607 KFA Collections Tests" test-framework="PS Test Runner" run-date="2026-12-17" run-time="18:40:55" total="7" passed="7" failed="0" skipped="0" time="0.911">
+    <collection name="KFA Collections Tests" total="7" passed="7" failed="0" skipped="0" time="0.911">
+      <test name="KFA Collections Tests:PpdCollectionGoesToTheInboxWithTheSatDeadlineAndClosesWhenStamped" method="PpdCollectionGoesToTheInboxWithTheSatDeadlineAndClosesWhenStamped" time="0.313" result="Pass" />
+      <test name="KFA Collections Tests:PueCollectionNeedsNoComplement" method="PueCollectionNeedsNoComplement" time="0.036" result="Pass" />
+      <test name="KFA Collections Tests:OverdueInvoiceGetsOneReminderWithTheDraftAndClosesWhenPaid" method="OverdueInvoiceGetsOneReminderWithTheDraftAndClosesWhenPaid" time="0.193" result="Pass" />
+      <test name="KFA Collections Tests:LateCustomerIsRemindedBeforeTheDueDate" method="LateCustomerIsRemindedBeforeTheDueDate" time="0.076" result="Pass" />
+      <test name="KFA Collections Tests:CustomerWithoutEmailIsAskedInTheInbox" method="CustomerWithoutEmailIsAskedInTheInbox" time="0.043" result="Pass" />
+      <test name="KFA Collections Tests:VendorPpdPaymentWaitsForItsComplementAndCanStopTheNextPayment" method="VendorPpdPaymentWaitsForItsComplementAndCanStopTheNextPayment" time="0.14" result="Pass" />
+      <test name="KFA Collections Tests:ComplementXmlMarksItReceivedAndReleasesTheVendor" method="ComplementXmlMarksItReceivedAndReleasesTheVendor" time="0.11" result="Pass" />
+    </collection>
+  </assembly>
+  <assembly name="50608 KFA Payables Tests" test-framework="PS Test Runner" run-date="2026-12-17" run-time="18:40:57" total="5" passed="5" failed="0" skipped="0" time="9.718">
+    <collection name="KFA Payables Tests" total="5" passed="5" failed="0" skipped="0" time="9.718">
+      <test name="KFA Payables Tests:VendorInvoiceMatchesTheReceiptAndLeavesThePurchaseInvoiceReady" method="VendorInvoiceMatchesTheReceiptAndLeavesThePurchaseInvoiceReady" time="9.257" result="Pass" />
+      <test name="KFA Payables Tests:DifferenceWithTheReceiptDraftsTheEmailToTheVendor" method="DifferenceWithTheReceiptDraftsTheEmailToTheVendor" time="0.153" result="Pass" />
+      <test name="KFA Payables Tests:SingleMailboxRoutesEachDocumentAndArchivesTheNoise" method="SingleMailboxRoutesEachDocumentAndArchivesTheNoise" time="0.167" result="Pass" />
+      <test name="KFA Payables Tests:UnknownVendorIsAskedAndLearnsFromTheInstruction" method="UnknownVendorIsAskedAndLearnsFromTheInstruction" time="0.044" result="Pass" />
+      <test name="KFA Payables Tests:VendorCreditMemoLeavesTheCreditMemoReady" method="VendorCreditMemoLeavesTheCreditMemoReady" time="0.097" result="Pass" />
+    </collection>
+  </assembly>
+  <assembly name="50609 KFA Mailbox AI Tests" test-framework="PS Test Runner" run-date="2026-12-17" run-time="18:41:07" total="5" passed="5" failed="0" skipped="0" time="0.622">
+    <collection name="KFA Mailbox AI Tests" total="5" passed="5" failed="0" skipped="0" time="0.622">
+      <test name="KFA Mailbox AI Tests:PdfInvoiceIsReadWithAIAndTheXmlReplacesIt" method="PdfInvoiceIsReadWithAIAndTheXmlReplacesIt" time="0.153" result="Pass" />
+      <test name="KFA Mailbox AI Tests:WhatIsNotAnInvoiceOrAPaymentIsArchived" method="WhatIsNotAnInvoiceOrAPaymentIsArchived" time="0.023" result="Pass" />
+      <test name="KFA Mailbox AI Tests:CustomerReceiptLeavesThePaymentInTheJournalAppliedToTheInvoice" method="CustomerReceiptLeavesThePaymentInTheJournalAppliedToTheInvoice" time="0.263" result="Pass" />
+      <test name="KFA Mailbox AI Tests:UnknownPayerIsAskedAndLearnsFromTheInstruction" method="UnknownPayerIsAskedAndLearnsFromTheInstruction" time="0.103" result="Pass" />
+      <test name="KFA Mailbox AI Tests:MailFromTheServiceIsStoredOnceWithTheXmlFirst" method="MailFromTheServiceIsStoredOnceWithTheXmlFirst" time="0.08" result="Pass" />
+    </collection>
+  </assembly>
+</assemblies>
