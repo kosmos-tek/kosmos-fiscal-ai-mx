@@ -123,6 +123,11 @@ jobs:
             -extensionId 'b7e1c9a4-2f5d-4c3b-9a8e-1d6f0e4a7c52' -detailed -returnTrueIfAllPassed `
             -XUnitResultFileName $xml
           if (Test-Path $xml) { Copy-Item $xml resultados\pruebas-al.xml }
+          # Cero pruebas no es «todo pasó»: es una corrida que no probó nada.
+          $corridas = 0
+          if (Test-Path $xml) { $corridas = ([xml](Get-Content $xml)).SelectNodes('//test').Count }
+          Write-Host "Pruebas ejecutadas: $corridas"
+          if ($corridas -eq 0) { throw "No se ejecutó ninguna prueba AL." }
           if (-not $ok) { throw "Hay pruebas AL que fallaron. Revisa el detalle arriba o el archivo resultados/pruebas-al.xml." }
 
       - name: Capturas reales del cliente web
