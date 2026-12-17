@@ -538,6 +538,8 @@ c.push(H1("Anexo A. Datos técnicos"),
   tabla(["Ruta", "Uso"], [
     ["POST /v1/estados-cuenta/leer", "Leer un PDF (módulo bancos)"],
     ["POST /v1/conciliacion/sugerir", "Sugerir candidato (módulo bancos)"],
+    ["POST /v1/asistente/preguntar", "Respuesta de Kosmo con IA (sólo conteos agregados, nunca datos de la empresa)"],
+    ["GET /salud", "Salud del servicio"],
     ["GET /v1/uso · GET /v1/licencia", "Consumo y licencia"],
     ["GET /v1/terminos · POST /v1/terminos/aceptar", "Estado y evidencia de aceptación de términos"],
     ["POST /v1/aprobaciones (+ decisiones, confirmar, cancelar)", "Relevo de aprobaciones"],
