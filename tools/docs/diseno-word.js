@@ -371,7 +371,7 @@ c.push(H1("11. Catálogo de módulos"),
     ["0", "Núcleo", "Bandeja de propuestas, candado contable, autonomía, muestreo, bitácora, permisos, términos obligatorios", "Hecho"],
     ["0", "Aprobaciones multicanal", "Correo, WhatsApp, Telegram, Slack, Google Chat, Teams, portal y Business Central", "Hecho"],
     ["0", "Multi-IA y corte por falta de pago", "Proveedores de la sección 10. Suspensión total o por módulo", "Hecho"],
-    ["1", "Estados de cuenta", "Lee PDF de cualquier banco y cuenta, valida saldos y concilia (hecho). Siguiente: propone depósitos sin capturar, qué hacer con las diferencias y los asientos", "Hecho / Fase 2"],
+    ["1", "Estados de cuenta", "Lee PDF de cualquier banco y cuenta, valida saldos y concilia. Lo que el banco tiene y Business Central no: identifica al cliente o proveedor por su factura abierta y propone el cobro o el pago; las diferencias pequeñas, como ajuste. Sólo llega al diario: nunca registra", "Hecho"],
     ["2", "Auditoría de CFDI contra Business Central", "Descarga masiva con e.Firma. Cruza ingresos, egresos, pagos y nómina contra lo registrado: IVA, IEPS, retenciones, duplicados, cancelados, 69-B, complementos faltantes, discrepancia fiscal", "Fase 2"],
     ["3", "Cuentas por pagar sin captura", "Lee XML y PDF del correo, cruza con la orden de compra y la recepción, deja la factura lista y redacta el correo al proveedor si hay diferencias. Bloquea pagos de proveedores en 69-B o sin complemento", "Fase 2"],
     ["4", "Cobranza y complementos de pago", "Predice quién se va a atrasar y manda recordatorios con PDF, XML y estado de cuenta. Lee comprobantes de pago, aplica el cobro y timbra el complemento. Cartera vencida", "Fase 2"],
@@ -469,7 +469,7 @@ c.push(H1("15. Configuración simple por defecto"),
 c.push(H1("16. Hoja de ruta"),
   tabla(["Fase", "Contenido", "Estado"], [
     ["1", "Estados de cuenta, núcleo de propuestas, aprobaciones multicanal, multi-IA, corte por falta de pago, términos obligatorios", "Hecho (falta prueba en Business Central real)"],
-    ["2a", "Estados de cuenta conectados al motor: depósitos sin capturar, diferencias y asientos", "Siguiente"],
+    ["2a", "Estados de cuenta conectados al motor: depósitos sin capturar, diferencias y asientos", "Hecho"],
     ["2b", "Auditoría de CFDI y descarga masiva con e.Firma", "Siguiente"],
     ["2c", "Cobranza y complementos (clientes y proveedores)", "Siguiente"],
     ["2d", "Cuentas por pagar sin captura y buzón único", "Siguiente"],
@@ -558,7 +558,7 @@ c.push(H1("Anexo A. Datos técnicos"),
   P("Prefijo KFA, rango 50500–50599, BC 21 o superior (runtime 10), en línea y on-premises. Versión actual de la extensión: 1.1.0.0. Archivos: `KOSMOS TEK_KOSMOS Fiscal AI MX_Empresarial_<versión>.app` y `…_Suscripcion_<versión>.app`."),
 
   H2("Pruebas AL (app de pruebas)"),
-  P("`bc-extension/test/`: 6 codeunits y 43 pruebas (candado contable, autonomía, Bandeja KOSMOS AI y confirmación en bloque, conciliación conectada a la bandeja, términos y Kosmo). Compilan sin advertencias; se ejecutan en un contenedor de Business Central (CI) o en un sandbox."),
+  P("`bc-extension/test/`: 7 codeunits y 50 pruebas (candado contable, autonomía, Bandeja KOSMOS AI y confirmación en bloque, conciliación conectada a la bandeja, depósitos y cargos sin capturar y diferencias, términos y Kosmo). Compilan sin advertencias; se ejecutan en un contenedor de Business Central (CI) o en un sandbox."),
 );
 
 // Anexo B: maquetas

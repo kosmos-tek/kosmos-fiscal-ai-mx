@@ -7,13 +7,14 @@
 
 ## Hecho y probado
 
-Las pruebas corren dentro de Business Central, en un contenedor de GitHub Actions: **43 de 43 en BC 21.5 y en la
+Las pruebas corren dentro de Business Central, en un contenedor de GitHub Actions: **50 de 50 en BC 21.5 y en la
 última versión**. El servicio Go tiene sus propias pruebas en verde.
 
 | Pieza | Qué hace |
 |---|---|
 | Núcleo del asistente | Bandeja KOSMOS AI (Confirmar, Corregir, Rechazar, confirmar en bloque), autonomía ganada por proceso, muestreo con reversión, candado contable sin IA, bitácora SHA-256 |
 | Estados de cuenta | Lee el PDF de cualquier banco, valida saldos, concilia y manda las dudas a la bandeja; las comisiones pasan por el candado |
+| Depósitos y cargos sin capturar, y diferencias | Lo que el banco tiene y Business Central no: identifica al cliente o proveedor por su factura abierta y propone el cobro o el pago; si BC lo tiene con una diferencia pequeña, propone el ajuste y concilia los dos movimientos juntos. Sólo llega al diario (nunca registra); si no sabe de quién es, pregunta en la bandeja y aprende de la respuesta. **Con esto queda completa la parte de bancos.** |
 | Aprobaciones | Business Central, correo, WhatsApp, Telegram, Slack, Google Chat, Teams y portal; enlace de un solo uso |
 | IA | Suscripción: Claude administrado por KOSMOS. Licencia empresarial: Claude, OpenAI, Azure OpenAI, Gemini, Grok, Mistral, DeepSeek (no recomendado), IA local u otra compatible |
 | Kosmo (asistente en BC) | Temas, respuestas con datos reales, preguntas a la IA con cifras agregadas y 18 temas «Próximamente» |
@@ -22,15 +23,14 @@ Las pruebas corren dentro de Business Central, en un contenedor de GitHub Action
 
 ## Falta programar (en orden)
 
-1. **Depósitos sin capturar y diferencias** del estado de cuenta, como asientos con candado y autonomía.
-2. **Auditoría de CFDI con descarga masiva del SAT** (e.Firma): cruce contra Business Central, 69-B y complementos
+1. **Cobranza y complementos de pago** (clientes y proveedores).
+2. **Cuentas por pagar sin captura y buzón único** (facturas@).
+3. **Auditoría de CFDI con descarga masiva del SAT** (e.Firma): cruce contra Business Central, 69-B y complementos
    faltantes. **La descarga masiva todavía no existe.**
-3. **Cobranza y complementos de pago** (clientes y proveedores).
-4. **Cuentas por pagar sin captura y buzón único** (facturas@).
-5. **Gastos y reembolsos** (módulo 6): hojas con varios tickets, reutilizando la lectura y la autofactura de
+4. **Gastos y reembolsos** (módulo 6): hojas con varios tickets, reutilizando la lectura y la autofactura de
    KOSMOS Gastos-Reembolso.
-6. **Conector con KOSMOS Impuestos** y **reglas en español**.
-7. Después: flujo de efectivo, antifraude, cierre mensual, pedidos por correo o WhatsApp, Asistente de Dirección
+5. **Conector con KOSMOS Impuestos** y **reglas en español**.
+6. Después: flujo de efectivo, antifraude, cierre mensual, pedidos por correo o WhatsApp, Asistente de Dirección
    Financiera (MCP), compras, alta de proveedores y Administración.
 
 ## Diagramas
