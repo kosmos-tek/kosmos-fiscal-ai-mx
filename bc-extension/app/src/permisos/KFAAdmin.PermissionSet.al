@@ -16,6 +16,8 @@ permissionset 50504 "KFA ADMIN"
         tabledata "KFA Account Guard" = RIMD,
         tabledata "KFA Approver Contact" = RIMD,
         tabledata "KFA Remote Approval" = RIM,
+        tabledata "KFA Vendor Complement" = RIMD,
+        codeunit "KFA Collections Mgt" = X,
         tabledata "Job Queue Entry" = RIM,
         codeunit "KFA Autonomy Mgt" = X,
         codeunit "KFA Remote Approval Mgt" = X,

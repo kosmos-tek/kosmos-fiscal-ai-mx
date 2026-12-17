@@ -38,6 +38,7 @@ codeunit 50502 "KFA Defaults"
         EmployeeGuardLbl: Label 'Empleados: se mueve con gastos y reembolsos';
         VatGuardLbl: Label 'IVA: lo calcula la configuración de IVA, no la IA';
         JobDescriptionLbl: Label 'KOSMOS Fiscal AI: aplicar aprobaciones de correo, WhatsApp y otros canales';
+        CollectionsJobLbl: Label 'KOSMOS Fiscal AI: cobranza y complementos de pago';
         AdminRoleTok: Label 'KFA ADMIN', Locked = true;
 
     /// <summary>Carga lo que falte. Con ResetValues = true además devuelve umbrales y modelos a sus valores por defecto.</summary>
@@ -46,7 +47,7 @@ codeunit 50502 "KFA Defaults"
         Setup: Record "KFA Setup";
         Audit: Codeunit "KFA Audit";
     begin
-        CurrentVersion := 3;
+        CurrentVersion := 4;
         ResetAll := ResetValues;
         Setup.GetRecordOnce();
         StoredVersion := Setup."Defaults Version";
@@ -61,6 +62,7 @@ codeunit 50502 "KFA Defaults"
         LoadAutonomy();
         LoadAccountGuards();
         EnsureApprovalJob();
+        EnsureCollectionsJob();
         EnsureJournalBatch(Setup);
         LoadAssistant();
 
@@ -117,6 +119,17 @@ codeunit 50502 "KFA Defaults"
         // Versión 3: ajuste de diferencias pequeñas (apagado sólo si la empresa lo puso en 0 después).
         if (StoredVersion < 3) and (Setup."Max Difference Amount" = 0) then
             Setup."Max Difference Amount" := 1;
+        // Versión 4: cobranza y complementos de pago (detener pagos a proveedores queda apagado de fábrica).
+        if StoredVersion < 4 then begin
+            if Setup."Reminder Days Before Due" = 0 then
+                Setup."Reminder Days Before Due" := 3;
+            if Setup."Late Customer Days" = 0 then
+                Setup."Late Customer Days" := 5;
+            if Setup."Overdue Reminder Every (Days)" = 0 then
+                Setup."Overdue Reminder Every (Days)" := 7;
+            if Setup."Vendor Complement Ask Days" = 0 then
+                Setup."Vendor Complement Ask Days" := 10;
+        end;
         if not ResetAll then
             exit;
         DefaultSetup.Init();
@@ -127,6 +140,11 @@ codeunit 50502 "KFA Defaults"
         Setup."Max Auto Amount" := DefaultSetup."Max Auto Amount";
         Setup."Date Tolerance (Days)" := DefaultSetup."Date Tolerance (Days)";
         Setup."Max Difference Amount" := DefaultSetup."Max Difference Amount";
+        Setup."Reminder Days Before Due" := DefaultSetup."Reminder Days Before Due";
+        Setup."Late Customer Days" := DefaultSetup."Late Customer Days";
+        Setup."Overdue Reminder Every (Days)" := DefaultSetup."Overdue Reminder Every (Days)";
+        Setup."Vendor Complement Ask Days" := DefaultSetup."Vendor Complement Ask Days";
+        Setup."Vendor Complement Block Days" := DefaultSetup."Vendor Complement Block Days";
         Setup."Protect Bank Data" := DefaultSetup."Protect Bank Data";
         Setup."Request Timeout (ms)" := DefaultSetup."Request Timeout (ms)";
     end;
@@ -371,6 +389,34 @@ codeunit 50502 "KFA Defaults"
         JobQueueEntry.Description := JobDescriptionLbl;
         JobQueueEntry."Recurring Job" := true;
         JobQueueEntry."No. of Minutes between Runs" := 5;
+        JobQueueEntry."Run on Mondays" := true;
+        JobQueueEntry."Run on Tuesdays" := true;
+        JobQueueEntry."Run on Wednesdays" := true;
+        JobQueueEntry."Run on Thursdays" := true;
+        JobQueueEntry."Run on Fridays" := true;
+        JobQueueEntry."Run on Saturdays" := true;
+        JobQueueEntry."Run on Sundays" := true;
+        Codeunit.Run(Codeunit::"Job Queue - Enqueue", JobQueueEntry);
+    end;
+
+    /// <summary>Programa una vez al día la revisión de cobranza y complementos de pago.</summary>
+    local procedure EnsureCollectionsJob()
+    var
+        JobQueueEntry: Record "Job Queue Entry";
+    begin
+        if GetExecutionContext() <> ExecutionContext::Normal then
+            exit;
+        JobQueueEntry.SetRange("Object Type to Run", JobQueueEntry."Object Type to Run"::Codeunit);
+        JobQueueEntry.SetRange("Object ID to Run", Codeunit::"KFA Collections Mgt");
+        if not JobQueueEntry.IsEmpty() then
+            exit;
+        JobQueueEntry.Init();
+        JobQueueEntry."Object Type to Run" := JobQueueEntry."Object Type to Run"::Codeunit;
+        JobQueueEntry."Object ID to Run" := Codeunit::"KFA Collections Mgt";
+        JobQueueEntry.Description := CollectionsJobLbl;
+        JobQueueEntry."Recurring Job" := true;
+        JobQueueEntry."No. of Minutes between Runs" := 1440;
+        JobQueueEntry."Starting Time" := 070000T;
         JobQueueEntry."Run on Mondays" := true;
         JobQueueEntry."Run on Tuesdays" := true;
         JobQueueEntry."Run on Wednesdays" := true;

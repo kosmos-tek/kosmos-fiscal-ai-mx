@@ -227,6 +227,40 @@ table 50500 "KFA Setup"
             Caption = 'Consentimiento el';
             Editable = false;
         }
+        field(80; "Reminder Days Before Due"; Integer)
+        {
+            Caption = 'Recordar a clientes que pagan tarde (días antes del vencimiento, 0 = no)';
+            InitValue = 3;
+            MinValue = 0;
+            MaxValue = 60;
+        }
+        field(81; "Late Customer Days"; Integer)
+        {
+            Caption = 'Cliente que paga tarde (días de atraso promedio)';
+            InitValue = 5;
+            MinValue = 0;
+            MaxValue = 365;
+        }
+        field(82; "Overdue Reminder Every (Days)"; Integer)
+        {
+            Caption = 'Recordar facturas vencidas cada (días, 0 = no)';
+            InitValue = 7;
+            MinValue = 0;
+            MaxValue = 90;
+        }
+        field(83; "Vendor Complement Block Days"; Integer)
+        {
+            Caption = 'Detener pagos a proveedores con complemento pendiente desde hace (días, 0 = no)';
+            MinValue = 0;
+            MaxValue = 365;
+        }
+        field(84; "Vendor Complement Ask Days"; Integer)
+        {
+            Caption = 'Pedir el complemento al proveedor después de (días, 0 = no)';
+            InitValue = 10;
+            MinValue = 0;
+            MaxValue = 90;
+        }
         field(50; "Defaults Version"; Integer)
         {
             Caption = 'Versión de la configuración inicial';

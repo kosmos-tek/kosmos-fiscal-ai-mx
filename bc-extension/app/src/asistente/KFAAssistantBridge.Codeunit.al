@@ -13,7 +13,7 @@ codeunit 50527 "KFA Assistant Bridge"
     SingleInstance = false;
 
     var
-        KnowledgeVersionTok: Label '+KFA-4', Locked = true;
+        KnowledgeVersionTok: Label '+KFA-5', Locked = true;
         SoonTxt: Label 'Está en el plan de KOSMOS Fiscal AI MX y todavía no está disponible; no tiene fecha comprometida. Cuando llegue, este tema te llevará a su pantalla.';
         EnterpriseTok: Label 'EMPRESARIAL', Locked = true;
         TermsActionTok: Label 'KFA-TERMS', Locked = true;
@@ -72,6 +72,17 @@ codeunit 50527 "KFA Assistant Bridge"
             'Si el banco tiene un movimiento que Business Central no, el asistente busca la factura abierta de clientes o proveedores por ese importe (prefiere la que el concepto menciona por folio o nombre) y propone el cobro o el pago aplicado a esa factura. Si Business Central lo tiene con una diferencia pequeña, propone el ajuste a la cuenta para diferencias y, ya registrado, concilia los dos movimientos juntos. Todo pasa por el candado contable y sólo llega al diario: nunca registra. Si no sabe de quién es, te lo pregunta en la bandeja.',
             'Abre Cola de revisión de conciliación|Revisa la columna Propuesta de captura|Confírmala en la bandeja o pulsa Llevar cobro, pago o ajuste al diario|Si no sabe de quién es, usa Dar instrucción con el número o RFC del cliente o proveedor, o el folio de la factura|Registra el diario y vuelve a conciliar',
             Page::"KFA Review Queue", 0, '', '', 'KFA-REVIEW,KFA-INBOX');
+        // Códigos de cuando eran «Próximamente»: se conservan para no romper ligas ni historial.
+        Knowledge.AddTopic('KFA-SOON-AR', Cat::Process, 'Cobranza y complementos de pago',
+            'cobranza,cobrar,clientes atrasados,cliente atrasado,recordatorio de pago,recordatorios de cobranza,facturas vencidas,complemento de pago,complementos de pago,timbrar complemento,ppd,rep,collections',
+            'El asistente revisa una vez al día: cada cobro que liquida facturas a crédito (PPD) sin complemento timbrado llega a la bandeja con la fecha límite del SAT (día 5 del mes siguiente) y una persona lo timbra. Para facturas vencidas, y antes del vencimiento para clientes que suelen pagar tarde, redacta el recordatorio y lo manda por correo con el XML y el PDF de la factura. Se cierran solos al pagarse o timbrarse.',
+            'Abre Bandeja KOSMOS AI|Revisa los complementos por timbrar y su fecha límite|Confirma para abrir el timbrado de Business Central|Revisa el texto de cada recordatorio y confírmalo para mandarlo|Ajusta los días en Configuración de KOSMOS Fiscal AI, grupo Cobranza',
+            Page::"KFA Agent Tasks", 0, '', '', 'KFA-SOON-VENDOR-REP,KFA-INBOX,KFA-AUTONOMY');
+        Knowledge.AddTopic('KFA-SOON-VENDOR-REP', Cat::Process, 'Complementos de pago de proveedores',
+            'complemento del proveedor,complementos de proveedores,proveedor no manda complemento,no manda su complemento,complemento pendiente,bloquear pago al proveedor,detener pago al proveedor,subir xml del complemento,vendor payment complement',
+            'Cada pago a facturas a crédito (PPD) de un proveedor espera su complemento de pago. Si no llega en los días configurados, el asistente prepara el correo para pedirlo. Al subir el XML se encuentra el pago por el RFC y el importe. Si la empresa lo activa, Business Central no deja registrar otro pago a ese proveedor mientras tenga complementos atrasados.',
+            'Abre Complementos de pago de proveedores|Revisa los pendientes y los pedidos|Sube el XML que mandó el proveedor o márcalo como recibido con su UUID|Para detener pagos, captura los días en Configuración de KOSMOS Fiscal AI',
+            Page::"KFA Vendor Complements", 0, '', '', 'KFA-SOON-AR,KFA-INBOX');
         Knowledge.AddTopic('KFA-ERR-NOTTIE', Cat::"Common Error", 'El estado de cuenta no cuadra',
             'estado de cuenta no cuadra,no cuadra,saldos no cuadran,diferencia de saldos,lectura dudosa,calificacion baja,quality,balances do not tie',
             'Si saldo inicial + abonos - cargos no da el saldo final, o la calificación de la lectura es baja, el estado queda «Por revisar» y no se concilia. Compara contra el PDF: suele faltar una página, un renglón partido o un cargo de comisión.',
@@ -140,12 +151,6 @@ codeunit 50527 "KFA Assistant Bridge"
         Soon('KFA-SOON-AP', 'Cuentas por pagar sin captura',
             'cuentas por pagar,factura de proveedor,facturas de proveedores,capturar facturas,empatar orden de compra,accounts payable,vendor invoice',
             'Planeado: leer el XML y el PDF de las facturas que llegan por correo, empatarlas con la orden de compra y la recepción, dejarlas listas para registrar y redactar el correo cuando hay diferencias.');
-        Soon('KFA-SOON-AR', 'Cobranza y complementos de pago',
-            'cobranza,cobrar,clientes atrasados,recordatorio de pago,recordatorios de cobranza,complemento de pago,rep,collections',
-            'Planeado: anticipar qué clientes se van a atrasar, mandarles recordatorios con PDF, XML y estado de cuenta, leer sus comprobantes de pago, preparar el cobro y timbrar el complemento de pago.');
-        Soon('KFA-SOON-VENDOR-REP', 'Complementos de pago de proveedores',
-            'complemento del proveedor,complementos de proveedores,proveedor no manda complemento,bloquear pago al proveedor',
-            'Planeado: pedir al proveedor el complemento de pago que falta y detener su siguiente pago hasta que lo mande.');
         Soon('KFA-SOON-EXPENSES', 'Gastos y reembolsos de empleados',
             'hacer un reembolso,pedir un reembolso,comprobar gastos,comprobacion de gastos,gastos de viaje,viaticos,tickets,hoja de gastos,expense report',
             'Planeado: separar hojas con varios tickets, leerlos, facturarlos, armar la hoja del empleado con presupuesto y topes, hacer el asiento y pagar con la quincena.');

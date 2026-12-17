@@ -245,6 +245,30 @@ page 50500 "KFA Setup"
                     ToolTip = 'Cuenta contable donde se ajustan las diferencias pequeñas. Sin cuenta, el asistente no propone ajustes.';
                 }
             }
+            group(Collections)
+            {
+                Caption = 'Cobranza y complementos de pago';
+                field(ReminderDaysBeforeDue; Rec."Reminder Days Before Due")
+                {
+                    ToolTip = 'A los clientes que suelen pagar tarde, el asistente les prepara un recordatorio estos días antes de que venza la factura. 0 = no se mandan recordatorios antes del vencimiento.';
+                }
+                field(LateCustomerDays; Rec."Late Customer Days")
+                {
+                    ToolTip = 'Desde cuántos días de atraso promedio (en las facturas pagadas de los últimos 12 meses) un cliente se considera de pago tardío.';
+                }
+                field(OverdueReminderEvery; Rec."Overdue Reminder Every (Days)")
+                {
+                    ToolTip = 'Cada cuántos días el asistente vuelve a preparar el recordatorio de una factura vencida. 0 = no se preparan recordatorios de facturas vencidas.';
+                }
+                field(VendorComplementAskDays; Rec."Vendor Complement Ask Days")
+                {
+                    ToolTip = 'Días después del pago para pedirle al proveedor el complemento de pago que no ha mandado. 0 = no se piden.';
+                }
+                field(VendorComplementBlockDays; Rec."Vendor Complement Block Days")
+                {
+                    ToolTip = 'Si un proveedor tiene un complemento de pago pendiente desde hace más de estos días, Business Central no deja registrar otro pago a ese proveedor hasta recibirlo. Aplica a quien tiene un permiso de KOSMOS Fiscal AI (asigna KFA VIEW a quien registra pagos). 0 = no se detienen pagos.';
+                }
+            }
             group(AgentGroup)
             {
                 Caption = 'Asistente y aprobaciones';
@@ -435,6 +459,13 @@ page 50500 "KFA Setup"
                 ToolTip = 'Por dónde le llega a cada aprobador la solicitud: correo, WhatsApp, Telegram, Slack, Google Chat, Teams o portal.';
                 Image = ContactPerson;
                 RunObject = page "KFA Approver Contacts";
+            }
+            action(VendorComplements)
+            {
+                Caption = 'Complementos de pago de proveedores';
+                ToolTip = 'Pagos a facturas a crédito (PPD) que esperan el complemento del proveedor.';
+                Image = Documents;
+                RunObject = page "KFA Vendor Complements";
             }
             action(AuditLog)
             {
