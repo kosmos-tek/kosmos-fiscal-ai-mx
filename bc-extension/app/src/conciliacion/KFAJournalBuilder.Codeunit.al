@@ -17,6 +17,8 @@ codeunit 50514 "KFA Journal Builder"
         DocumentNoTok: Label 'KFA%1', Locked = true;
         LineKeyTok: Label '%1/%2', Locked = true;
         LineBreakTok: Label '\', Locked = true;
+        DifferenceDescTok: Label 'Diferencia de conciliación: %1', Comment = '%1 = concepto del banco';
+        NothingToCaptureErr: Label 'El renglón %1 no tiene un cobro, pago o ajuste propuesto. Dile al asistente de quién es con «Dar instrucción».', Comment = '%1 = renglón';
 
     procedure CreateJournal(StatementImport: Record "KFA Statement Import")
     var
@@ -105,8 +107,80 @@ codeunit 50514 "KFA Journal Builder"
 
     local procedure InsertLine(var StatementLine: Record "KFA Statement Line"; GenJournalBatch: Record "Gen. Journal Batch"; var DocumentNo: Code[20]; var NextLineNo: Integer)
     var
-        GenJournalLine: Record "Gen. Journal Line";
         Audit: Codeunit "KFA Audit";
+    begin
+        InsertJournalLine(StatementLine, GenJournalBatch, DocumentNo, NextLineNo, Enum::"Gen. Journal Document Type"::" ",
+            Enum::"Gen. Journal Account Type"::"G/L Account", StatementLine."Suggested G/L Account", '', -StatementLine.Amount, StatementLine.Description);
+        Audit.Log('DIARIO_COMISION', StatementLine.TableCaption(), StrSubstNo(LineKeyTok, StatementLine."Import Entry No.", StatementLine."Line No."),
+            StatementLine."Suggested G/L Account");
+    end;
+
+    /// <summary>
+    /// Lleva al diario un cobro, un pago o un ajuste por diferencia que el banco tiene y Business Central no. Nunca registra:
+    /// tesorería revisa, registra y vuelve a conciliar. Devuelve el número de documento usado.
+    /// </summary>
+    procedure CreateCaptureLine(var StatementLine: Record "KFA Statement Line"): Code[20]
+    var
+        GenJournalBatch: Record "Gen. Journal Batch";
+        Audit: Codeunit "KFA Audit";
+        DocumentNo: Code[20];
+        NextLineNo: Integer;
+        AuditCode: Text;
+    begin
+        DocumentNo := '';
+        GetBatch(GenJournalBatch);
+        NextLineNo := LastLineNo(GenJournalBatch);
+        case StatementLine."Proposal Kind" of
+            StatementLine."Proposal Kind"::"Customer Payment":
+                begin
+                    InsertJournalLine(StatementLine, GenJournalBatch, DocumentNo, NextLineNo, Enum::"Gen. Journal Document Type"::Payment,
+                        Enum::"Gen. Journal Account Type"::Customer, StatementLine."Proposed Account No.", StatementLine."Applies-to Doc. No.",
+                        -StatementLine.Amount, StatementLine.Description);
+                    AuditCode := 'DIARIO_COBRO';
+                end;
+            StatementLine."Proposal Kind"::"Vendor Payment":
+                begin
+                    InsertJournalLine(StatementLine, GenJournalBatch, DocumentNo, NextLineNo, Enum::"Gen. Journal Document Type"::Payment,
+                        Enum::"Gen. Journal Account Type"::Vendor, StatementLine."Proposed Account No.", StatementLine."Applies-to Doc. No.",
+                        -StatementLine.Amount, StatementLine.Description);
+                    AuditCode := 'DIARIO_PAGO';
+                end;
+            StatementLine."Proposal Kind"::Difference:
+                begin
+                    InsertJournalLine(StatementLine, GenJournalBatch, DocumentNo, NextLineNo, Enum::"Gen. Journal Document Type"::" ",
+                        Enum::"Gen. Journal Account Type"::"G/L Account", StatementLine."Proposed Account No.", '',
+                        -StatementLine."Difference Amount", StrSubstNo(DifferenceDescTok, StatementLine.Description));
+                    AuditCode := 'DIARIO_DIFERENCIA';
+                end;
+            else
+                Error(NothingToCaptureErr, StatementLine."Line No." div 10000);
+        end;
+        Audit.Log(AuditCode, StatementLine.TableCaption(), StrSubstNo(LineKeyTok, StatementLine."Import Entry No.", StatementLine."Line No."),
+            StatementLine."Proposed Account No.");
+        exit(DocumentNo);
+    end;
+
+    /// <summary>Quita del diario lo que el asistente capturó solo y el muestreo marcó como incorrecto. False si ya se registró.</summary>
+    procedure RemoveCaptureLine(StatementLine: Record "KFA Statement Line"; DocumentNo: Code[20]): Boolean
+    var
+        GenJournalBatch: Record "Gen. Journal Batch";
+        GenJournalLine: Record "Gen. Journal Line";
+    begin
+        GetBatch(GenJournalBatch);
+        GenJournalLine.SetRange("Journal Template Name", GenJournalBatch."Journal Template Name");
+        GenJournalLine.SetRange("Journal Batch Name", GenJournalBatch.Name);
+        GenJournalLine.SetRange("Document No.", DocumentNo);
+        GenJournalLine.SetRange("Account No.", StatementLine."Proposed Account No.");
+        GenJournalLine.SetRange("Bal. Account No.", StatementLine."Bank Account No.");
+        if not GenJournalLine.FindFirst() then
+            exit(false);
+        GenJournalLine.Delete(true);
+        exit(true);
+    end;
+
+    local procedure InsertJournalLine(var StatementLine: Record "KFA Statement Line"; GenJournalBatch: Record "Gen. Journal Batch"; var DocumentNo: Code[20]; var NextLineNo: Integer; DocumentType: Enum "Gen. Journal Document Type"; AccountType: Enum "Gen. Journal Account Type"; AccountNo: Code[20]; AppliesToDocNo: Code[20]; LineAmount: Decimal; LineDescription: Text)
+    var
+        GenJournalLine: Record "Gen. Journal Line";
     begin
         if DocumentNo = '' then
             if GenJournalBatch."No. Series" <> '' then
@@ -119,19 +193,24 @@ codeunit 50514 "KFA Journal Builder"
         GenJournalLine."Journal Batch Name" := GenJournalBatch.Name;
         GenJournalLine."Line No." := NextLineNo;
         GenJournalLine.Validate("Posting Date", StatementLine."Transaction Date");
+        if DocumentType <> DocumentType::" " then
+            GenJournalLine.Validate("Document Type", DocumentType);
         GenJournalLine."Document No." := DocumentNo;
-        GenJournalLine.Validate("Account Type", GenJournalLine."Account Type"::"G/L Account");
-        GenJournalLine.Validate("Account No.", StatementLine."Suggested G/L Account");
+        GenJournalLine.Validate("Account Type", AccountType);
+        GenJournalLine.Validate("Account No.", AccountNo);
         GenJournalLine.Validate("Bal. Account Type", GenJournalLine."Bal. Account Type"::"Bank Account");
         GenJournalLine.Validate("Bal. Account No.", StatementLine."Bank Account No.");
-        GenJournalLine.Validate(Amount, -StatementLine.Amount);
-        GenJournalLine.Description := CopyStr(StatementLine.Description, 1, MaxStrLen(GenJournalLine.Description));
+        GenJournalLine.Validate(Amount, LineAmount);
+        if AppliesToDocNo <> '' then begin
+            // Se asigna sin validar: la validación estándar abre diálogos de tolerancia de pago y aquí no hay persona.
+            GenJournalLine."Applies-to Doc. Type" := GenJournalLine."Applies-to Doc. Type"::Invoice;
+            GenJournalLine."Applies-to Doc. No." := AppliesToDocNo;
+        end;
+        GenJournalLine.Description := CopyStr(LineDescription, 1, MaxStrLen(GenJournalLine.Description));
         GenJournalLine."External Document No." := CopyStr(StatementLine.Reference, 1, MaxStrLen(GenJournalLine."External Document No."));
         GenJournalLine.Insert(true);
         StatementLine.Status := StatementLine.Status::Journal;
         StatementLine.Modify();
-        Audit.Log('DIARIO_COMISION', StatementLine.TableCaption(), StrSubstNo(LineKeyTok, StatementLine."Import Entry No.", StatementLine."Line No."),
-            StatementLine."Suggested G/L Account");
     end;
 
     local procedure GetBatch(var GenJournalBatch: Record "Gen. Journal Batch")

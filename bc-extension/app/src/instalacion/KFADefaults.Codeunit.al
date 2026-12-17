@@ -46,7 +46,7 @@ codeunit 50502 "KFA Defaults"
         Setup: Record "KFA Setup";
         Audit: Codeunit "KFA Audit";
     begin
-        CurrentVersion := 2;
+        CurrentVersion := 3;
         ResetAll := ResetValues;
         Setup.GetRecordOnce();
         StoredVersion := Setup."Defaults Version";
@@ -114,6 +114,9 @@ codeunit 50502 "KFA Defaults"
         if (Setup."Azure OpenAI API Version" = '') or ResetAll then
             Setup."Azure OpenAI API Version" := AzureVersionTok;
 #endif
+        // Versión 3: ajuste de diferencias pequeñas (apagado sólo si la empresa lo puso en 0 después).
+        if (StoredVersion < 3) and (Setup."Max Difference Amount" = 0) then
+            Setup."Max Difference Amount" := 1;
         if not ResetAll then
             exit;
         DefaultSetup.Init();
@@ -123,6 +126,7 @@ codeunit 50502 "KFA Defaults"
         Setup."Auto Match Enabled" := DefaultSetup."Auto Match Enabled";
         Setup."Max Auto Amount" := DefaultSetup."Max Auto Amount";
         Setup."Date Tolerance (Days)" := DefaultSetup."Date Tolerance (Days)";
+        Setup."Max Difference Amount" := DefaultSetup."Max Difference Amount";
         Setup."Protect Bank Data" := DefaultSetup."Protect Bank Data";
         Setup."Request Timeout (ms)" := DefaultSetup."Request Timeout (ms)";
     end;

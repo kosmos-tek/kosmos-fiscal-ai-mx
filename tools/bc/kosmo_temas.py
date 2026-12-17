@@ -64,6 +64,8 @@ EJEMPLOS = {
     "términos y condiciones": "KFA-TERMS",
     "bitácora de auditoría": "KFA-AUDIT",
     "reglas de comisiones bancarias": "KFA-BANKS",
+    "hay un depósito que no está registrado en Business Central": "KFA-UNRECORDED",
+    "diferencia de centavos en la conciliación": "KFA-UNRECORDED",
     "niveles de aprobación por monto": "KFA-APPROVALS",
     "¿pueden auditar mis CFDI del SAT?": "KFA-SOON-CFDI",
     "¿cómo hago un reembolso de gastos de viaje?": "KFA-SOON-EXPENSES",

@@ -90,10 +90,13 @@ codeunit 50511 "KFA Matcher"
         ApprovalMgt: Codeunit "KFA Approval Mgt";
         RuleEngine: Codeunit "KFA Rule Engine";
         BankTasks: Codeunit "KFA Bank Tasks";
+        Unrecorded: Codeunit "KFA Unrecorded Mgt";
         Evidence: Text;
         BestEvidence: Text;
         Doubt: Text;
+        JournalText: Text;
         TaskEntryNo: Integer;
+        DifferenceEntryNo: Integer;
         Score: Decimal;
         BestScore: Decimal;
         BestEntryNo: Integer;
@@ -105,6 +108,7 @@ codeunit 50511 "KFA Matcher"
         BestScore := 0;
         BestEntryNo := 0;
         StatementLine."Bank Ledger Entry No." := 0;
+        StatementLine."Difference Entry No." := 0;
         StatementLine."Match Score %" := 0;
         StatementLine."Match Reason" := '';
         FilterCandidates(StatementLine, Setup."Date Tolerance (Days)", BankLedgerEntry);
@@ -123,6 +127,18 @@ codeunit 50511 "KFA Matcher"
                     end;
                 end;
             until BankLedgerEntry.Next() = 0;
+
+        // Diferencia ya ajustada: el movimiento original más el del ajuste cuadran con el renglón y se concilian juntos.
+        if (BestEntryNo = 0) and (StatementLine.Status = StatementLine.Status::Journal) then
+            if Unrecorded.FindPostedDifference(StatementLine, Setup."Date Tolerance (Days)", DifferenceEntryNo, Score, Evidence) then begin
+                BestEntryNo := StatementLine."Related Entry No.";
+                BestScore := Score;
+                BestEvidence := Evidence;
+                AboveSuggest := 1;
+                if Score >= Setup."Auto Match Threshold %" then
+                    AboveAuto := 1;
+                StatementLine."Difference Entry No." := DifferenceEntryNo;
+            end;
 
         if (BestEntryNo <> 0) and (BestScore >= Setup."Suggest Threshold %") then begin
             StatementLine."Bank Ledger Entry No." := BestEntryNo;
@@ -144,6 +160,8 @@ codeunit 50511 "KFA Matcher"
             StatementLine.Status := StatementLine.Status::Proposed;
             StatementLine."Match Reason" := CopyStr(StrSubstNo(ProposedReasonTok, BestEvidence + Blocker), 1, MaxStrLen(StatementLine."Match Reason"));
             StatementLine.Modify();
+            // Si alguien lo registró a mano mientras la captura esperaba en la bandeja, esa tarea ya no aplica.
+            Unrecorded.CloseObsoleteTask(StatementLine);
             // La tarea decide: mientras el proceso aprende (o hay dudas) espera a una persona; con autonomía ganada se aplica sola.
             if BankTasks.ProposeMatch(StatementLine, Doubt, '', TaskEntryNo) then begin
                 StatementLine."Match Reason" := CopyStr(StrSubstNo(AutoReasonTok, BestEvidence), 1, MaxStrLen(StatementLine."Match Reason"));
@@ -158,11 +176,18 @@ codeunit 50511 "KFA Matcher"
         if FindExpected(StatementLine, Setup."Date Tolerance (Days)", ExpectedMovement) then begin
             StatementLine."Expected Entry No." := ExpectedMovement."Entry No.";
             StatementLine."Match Reason" := CopyStr(StrSubstNo(ExpectedTok, ExpectedMovement.Source, ExpectedMovement.Description), 1, MaxStrLen(StatementLine."Match Reason"));
-        end else
-            if RuleEngine.IsDirectPosting(StatementLine."Concept Type") and (StatementLine.Status = StatementLine.Status::Open) then
-                StatementLine."Match Reason" := CopyStr(StrSubstNo(DirectTok, StatementLine."Concept Type"), 1, MaxStrLen(StatementLine."Match Reason"))
+        end else begin
+            JournalText := Unrecorded.JournalReason(StatementLine);
+            if JournalText <> '' then
+                StatementLine."Match Reason" := CopyStr(JournalText, 1, MaxStrLen(StatementLine."Match Reason"))
             else
-                StatementLine."Match Reason" := NoCandidateTok;
+                if RuleEngine.IsDirectPosting(StatementLine."Concept Type") and (StatementLine.Status = StatementLine.Status::Open) then
+                    StatementLine."Match Reason" := CopyStr(StrSubstNo(DirectTok, StatementLine."Concept Type"), 1, MaxStrLen(StatementLine."Match Reason"))
+                else
+                    // Depósito o cargo sin capturar, o diferencia: propone el cobro, el pago o el ajuste (KFA Unrecorded Mgt).
+                    if not Unrecorded.Analyze(StatementLine) then
+                        StatementLine."Match Reason" := NoCandidateTok;
+        end;
         StatementLine.Modify();
         exit(StatementLine.Status);
     end;
@@ -192,24 +217,26 @@ codeunit 50511 "KFA Matcher"
         Hits: Integer;
         Total: Integer;
     begin
-        Evidence := AmountTok;
-        if BankLedgerEntry."Remaining Amount" = StatementLine.Amount then
+        Evidence := '';
+        if BankLedgerEntry."Remaining Amount" = StatementLine.Amount then begin
             Score := 40;
+            Evidence := AmountTok;
+        end;
         if StatementLine."Transaction Date" <> 0D then begin
             Days := Abs(BankLedgerEntry."Posting Date" - StatementLine."Transaction Date");
             if Days <= Tolerance then begin
                 Score += Round(25 * (Tolerance + 1 - Days) / (Tolerance + 1), 1);
                 if Days = 0 then
-                    Evidence += SeparatorTok + SameDateTok
+                    AddEvidence(Evidence, SameDateTok)
                 else
-                    Evidence += SeparatorTok + StrSubstNo(DateTok, Days);
+                    AddEvidence(Evidence, StrSubstNo(DateTok, Days));
             end;
         end;
         LedgerText := RuleEngine.Normalize(BankLedgerEntry."Document No." + ' ' + BankLedgerEntry."External Document No." + ' ' + BankLedgerEntry.Description);
         Reference := AlphaNumeric(RuleEngine.Normalize(StatementLine.Reference));
         if (StrLen(Reference) >= 4) and AlphaNumeric(LedgerText).Contains(Reference) then begin
             Score += 25;
-            Evidence += SeparatorTok + StrSubstNo(ReferenceTok, StatementLine.Reference);
+            AddEvidence(Evidence, StrSubstNo(ReferenceTok, StatementLine.Reference));
         end;
         Words := RuleEngine.Normalize(StatementLine.Description).Split(' ');
         foreach Word in Words do
@@ -220,11 +247,18 @@ codeunit 50511 "KFA Matcher"
             end;
         if (Total > 0) and (Hits > 0) then begin
             Score += Round(10 * Hits / Total, 1);
-            Evidence += SeparatorTok + TextTok;
+            AddEvidence(Evidence, TextTok);
         end;
         if Score > 100 then
             Score := 100;
         exit(Score);
+    end;
+
+    local procedure AddEvidence(var Evidence: Text; Item: Text)
+    begin
+        if Evidence <> '' then
+            Evidence += SeparatorTok;
+        Evidence += Item;
     end;
 
     local procedure AlphaNumeric(Value: Text): Text
@@ -234,17 +268,9 @@ codeunit 50511 "KFA Matcher"
 
     local procedure UsedElsewhere(StatementLine: Record "KFA Statement Line"; EntryNo: Integer): Boolean
     var
-        OtherLine: Record "KFA Statement Line";
+        Unrecorded: Codeunit "KFA Unrecorded Mgt";
     begin
-        OtherLine.SetCurrentKey("Bank Ledger Entry No.");
-        OtherLine.SetRange("Bank Ledger Entry No.", EntryNo);
-        OtherLine.SetFilter(Status, '%1|%2|%3|%4', OtherLine.Status::Proposed, OtherLine.Status::"Pending Approval", OtherLine.Status::Applied, OtherLine.Status::"Auto Applied");
-        if OtherLine.FindSet() then
-            repeat
-                if (OtherLine."Import Entry No." <> StatementLine."Import Entry No.") or (OtherLine."Line No." <> StatementLine."Line No.") then
-                    exit(true);
-            until OtherLine.Next() = 0;
-        exit(false);
+        exit(Unrecorded.EntryTaken(StatementLine, EntryNo));
     end;
 
     local procedure FindExpected(StatementLine: Record "KFA Statement Line"; Tolerance: Integer; var ExpectedMovement: Record "KFA Expected Movement"): Boolean
@@ -335,6 +361,7 @@ codeunit 50511 "KFA Matcher"
     var
         Audit: Codeunit "KFA Audit";
         BankTasks: Codeunit "KFA Bank Tasks";
+        Unrecorded: Codeunit "KFA Unrecorded Mgt";
         CannotIgnoreErr: Label 'Sólo se omiten renglones abiertos o propuestos.';
     begin
         if not (StatementLine.Status in [StatementLine.Status::Open, StatementLine.Status::Proposed]) then
@@ -346,6 +373,7 @@ codeunit 50511 "KFA Matcher"
         StatementLine.Modify();
         Audit.Log('OMITIR_RENGLON', StatementLine.TableCaption(), StrSubstNo(LineKeyTok, StatementLine."Import Entry No.", StatementLine."Line No."), Reason);
         BankTasks.PersonIgnored(StatementLine, Reason);
+        Unrecorded.PersonIgnored(StatementLine, Reason);
     end;
 
     /// <summary>Deshace una conciliación que el asistente hizo solo y que el muestreo marcó como incorrecta.</summary>
@@ -359,6 +387,10 @@ codeunit 50511 "KFA Matcher"
     begin
         if BankLedgerEntry.Get(StatementLine."Bank Ledger Entry No.") then
             BankAccEntrySetReconNo.RemoveApplication(BankLedgerEntry);
+        if StatementLine."Difference Entry No." <> 0 then
+            if BankLedgerEntry.Get(StatementLine."Difference Entry No.") then
+                BankAccEntrySetReconNo.RemoveApplication(BankLedgerEntry);
+        StatementLine."Difference Entry No." := 0;
         if StatementLine."Expected Entry No." <> 0 then
             if ExpectedMovement.Get(StatementLine."Expected Entry No.") then begin
                 ExpectedMovement.Matched := false;
@@ -475,11 +507,16 @@ codeunit 50511 "KFA Matcher"
         BankAccEntrySetReconNo: Codeunit "Bank Acc. Entry Set Recon.-No.";
         Audit: Codeunit "KFA Audit";
         Relation: Option "One-to-One","One-to-Many","Many-to-One";
+        Applied: Boolean;
     begin
         EnsureReconciliation(StatementImport);
         BankAccReconciliationLine.Get(BankAccReconciliationLine."Statement Type"::"Bank Reconciliation", StatementImport."Bank Account No.", StatementImport."Statement No.", StatementLine."Line No.");
         BankLedgerEntry.Get(StatementLine."Bank Ledger Entry No.");
-        if not BankAccEntrySetReconNo.ApplyEntries(BankAccReconciliationLine, BankLedgerEntry, Relation::"One-to-One") then begin
+        if StatementLine."Difference Entry No." = 0 then
+            Applied := BankAccEntrySetReconNo.ApplyEntries(BankAccReconciliationLine, BankLedgerEntry, Relation::"One-to-One")
+        else
+            Applied := ApplyWithDifference(BankAccReconciliationLine, BankLedgerEntry, StatementLine."Difference Entry No.");
+        if not Applied then begin
             StatementLine.Status := StatementLine.Status::Proposed;
             StatementLine."Match Reason" := CopyStr(StrSubstNo(ApplyFailedTok, StatementLine."Bank Ledger Entry No."), 1, MaxStrLen(StatementLine."Match Reason"));
             StatementLine.Modify();
@@ -498,6 +535,24 @@ codeunit 50511 "KFA Matcher"
         Audit.Log('CONCILIAR', StatementLine.TableCaption(), StrSubstNo(LineKeyTok, StatementLine."Import Entry No.", StatementLine."Line No."),
             StatementLine."Match Reason");
         exit(true);
+    end;
+
+    /// <summary>Un renglón del banco contra dos movimientos de Business Central: el original y el ajuste por la diferencia.</summary>
+    local procedure ApplyWithDifference(var BankAccReconciliationLine: Record "Bank Acc. Reconciliation Line"; var MainEntry: Record "Bank Account Ledger Entry"; DifferenceEntryNo: Integer): Boolean
+    var
+        DifferenceEntry: Record "Bank Account Ledger Entry";
+        BankAccEntrySetReconNo: Codeunit "Bank Acc. Entry Set Recon.-No.";
+        Relation: Option "One-to-One","One-to-Many","Many-to-One";
+    begin
+        if not DifferenceEntry.Get(DifferenceEntryNo) then
+            exit(false);
+        if not BankAccEntrySetReconNo.ApplyEntries(BankAccReconciliationLine, MainEntry, Relation::"One-to-Many") then
+            exit(false);
+        if BankAccEntrySetReconNo.ApplyEntries(BankAccReconciliationLine, DifferenceEntry, Relation::"One-to-Many") then
+            exit(true);
+        MainEntry.Get(MainEntry."Entry No.");
+        BankAccEntrySetReconNo.RemoveApplication(MainEntry);
+        exit(false);
     end;
 
     /// <summary>Crea la conciliación bancaria estándar (si no existe) con un renglón por movimiento leído.</summary>

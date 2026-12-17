@@ -34,6 +34,7 @@ permissionset 50506 "KFA AGENT"
         codeunit "KFA Quality Gate" = X,
         codeunit "KFA Matcher" = X,
         codeunit "KFA Bank Tasks" = X,
+        codeunit "KFA Unrecorded Mgt" = X,
         codeunit "KFA Journal Builder" = X,
         codeunit "KFA Rule Engine" = X,
         codeunit "KFA Remote Approval Mgt" = X,

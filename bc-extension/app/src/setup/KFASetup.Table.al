@@ -130,6 +130,18 @@ table 50500 "KFA Setup"
             MinValue = 0;
             MaxValue = 30;
         }
+        field(36; "Max Difference Amount"; Decimal)
+        {
+            Caption = 'Diferencia máxima a ajustar';
+            AutoFormatType = 1;
+            MinValue = 0;
+            InitValue = 1;
+        }
+        field(37; "Difference G/L Account"; Code[20])
+        {
+            Caption = 'Cuenta para diferencias';
+            TableRelation = "G/L Account" where("Account Type" = const(Posting), Blocked = const(false));
+        }
         field(40; "Protect Bank Data"; Boolean)
         {
             Caption = 'Proteger datos bancarios';

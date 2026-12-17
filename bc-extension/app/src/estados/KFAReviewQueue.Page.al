@@ -82,6 +82,26 @@ page 50508 "KFA Review Queue"
                     ToolTip = 'Movimiento de banco de Business Central propuesto o conciliado.';
                     Editable = false;
                 }
+                field(ProposalKind; Rec."Proposal Kind")
+                {
+                    ToolTip = 'Si el banco tiene el movimiento y Business Central no: cobro de cliente, pago a proveedor, ajuste por diferencia o sin identificar.';
+                    Editable = false;
+                }
+                field(ProposedAccountNo; Rec."Proposed Account No.")
+                {
+                    ToolTip = 'Cliente, proveedor o cuenta contable que propone el asistente.';
+                    Editable = false;
+                }
+                field(AppliesToDocNo; Rec."Applies-to Doc. No.")
+                {
+                    ToolTip = 'Factura abierta que liquidaría el cobro o el pago.';
+                    Editable = false;
+                }
+                field(DifferenceAmount; Rec."Difference Amount")
+                {
+                    ToolTip = 'Diferencia entre el banco y el movimiento registrado en Business Central.';
+                    Editable = false;
+                }
                 field(AISuggestion; Rec."AI Suggestion")
                 {
                     ToolTip = 'Lo que sugirió la IA y por qué. Nunca se aplica solo.';
@@ -149,6 +169,30 @@ page 50508 "KFA Review Queue"
                     CurrPage.Update(false);
                 end;
             }
+            action(CaptureToJournal)
+            {
+                Caption = 'Llevar cobro, pago o ajuste al diario';
+                ToolTip = 'El banco tiene el movimiento y Business Central no: lleva al diario el cobro, pago o ajuste que propone el asistente (sin registrarlo). Regístralo y vuelve a conciliar.';
+                Image = CashReceiptJournal;
+
+                trigger OnAction()
+                var
+                    StatementLine: Record "KFA Statement Line";
+                    LineToCapture: Record "KFA Statement Line";
+                    Unrecorded: Codeunit "KFA Unrecorded Mgt";
+                begin
+                    CurrPage.SetSelectionFilter(StatementLine);
+                    StatementLine.SetRange(Status, StatementLine.Status::Open);
+                    StatementLine.SetFilter("Proposal Kind", '%1|%2|%3', StatementLine."Proposal Kind"::"Customer Payment",
+                        StatementLine."Proposal Kind"::"Vendor Payment", StatementLine."Proposal Kind"::Difference);
+                    if StatementLine.FindSet() then
+                        repeat
+                            LineToCapture := StatementLine;
+                            Unrecorded.PersonCaptured(LineToCapture);
+                        until StatementLine.Next() = 0;
+                    CurrPage.Update(false);
+                end;
+            }
             action(AskAI)
             {
                 Caption = 'Pedir sugerencia a la IA';
@@ -188,6 +232,7 @@ page 50508 "KFA Review Queue"
         {
             actionref(Accept_Promoted; Accept) { }
             actionref(PickEntry_Promoted; PickEntry) { }
+            actionref(CaptureToJournal_Promoted; CaptureToJournal) { }
             actionref(AskAI_Promoted; AskAI) { }
         }
     }

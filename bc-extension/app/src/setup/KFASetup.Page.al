@@ -236,6 +236,14 @@ page 50500 "KFA Setup"
                 {
                     ToolTip = 'Días de diferencia aceptados entre la fecha del banco y la de Business Central.';
                 }
+                field(MaxDifferenceAmount; Rec."Max Difference Amount")
+                {
+                    ToolTip = 'Si el banco y Business Central difieren hasta este importe (centavos, redondeos, comisiones retenidas), el asistente propone el ajuste a la cuenta para diferencias. 0 = apagado.';
+                }
+                field(DifferenceGLAccount; Rec."Difference G/L Account")
+                {
+                    ToolTip = 'Cuenta contable donde se ajustan las diferencias pequeñas. Sin cuenta, el asistente no propone ajustes.';
+                }
             }
             group(AgentGroup)
             {

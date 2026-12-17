@@ -32,6 +32,7 @@ permissionset 50501 "KFA ANALYST"
         codeunit "KFA Quality Gate" = X,
         codeunit "KFA Matcher" = X,
         codeunit "KFA Bank Tasks" = X,
+        codeunit "KFA Unrecorded Mgt" = X,
         codeunit "KFA Approval Mgt" = X,
         codeunit "KFA Journal Builder" = X,
         codeunit "KFA Rule Engine" = X,

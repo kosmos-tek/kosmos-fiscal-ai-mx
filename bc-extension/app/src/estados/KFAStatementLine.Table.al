@@ -145,6 +145,37 @@ table 50506 "KFA Statement Line"
             Editable = false;
             DataClassification = EndUserIdentifiableInformation;
         }
+        field(24; "Proposal Kind"; Enum "KFA Proposal Kind")
+        {
+            Caption = 'Propuesta de captura';
+            Editable = false;
+        }
+        field(25; "Proposed Account No."; Code[20])
+        {
+            Caption = 'Cliente, proveedor o cuenta propuesta';
+            Editable = false;
+        }
+        field(26; "Applies-to Doc. No."; Code[20])
+        {
+            Caption = 'Factura que liquida';
+            Editable = false;
+        }
+        field(27; "Difference Amount"; Decimal)
+        {
+            Caption = 'Diferencia';
+            AutoFormatType = 1;
+            Editable = false;
+        }
+        field(28; "Related Entry No."; Integer)
+        {
+            Caption = 'Movimiento de banco con diferencia';
+            Editable = false;
+        }
+        field(29; "Difference Entry No."; Integer)
+        {
+            Caption = 'Movimiento del ajuste';
+            Editable = false;
+        }
     }
 
     keys

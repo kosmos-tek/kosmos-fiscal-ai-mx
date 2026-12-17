@@ -13,7 +13,7 @@ codeunit 50527 "KFA Assistant Bridge"
     SingleInstance = false;
 
     var
-        KnowledgeVersionTok: Label '+KFA-3', Locked = true;
+        KnowledgeVersionTok: Label '+KFA-4', Locked = true;
         SoonTxt: Label 'Está en el plan de KOSMOS Fiscal AI MX y todavía no está disponible; no tiene fecha comprometida. Cuando llegue, este tema te llevará a su pantalla.';
         EnterpriseTok: Label 'EMPRESARIAL', Locked = true;
         TermsActionTok: Label 'KFA-TERMS', Locked = true;
@@ -67,6 +67,11 @@ codeunit 50527 "KFA Assistant Bridge"
             'La cola junta los renglones que se propuso conciliar y los que quedaron sin pareja. Cada propuesta también está en la Bandeja KOSMOS AI: lo que decidas en un lado se refleja en el otro. Mientras el proceso aprende, nada se concilia sin tu confirmación.',
             'Abre Cola de revisión de conciliación|Filtra por cuenta bancaria|Abre cada renglón y revisa la propuesta|Aplica, cambia la pareja o ignóralo con un motivo',
             Page::"KFA Review Queue", 0, '', '', 'KFA-IMPORT,KFA-INBOX');
+        Knowledge.AddTopic('KFA-UNRECORDED', Cat::Process, 'Depósitos y cargos sin capturar, y diferencias',
+            'deposito sin capturar,depositos sin capturar,deposito sin identificar,deposito no registrado,cargo sin capturar,pago no registrado,cobro no registrado,no esta registrado,no esta capturado,no esta en business central,diferencia de centavos,diferencias de conciliacion,redondeo,ajuste por diferencia,unrecorded deposit,bank difference',
+            'Si el banco tiene un movimiento que Business Central no, el asistente busca la factura abierta de clientes o proveedores por ese importe (prefiere la que el concepto menciona por folio o nombre) y propone el cobro o el pago aplicado a esa factura. Si Business Central lo tiene con una diferencia pequeña, propone el ajuste a la cuenta para diferencias y, ya registrado, concilia los dos movimientos juntos. Todo pasa por el candado contable y sólo llega al diario: nunca registra. Si no sabe de quién es, te lo pregunta en la bandeja.',
+            'Abre Cola de revisión de conciliación|Revisa la columna Propuesta de captura|Confírmala en la bandeja o pulsa Llevar cobro, pago o ajuste al diario|Si no sabe de quién es, usa Dar instrucción con el número o RFC del cliente o proveedor, o el folio de la factura|Registra el diario y vuelve a conciliar',
+            Page::"KFA Review Queue", 0, '', '', 'KFA-REVIEW,KFA-INBOX');
         Knowledge.AddTopic('KFA-ERR-NOTTIE', Cat::"Common Error", 'El estado de cuenta no cuadra',
             'estado de cuenta no cuadra,no cuadra,saldos no cuadran,diferencia de saldos,lectura dudosa,calificacion baja,quality,balances do not tie',
             'Si saldo inicial + abonos - cargos no da el saldo final, o la calificación de la lectura es baja, el estado queda «Por revisar» y no se concilia. Compara contra el PDF: suele faltar una página, un renglón partido o un cargo de comisión.',

@@ -193,6 +193,23 @@ codeunit 50521 "KFA Agent Mgt"
         Audit.Log('TAREA_RECHAZADA', AgentTask.TableCaption(), Format(AgentTask."Entry No."), RejectReason);
     end;
 
+    /// <summary>
+    /// Cierra una tarea que ya no aplica porque alguien resolvió el asunto por otro camino (por ejemplo, registró el cobro a
+    /// mano). No cuenta como acierto ni como error del asistente.
+    /// </summary>
+    procedure Stop(var AgentTask: Record "KFA Agent Task"; Reason: Text)
+    var
+        Audit: Codeunit "KFA Audit";
+    begin
+        CheckWaiting(AgentTask);
+        AgentTask."Ready To Confirm" := false;
+        AgentTask.Status := AgentTask.Status::Stopped;
+        AgentTask.Feedback := CopyStr(Reason, 1, MaxStrLen(AgentTask.Feedback));
+        AgentTask.Modify();
+        AddStep(AgentTask."Entry No.", Enum::"KFA Step Kind"::Info, Reason);
+        Audit.Log('TAREA_DETENIDA', AgentTask.TableCaption(), Format(AgentTask."Entry No."), Reason);
+    end;
+
     /// <summary>La persona le da una instrucción al agente para que siga (p. ej. «el proveedor es el 30012»).</summary>
     procedure GiveInstruction(var AgentTask: Record "KFA Agent Task"; Instruction: Text)
     begin
