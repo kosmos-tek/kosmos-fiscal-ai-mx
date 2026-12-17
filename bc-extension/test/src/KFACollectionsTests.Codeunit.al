@@ -8,9 +8,9 @@ codeunit 50607 "KFA Collections Tests"
     Subtype = Test;
     TestPermissions = Disabled;
     Permissions = tabledata "Cust. Ledger Entry" = rim,
-                  tabledata "Detailed Cust. Ledg. Entry" = ri,
+                  tabledata "Detailed Cust. Ledg. Entry" = rim,
                   tabledata "Vendor Ledger Entry" = rim,
-                  tabledata "Detailed Vendor Ledg. Entry" = ri,
+                  tabledata "Detailed Vendor Ledg. Entry" = rim,
                   tabledata "Sales Invoice Header" = ri,
                   tabledata "KFA Vendor Complement" = rimd;
 
@@ -212,6 +212,11 @@ codeunit 50607 "KFA Collections Tests"
         Setup."Vendor Complement Block Days" := 5;
         Setup.Modify();
         NewJournalPayment(TempPayment);
+        // La prueba anterior confirmó (Commit) su propio pago al mismo proveedor: aquí sólo cuenta el de esta prueba.
+        Complement.Reset();
+        Complement.SetRange("Vendor No.", VendorTok);
+        Complement.SetFilter("Entry No.", '<>%1', EntryNo);
+        Complement.DeleteAll();
         Collections.CheckVendorPayment(TempPayment); // con el complemento recibido, el pago pasa
 
         Commit();
