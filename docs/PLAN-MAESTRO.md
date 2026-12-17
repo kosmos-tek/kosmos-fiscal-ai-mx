@@ -1,7 +1,7 @@
 # KOSMOS Fiscal AI MX · Plan maestro
 
 > Documento interno de KOSMOS TEK (socios). Parte de KOSMOS TEK Software Grupo.
-> Fecha: 17 dic 2026. Aprobado para construir. El documento completo (Word) es
+> Fecha: 14 dic 2026. Aprobado para construir. El documento completo (Word) es
 > `docs/KOSMOS-Fiscal-AI-MX-Diseno-de-la-solucion.docx`, generado con `node tools/docs/diseno-word.js`.
 
 ## 1. Idea en una frase
@@ -112,7 +112,7 @@ Está en `KFA Posting Guard`. Se ejecuta antes de crear cualquier diario y es de
 | 3 | Cuentas por pagar sin captura | Lee XML y PDF del correo; empata OC y recepción; deja la factura lista; redacta el correo de diferencias | Siguiente |
 | 4 | Cobranza y complementos de pago | Predice atrasos; envía recordatorios con PDF, XML y estado de cuenta; lee comprobantes; prepara el cobro; timbra el complemento | Siguiente |
 | 5 | Complementos de proveedores | Exige el complemento del proveedor y bloquea su siguiente pago | Siguiente |
-| 6 | Conexión con KOSMOS Gastos (**producto aparte**) | Nada: los gastos y reembolsos los hace KOSMOS Gastos. Aquí sólo llegan sus reembolsos como movimientos esperados para conciliar | Hecho (API de movimientos esperados) |
+| 6 | Gastos y reembolsos | Separa hojas con varios tickets; lee; factura; arma la hoja del empleado; aplica presupuesto y topes; hace el asiento; paga con la quincena | Siguiente (reusa la lógica de lectura y autofactura) |
 | 7 | KOSMOS Impuestos (Hoja de Ayuda) | Envía pólizas y CFDI; prepara ISR, IVA, DIOT, contabilidad electrónica, NIF y 69-B | Siguiente (conector) |
 | 8 | Buzón único | facturas@ clasifica todo y lo manda a su módulo, con filtro de relevancia | Siguiente |
 | 9 | Reglas en español | El contador escribe y la IA compila la regla | Siguiente |
@@ -145,6 +145,7 @@ Está en `KFA Posting Guard`. Se ejecuta antes de crear cualquier diario y es de
 | | KOSMOS AI MX Professional | KOSMOS AI MX Premium | KOSMOS AI MX Corporate |
 |---|---|---|---|
 | RFC | 1 | 3 | hasta 10 |
+| Tickets de gastos al mes | 400 | 1,000 | 2,000 |
 | Páginas de estados de cuenta | 300 | 900 | 2,500 |
 | Facturas de proveedor | 200 | 600 | 2,000 |
 | CFDI auditados (descarga masiva incluida) | 1,500 | 5,000 | 15,000 |
@@ -154,10 +155,12 @@ Está en `KFA Posting Guard`. Se ejecuta antes de crear cualquier diario y es de
 
 - **Cuotas del mes:** no se acumulan.
 - **Excedentes:**
+  - ticket: $3.50;
   - página: $4;
   - factura de proveedor: $4;
   - CFDI auditado: $0.40;
   - consulta al Asistente de Dirección Financiera: $6.
+- **Paquete de evento:** 1,000 tickets por $2,990, válido 12 meses.
 - **RFC adicional:** $3,490.
 - **Pago anual:** 2 meses gratis.
 
@@ -214,7 +217,8 @@ Está en `KFA Posting Guard`. Se ejecuta antes de crear cualquier diario y es de
    servicio Go.
 3. **Cobranza y complementos de pago**, de clientes y de proveedores.
 4. **Cuentas por pagar sin captura y buzón único.**
-5. **Conector a KOSMOS Impuestos.**
+5. **Gastos y reembolsos con lectura de hojas con varios tickets.**
+6. **Conector a KOSMOS Impuestos.**
 
 Cada módulo se suscribe a `OnExecuteTask` y `OnRevertTask` del agente, usa el candado contable y respeta la autonomía
 de su proceso.

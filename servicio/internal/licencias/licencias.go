@@ -32,7 +32,7 @@ type Licencia struct {
 }
 
 // ModulosConocidos son los módulos que el servicio puede habilitar o cortar por cliente.
-var ModulosConocidos = []string{"bancos", "cfdi", "descarga-masiva", "cxp", "cobranza", "complementos",
+var ModulosConocidos = []string{"bancos", "cfdi", "descarga-masiva", "cxp", "cobranza", "complementos", "gastos",
 	"compras", "cfo", "cierre", "impuestos", "aprobaciones"}
 
 // Permite indica si el módulo está habilitado para el cliente.

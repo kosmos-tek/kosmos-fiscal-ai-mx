@@ -66,7 +66,7 @@ EJEMPLOS = {
     "reglas de comisiones bancarias": "KFA-BANKS",
     "niveles de aprobación por monto": "KFA-APPROVALS",
     "¿pueden auditar mis CFDI del SAT?": "KFA-SOON-CFDI",
-    "¿cómo hago un reembolso de gastos de viaje?": "KFA-EXPENSES-PRODUCT",
+    "¿cómo hago un reembolso de gastos de viaje?": "KFA-SOON-EXPENSES",
     "flujo de efectivo a 13 semanas": "KFA-SOON-CASH",
     "¿cómo cierro el mes?": "PERIOD-CLOSE",
     "cierre mensual con revaluación": "KFA-SOON-CLOSE",

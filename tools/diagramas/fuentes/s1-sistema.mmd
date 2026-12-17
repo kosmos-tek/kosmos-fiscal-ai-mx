@@ -1,7 +1,7 @@
 %% titulo: Diagrama del sistema
 %% sub: Qué vive en Business Central, qué vive en el servicio KOSMOS y con qué se conecta
 flowchart TB
-  OTROS["Otros productos KOSMOS, aparte<br/>KOSMOS Gastos · KOSMOS Nómina · KOSMOS Impuestos<br/>sólo publican movimientos esperados por API"]
+  OTROS["Otros productos KOSMOS<br/>KOSMOS Gastos-Reembolso · KOSMOS Nómina · KOSMOS Impuestos<br/>publican movimientos esperados por API"]
   subgraph BC["Business Central del cliente · BC 21+ · en línea u on-premises"]
     direction LR
     KOSMO["Kosmo<br/>KOSMOS Business Assistant"]

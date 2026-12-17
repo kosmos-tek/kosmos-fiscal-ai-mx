@@ -92,7 +92,7 @@ const tareas = [
   [1049, "Auditoría CFDI", "Necesita tu atención", "unf", "CFDI de Servicios Grafitec en lista 69-B (presunto)", "23,200.00", 99, false, "El RFC del proveedor aparece en la lista 69-B del SAT. Revisa con tu contador.", "Claude Haiku"],
   [1048, "Estados de cuenta", "Hecha por el asistente", "fav", "Cobro Distribuidora Lumen aplicado a FV-10422", "12,760.00", 99, false, "", "Claude Sonnet"],
   [1047, "Cobranza", "Esperando aprobación", "amb", "Recordatorio con estado de cuenta a Comercial Tauro (45 días)", "96,580.00", 93, false, "Requiere aprobación de CxC por monto.", "Claude Haiku"],
-  [1046, "Complementos de pago", "Hecha", "strong", "Complemento de pago de Comercial Tauro aplicado a FV-10398", "58,000.00", 96, false, "", "Claude Sonnet"],
+  [1046, "Gastos", "Hecha", "strong", "Ticket Pemex 6 nov · Juan Pérez · deducible", "1,150.00", 96, false, "", "Claude Sonnet"],
 ];
 
 // 01 Bandeja KOSMOS AI
@@ -108,7 +108,7 @@ ${tareas.map((t, i) => `<tr class="${i < 2 ? "sel" : ""}"><td>${t[0]}</td><td>${
 <div class="r"><span>Cobranza</span><span class="fav">Automático</span></div>
 <div class="r"><span>Auditoría CFDI</span><span class="amb">Aprendiendo 140/200</span></div>
 <div class="r"><span>Cuentas por pagar</span><span class="amb">Aprendiendo 37/200</span></div>
-<div class="r"><span>Complementos de pago</span><span class="fav">Automático</span></div>
+<div class="r"><span>Gastos</span><span class="fav">Automático</span></div>
 <h4 style="margin-top:16px">Hoy</h4>
 <div class="r"><span>Hechas solas</span><span class="num">214</span></div>
 <div class="r"><span>Te necesitan</span><span class="num unf">4</span></div>
@@ -135,7 +135,7 @@ p["fai-03-terminos"] = marco("Bandeja KOSMOS AI", `<div class="wiz" style="width
 <div class="ft"><span class="btn pri">Aceptar y continuar</span><span class="btn">No acepto</span></div></div>`);
 
 // 04 Autonomía
-const aut = [["Estados de cuenta", "Aprendiendo", "amb", 86, 100, "50,000.00", 5, "Sí", 98.9], ["Auditoría CFDI", "Aprendiendo", "amb", 140, 200, "0.00", 5, "Sí", 99.4], ["Cuentas por pagar", "Aprendiendo", "amb", 37, 200, "20,000.00", 10, "Sí", 95.2], ["Cobranza", "Automático", "fav", 312, 100, "0.00", 5, "Sí", 99.7], ["Complementos de pago", "Automático", "fav", 260, 200, "50,000.00", 5, "Sí", 99.1], ["Compras", "Aprendiendo", "amb", 12, 200, "0.00", 10, "No", 91.7], ["Cierre de mes", "Aprendiendo", "amb", 4, 200, "0.00", 20, "No", 100], ["Antifraude", "Apagado", "neu", 0, 200, "0.00", 0, "No", 0]];
+const aut = [["Estados de cuenta", "Aprendiendo", "amb", 86, 100, "50,000.00", 5, "Sí", 98.9], ["Auditoría CFDI", "Aprendiendo", "amb", 140, 200, "0.00", 5, "Sí", 99.4], ["Cuentas por pagar", "Aprendiendo", "amb", 37, 200, "20,000.00", 10, "Sí", 95.2], ["Cobranza", "Automático", "fav", 312, 100, "0.00", 5, "Sí", 99.7], ["Gastos", "Automático", "fav", 260, 200, "5,000.00", 10, "Sí", 99.1], ["Compras", "Aprendiendo", "amb", 12, 200, "0.00", 10, "No", 91.7], ["Cierre de mes", "Aprendiendo", "amb", 4, 200, "0.00", 20, "No", 100], ["Antifraude", "Apagado", "neu", 0, 200, "0.00", 0, "No", 0]];
 p["fai-04-autonomia"] = marco("Configuración de KOSMOS Fiscal AI › <b>Autonomía del asistente</b>", `<div class="page">
 <div class="ph"><h1>Autonomía del asistente</h1><span class="sub">Se gana con aciertos seguidos y se pierde con un error o un cambio de IA</span></div>
 ${acciones(["Procesos"], ["Regresar a aprendizaje", "|", "Bitácora"])}

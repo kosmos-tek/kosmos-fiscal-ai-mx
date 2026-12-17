@@ -1,8 +1,9 @@
 # KOSMOS Fiscal AI MX · Estado en breve
 
 > Interno. 17 dic 2026. Parte de KOSMOS TEK Software Grupo.
-> **Producto aparte de KOSMOS Gastos.** Aquí no se programa nada de gastos, tickets ni reembolsos: KOSMOS Gastos,
-> KOSMOS Nómina y KOSMOS Impuestos sólo envían por API los pagos que van a salir del banco (movimientos esperados).
+> Relación con KOSMOS Gastos-Reembolso: el módulo 6 («Gastos y reembolsos») está planeado para reutilizar su lectura
+> de tickets y su autofactura. Además, Gastos, Nómina e Impuestos pueden avisar por API qué pagos van a salir del banco.
+> **Decisión pendiente tuya:** reutilizar Gastos dentro de Fiscal AI MX, venderlo aparte conectado por API, o ambas.
 
 ## Hecho y probado
 
@@ -15,7 +16,7 @@ Las pruebas corren dentro de Business Central, en un contenedor de GitHub Action
 | Estados de cuenta | Lee el PDF de cualquier banco, valida saldos, concilia y manda las dudas a la bandeja; las comisiones pasan por el candado |
 | Aprobaciones | Business Central, correo, WhatsApp, Telegram, Slack, Google Chat, Teams y portal; enlace de un solo uso |
 | IA | Suscripción: Claude administrado por KOSMOS. Licencia empresarial: Claude, OpenAI, Azure OpenAI, Gemini, Grok, Mistral, DeepSeek (no recomendado), IA local u otra compatible |
-| Kosmo (asistente en BC) | Temas, respuestas con datos reales, preguntas a la IA con cifras agregadas y 17 temas «Próximamente» |
+| Kosmo (asistente en BC) | Temas, respuestas con datos reales, preguntas a la IA con cifras agregadas y 18 temas «Próximamente» |
 | Términos y licencias | Aceptación obligatoria por versión; corte por falta de pago, total o por módulo |
 | API de movimientos esperados | Recibe pagos de KOSMOS Gastos, Nómina e Impuestos para reconocerlos en el estado de cuenta |
 
@@ -26,8 +27,10 @@ Las pruebas corren dentro de Business Central, en un contenedor de GitHub Action
    faltantes. **La descarga masiva todavía no existe.**
 3. **Cobranza y complementos de pago** (clientes y proveedores).
 4. **Cuentas por pagar sin captura y buzón único** (facturas@).
-5. **Conector con KOSMOS Impuestos** y **reglas en español**.
-6. Después: flujo de efectivo, antifraude, cierre mensual, pedidos por correo o WhatsApp, Asistente de Dirección
+5. **Gastos y reembolsos** (módulo 6): hojas con varios tickets, reutilizando la lectura y la autofactura de
+   KOSMOS Gastos-Reembolso.
+6. **Conector con KOSMOS Impuestos** y **reglas en español**.
+7. Después: flujo de efectivo, antifraude, cierre mensual, pedidos por correo o WhatsApp, Asistente de Dirección
    Financiera (MCP), compras, alta de proveedores y Administración.
 
 ## Diagramas
