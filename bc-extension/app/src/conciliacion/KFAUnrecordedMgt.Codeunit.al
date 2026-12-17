@@ -389,7 +389,7 @@ codeunit 50529 "KFA Unrecorded Mgt"
         InvoiceNo: Code[20];
         Evidence: Text;
     begin
-        Words := UpperCase(ConvertStr(Instruction, ',;:()«»"', '         ')).Split(' ');
+        Words := UpperCase(ConvertStr(Instruction, ',;:()«»"', '        ')).Split(' ');
         foreach Word in Words do begin
             Token := DelChr(Word.Trim(), '>', '.');
             if (StrLen(Token) >= 2) and (StrLen(Token) <= 20) then
