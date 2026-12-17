@@ -19,6 +19,7 @@ codeunit 50507 "KFA Claude Client"
         BadJsonErr: Label 'Claude devolvió una respuesta incompleta. Intenta de nuevo; si persiste, concilia este estado de cuenta a mano.';
         PromptHintLbl: Label 'Pista sobre el formato de este banco: %1', Comment = '%1 = pista';
         TranscribeLbl: Label 'Transcribe el estado de cuenta adjunto siguiendo el esquema.';
+        ReadDocumentLbl: Label 'Lee este documento siguiendo el esquema.';
 
     procedure ReadStatement(PdfBase64: Text; Hint: Text; var Statement: JsonObject; var ModelUsed: Text)
     var
@@ -45,6 +46,32 @@ codeunit 50507 "KFA Claude Client"
         Content.Add(TextBlock);
         ModelUsed := Setup."Reading Model";
         Statement := Ask(Setup."Reading Model", AIResources.StatementPrompt(), AIResources.StatementSchema(), 'low', 64000, Content);
+    end;
+
+    /// <summary>Lee un PDF o una foto (JPEG o PNG) sin XML: factura o comprobante de pago.</summary>
+    procedure ReadDocument(MediaType: Text; ContentBase64: Text; var Document: JsonObject)
+    var
+        Setup: Record "KFA Setup";
+        AIResources: Codeunit "KFA AI Resources";
+        Content: JsonArray;
+        Block: JsonObject;
+        Source: JsonObject;
+        TextBlock: JsonObject;
+    begin
+        Setup.GetRecordOnce();
+        Source.Add('type', 'base64');
+        Source.Add('media_type', MediaType);
+        Source.Add('data', ContentBase64);
+        if MediaType = 'application/pdf' then
+            Block.Add('type', 'document')
+        else
+            Block.Add('type', 'image');
+        Block.Add('source', Source);
+        Content.Add(Block);
+        TextBlock.Add('type', 'text');
+        TextBlock.Add('text', ReadDocumentLbl);
+        Content.Add(TextBlock);
+        Document := Ask(Setup."Reading Model", AIResources.DocumentPrompt(), AIResources.DocumentSchema(), 'low', 8000, Content);
     end;
 
     procedure Suggest(SystemPrompt: Text; Schema: Text; UserText: Text; var Suggestion: JsonObject)

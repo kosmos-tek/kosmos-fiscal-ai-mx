@@ -178,6 +178,104 @@ codeunit 50514 "KFA Journal Builder"
         exit(true);
     end;
 
+    /// <summary>
+    /// Cobro de un cliente que mandó su comprobante de pago: un renglón por factura (aplicado a ella) y, si sobra, otro a
+    /// cuenta del cliente, todos contra la cuenta bancaria. Nunca registra. Devuelve el número de documento usado.
+    /// </summary>
+    procedure CreateCustomerReceipt(CustomerNo: Code[20]; BankAccountNo: Code[20]; PostingDate: Date; CurrencyCode: Code[10]; Applications: Dictionary of [Code[20], Decimal]; OnAccount: Decimal; ExternalDocumentNo: Text; LineDescription: Text; DocumentHint: Code[20]): Code[20]
+    var
+        GenJournalBatch: Record "Gen. Journal Batch";
+        GenJournalLine: Record "Gen. Journal Line";
+        Audit: Codeunit "KFA Audit";
+        InvoiceNo: Code[20];
+        DocumentNo: Code[20];
+        NextLineNo: Integer;
+    begin
+        GetBatch(GenJournalBatch);
+        NextLineNo := LastLineNo(GenJournalBatch);
+        if PostingDate = 0D then
+            PostingDate := WorkDate();
+        DocumentNo := FreeDocumentNo(GenJournalBatch, PostingDate, DocumentHint);
+        foreach InvoiceNo in Applications.Keys() do
+            InsertReceiptLine(GenJournalBatch, NextLineNo, DocumentNo, CustomerNo, BankAccountNo, PostingDate, CurrencyCode, InvoiceNo,
+                -Applications.Get(InvoiceNo), ExternalDocumentNo, LineDescription);
+        if OnAccount <> 0 then
+            InsertReceiptLine(GenJournalBatch, NextLineNo, DocumentNo, CustomerNo, BankAccountNo, PostingDate, CurrencyCode, '',
+                -OnAccount, ExternalDocumentNo, LineDescription);
+        Audit.Log('DIARIO_COBRO_COMPROBANTE', GenJournalLine.TableCaption(), DocumentNo, CustomerNo);
+        exit(DocumentNo);
+    end;
+
+    /// <summary>Quita del diario el cobro que se capturó desde un comprobante. False si ya no está (por ejemplo, se registró).</summary>
+    procedure RemoveCustomerReceipt(CustomerNo: Code[20]; DocumentNo: Code[20]): Boolean
+    var
+        GenJournalBatch: Record "Gen. Journal Batch";
+        GenJournalLine: Record "Gen. Journal Line";
+    begin
+        GetBatch(GenJournalBatch);
+        GenJournalLine.SetRange("Journal Template Name", GenJournalBatch."Journal Template Name");
+        GenJournalLine.SetRange("Journal Batch Name", GenJournalBatch.Name);
+        GenJournalLine.SetRange("Document No.", DocumentNo);
+        GenJournalLine.SetRange("Account Type", GenJournalLine."Account Type"::Customer);
+        GenJournalLine.SetRange("Account No.", CustomerNo);
+        if GenJournalLine.IsEmpty() then
+            exit(false);
+        GenJournalLine.DeleteAll(true);
+        exit(true);
+    end;
+
+    local procedure InsertReceiptLine(GenJournalBatch: Record "Gen. Journal Batch"; var NextLineNo: Integer; DocumentNo: Code[20]; CustomerNo: Code[20]; BankAccountNo: Code[20]; PostingDate: Date; CurrencyCode: Code[10]; AppliesToDocNo: Code[20]; LineAmount: Decimal; ExternalDocumentNo: Text; LineDescription: Text)
+    var
+        GenJournalLine: Record "Gen. Journal Line";
+    begin
+        NextLineNo += 10000;
+        GenJournalLine.Init();
+        GenJournalLine."Journal Template Name" := GenJournalBatch."Journal Template Name";
+        GenJournalLine."Journal Batch Name" := GenJournalBatch.Name;
+        GenJournalLine."Line No." := NextLineNo;
+        GenJournalLine.Validate("Posting Date", PostingDate);
+        GenJournalLine.Validate("Document Type", GenJournalLine."Document Type"::Payment);
+        GenJournalLine."Document No." := DocumentNo;
+        GenJournalLine.Validate("Account Type", GenJournalLine."Account Type"::Customer);
+        GenJournalLine.Validate("Account No.", CustomerNo);
+        GenJournalLine.Validate("Bal. Account Type", GenJournalLine."Bal. Account Type"::"Bank Account");
+        GenJournalLine.Validate("Bal. Account No.", BankAccountNo);
+        if CurrencyCode <> '' then
+            GenJournalLine.Validate("Currency Code", CurrencyCode);
+        GenJournalLine.Validate(Amount, LineAmount);
+        if AppliesToDocNo <> '' then begin
+            // Sin validar, como en CreateCaptureLine: la validación estándar abre diálogos y aquí puede no haber persona.
+            GenJournalLine."Applies-to Doc. Type" := GenJournalLine."Applies-to Doc. Type"::Invoice;
+            GenJournalLine."Applies-to Doc. No." := AppliesToDocNo;
+        end;
+        GenJournalLine.Description := CopyStr(LineDescription, 1, MaxStrLen(GenJournalLine.Description));
+        GenJournalLine."External Document No." := CopyStr(ExternalDocumentNo, 1, MaxStrLen(GenJournalLine."External Document No."));
+        GenJournalLine.Insert(true);
+    end;
+
+    /// <summary>Siguiente número de la serie que todavía no usa otro renglón de la sección (o la pista si no hay serie).</summary>
+    local procedure FreeDocumentNo(GenJournalBatch: Record "Gen. Journal Batch"; PostingDate: Date; DocumentHint: Code[20]): Code[20]
+    var
+        GenJournalLine: Record "Gen. Journal Line";
+        DocumentNo: Code[20];
+        Tries: Integer;
+    begin
+        if GenJournalBatch."No. Series" <> '' then
+            DocumentNo := PeekNextNo(GenJournalBatch."No. Series", PostingDate);
+        if DocumentNo = '' then
+            exit(DocumentHint);
+        GenJournalLine.SetRange("Journal Template Name", GenJournalBatch."Journal Template Name");
+        GenJournalLine.SetRange("Journal Batch Name", GenJournalBatch.Name);
+        GenJournalLine.SetRange("Document No.", DocumentNo);
+        Tries := 0;
+        while (not GenJournalLine.IsEmpty()) and (Tries < 1000) do begin
+            DocumentNo := IncStr(DocumentNo);
+            GenJournalLine.SetRange("Document No.", DocumentNo);
+            Tries += 1;
+        end;
+        exit(DocumentNo);
+    end;
+
     local procedure InsertJournalLine(var StatementLine: Record "KFA Statement Line"; GenJournalBatch: Record "Gen. Journal Batch"; var DocumentNo: Code[20]; var NextLineNo: Integer; DocumentType: Enum "Gen. Journal Document Type"; AccountType: Enum "Gen. Journal Account Type"; AccountNo: Code[20]; AppliesToDocNo: Code[20]; LineAmount: Decimal; LineDescription: Text)
     var
         GenJournalLine: Record "Gen. Journal Line";

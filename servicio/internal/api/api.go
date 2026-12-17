@@ -3,6 +3,9 @@
 // Privacidad por diseño: el PDF y los datos del renglón viven sólo en memoria durante la solicitud. No se escriben en
 // disco, no se registran en logs y no se reenvían a nadie más que al modelo. Lo único que se guarda es el conteo de
 // páginas y tokens por cliente para cobrar el plan.
+//
+// Las dos excepciones son relevos que el cliente activa: el de aprobaciones (sólo metadatos) y el buzón por correo,
+// que guarda cifrados los adjuntos reenviados hasta que Business Central los recoge (máximo 7 días; ver paquete buzon).
 package api
 
 import (
@@ -20,6 +23,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/aprobaciones"
+	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/buzon"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/ia"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/licencias"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/medidor"
@@ -48,6 +52,10 @@ type Servidor struct {
 	Aprobaciones *aprobaciones.Almacen
 	Canales      *aprobaciones.Despachador
 	URLPublica   string // https://fiscal-ai.kosmostek.com: base de los enlaces /a/{token}
+
+	// Buzón por correo (opcional: sin almacén, las rutas responden 503 y el webhook 404).
+	Buzon        *buzon.Almacen
+	SecretoBuzon string // va en la ruta del webhook del proveedor de correo
 
 	// Términos y condiciones: sin una aceptación de TerminosMinima (AAAA-MM) o posterior, los módulos no responden.
 	Terminos       *terminos.Almacen
@@ -81,6 +89,7 @@ func Nuevo(m ia.Motor, l *licencias.Registro, med *medidor.Medidor, log *slog.Lo
 	})
 	s.mux.Handle("GET /a/{token}", pagina)
 	s.mux.Handle("POST /a/{token}", pagina)
+	s.rutasBuzon()
 	return s
 }
 
@@ -92,14 +101,20 @@ func (s *Servidor) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.Set("Cache-Control", "no-store")
 	h.Set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
 	limite := int64(maxCuerpoOtro)
-	if r.URL.Path == "/v1/estados-cuenta/leer" {
+	ruta := r.URL.Path
+	switch {
+	case ruta == "/v1/estados-cuenta/leer":
 		limite = maxCuerpoLeer
+	case ruta == "/v1/documentos/leer":
+		limite = maxCuerpoDoc
+	case strings.HasPrefix(ruta, "/v1/correo/entrante/"):
+		limite, ruta = maxCorreoEntrante, "/v1/correo/entrante/…" // el secreto no va a los logs
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, limite)
 	rw := &grabador{ResponseWriter: w, status: 200}
 	s.mux.ServeHTTP(rw, r)
 	// Sólo metadatos: nunca el cuerpo.
-	s.Log.Info("solicitud", "metodo", r.Method, "ruta", r.URL.Path, "status", rw.status, "ms", s.Ahora().Sub(inicio).Milliseconds(), "tenant", r.Header.Get("X-Kosmos-Tenant"))
+	s.Log.Info("solicitud", "metodo", r.Method, "ruta", ruta, "status", rw.status, "ms", s.Ahora().Sub(inicio).Milliseconds(), "tenant", r.Header.Get("X-Kosmos-Tenant"))
 }
 
 type grabador struct {

@@ -17,6 +17,10 @@ codeunit 50506 "KFA Service Client"
         ConfirmPathTok: Label '/v1/aprobaciones/confirmar', Locked = true;
         CancelPathTok: Label '/v1/aprobaciones/cancelar', Locked = true;
         TermsPathTok: Label '/v1/terminos/aceptar', Locked = true;
+        DocumentPathTok: Label '/v1/documentos/leer', Locked = true;
+        MailboxAddressPathTok: Label '/v1/buzon/direccion', Locked = true;
+        MailboxPendingPathTok: Label '/v1/buzon/pendientes', Locked = true;
+        MailboxConfirmPathTok: Label '/v1/buzon/confirmar', Locked = true;
         BearerTok: Label 'Bearer %1', Locked = true;
         TenantHeaderTok: Label 'X-Kosmos-Tenant', Locked = true;
         NoLicenseErr: Label 'Falta la llave de licencia de KOSMOS Fiscal AI. Captúrala en Configuración de KOSMOS Fiscal AI (te la da KOSMOS TEK al contratar).';
@@ -43,6 +47,63 @@ codeunit 50506 "KFA Service Client"
             ModelUsed := Json.GetText(Consumption, 'modelo');
             PagesUsed := Json.GetInteger(Consumption, 'paginas');
         end;
+    end;
+
+    /// <summary>Lee con la IA de KOSMOS un PDF o una foto sin XML. El servicio no guarda el archivo.</summary>
+    procedure ReadDocument(FileName: Text; ContentBase64: Text; var Document: JsonObject)
+    var
+        Json: Codeunit "KFA Json";
+        Body: JsonObject;
+        Response: JsonObject;
+        BodyText: Text;
+    begin
+        Body.Add('nombre', FileName);
+        Body.Add('contenidoBase64', ContentBase64);
+        Body.WriteTo(BodyText);
+        Response := Send('POST', DocumentPathTok, BodyText);
+        if not Json.GetObject(Response, 'documento', Document) then
+            Error(BadResponseErr);
+    end;
+
+    /// <summary>Dirección de KOSMOS a la que la empresa reenvía su facturas@ (se crea la primera vez).</summary>
+    procedure MailboxAddress(CompanyKey: Text): Text
+    var
+        Json: Codeunit "KFA Json";
+    begin
+        exit(Json.GetText(Send('POST', MailboxAddressPathTok, CompanyBody(CompanyKey)), 'direccion'));
+    end;
+
+    /// <summary>Lo que llegó al buzón y la empresa no ha recogido (archivos en Base64). No se borra hasta confirmar.</summary>
+    procedure MailboxPending(CompanyKey: Text; MaxFiles: Integer): JsonObject
+    var
+        Body: JsonObject;
+        BodyText: Text;
+    begin
+        Body.Add('empresa', CompanyKey);
+        Body.Add('max', MaxFiles);
+        Body.WriteTo(BodyText);
+        exit(Send('POST', MailboxPendingPathTok, BodyText));
+    end;
+
+    procedure MailboxConfirm(CompanyKey: Text; Ids: JsonArray)
+    var
+        Body: JsonObject;
+        BodyText: Text;
+    begin
+        Body.Add('empresa', CompanyKey);
+        Body.Add('ids', Ids);
+        Body.WriteTo(BodyText);
+        Send('POST', MailboxConfirmPathTok, BodyText);
+    end;
+
+    local procedure CompanyBody(CompanyKey: Text): Text
+    var
+        Body: JsonObject;
+        BodyText: Text;
+    begin
+        Body.Add('empresa', CompanyKey);
+        Body.WriteTo(BodyText);
+        exit(BodyText);
     end;
 
     procedure Suggest(Request: JsonObject; var Suggestion: JsonObject)

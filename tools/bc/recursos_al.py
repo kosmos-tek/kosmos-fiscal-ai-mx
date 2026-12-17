@@ -20,10 +20,12 @@ def procedimiento(nombre, texto, doc):
 def generar():
     esquema = (REC / "estado-cuenta.schema.json").read_text(encoding="utf-8")
     prompt = (REC / "prompt-estado-cuenta.md").read_text(encoding="utf-8")
+    esquema_doc = (REC / "documento.schema.json").read_text(encoding="utf-8")
+    prompt_doc = (REC / "prompt-documento.md").read_text(encoding="utf-8")
     return "\n".join([
         "#if KOSMOS_COMPLETA",
         "// ARCHIVO GENERADO por tools/bc/recursos_al.py desde servicio/internal/ia/recursos. No lo edites a mano.",
-        "/// <summary>Prompt y esquema JSON con que la IA lee los estados de cuenta (sólo edición Completa).</summary>",
+        "/// <summary>Prompts y esquemas JSON con que la IA lee estados de cuenta y documentos sin XML (sólo edición Completa).</summary>",
         "codeunit 50515 \"KFA AI Resources\"",
         "{",
         "    Access = Internal;",
@@ -31,6 +33,10 @@ def generar():
         procedimiento("StatementSchema", esquema, "Esquema JSON de la salida estructurada."),
         "",
         procedimiento("StatementPrompt", prompt, "Instrucciones de sistema para transcribir el estado de cuenta."),
+        "",
+        procedimiento("DocumentSchema", esquema_doc, "Esquema JSON de un PDF o foto sin XML (factura o comprobante de pago)."),
+        "",
+        procedimiento("DocumentPrompt", prompt_doc, "Instrucciones de sistema para leer un PDF o foto sin XML."),
         "}",
         "#endif",
         "",

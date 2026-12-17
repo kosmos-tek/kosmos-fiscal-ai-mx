@@ -7,6 +7,9 @@
 ///   (prefiere la recepción u orden que el XML menciona). Al confirmar (o solo, con autonomía ganada) deja la factura de
 ///   compra lista con sus líneas de la recepción, el folio y el UUID. Nunca registra. Si hay diferencia, redacta el
 ///   correo para el proveedor.
+/// - PDF o foto sin XML: se lee con IA. Si es una factura de proveedor, sigue el mismo camino pero siempre con duda (sin XML
+///   no es deducible) y con el correo para pedir el XML; cuando el XML llega, la lectura del PDF se hace a un lado. Si es
+///   un comprobante de pago de un cliente, va a «KFA Customer Receipt Mgt».
 /// </summary>
 codeunit 50531 "KFA Payables Mgt"
 {
@@ -51,7 +54,18 @@ codeunit 50531 "KFA Payables Mgt"
         TransferTok: Label 'CFDI de traslado: no lleva pago. Se archivó.';
         NotCfdiTok: Label 'No es un CFDI: se archivó sin procesar.';
         NotReadableTok: Label 'El XML no se pudo leer: se archivó. Si es una factura, pídele al proveedor el XML de nuevo.';
-        OtherFileTok: Label 'No es XML ni PDF: se archivó sin procesar.';
+        OtherFileTok: Label 'No es XML, PDF ni foto: se archivó sin procesar.';
+        NotReadByAITok: Label 'No se pudo leer con IA: %1', Comment = '%1 = error';
+        EmptyFileTok: Label 'el archivo llegó vacío.';
+        AIOtherTok: Label 'Se leyó con IA y no es una factura ni un comprobante de pago: se archivó. %1', Comment = '%1 = dudas de lectura';
+        AIDoubtTok: Label 'Se leyó con IA de %1 y no llegó el XML: revisa los datos y pídele el XML al proveedor (sin XML no es deducible).', Comment = '%1 = archivo';
+        AIWarningsTok: Label 'Dudas de lectura: %1', Comment = '%1 = advertencias';
+        XmlSubjectTok: Label 'XML de la factura %1', Comment = '%1 = folio';
+        XmlBodyTok: Label 'Hola, %1:\\Recibimos el PDF de la factura %2 por %3, pero no su XML. Por favor mándanoslo respondiendo este correo; sin el XML no podemos registrarla.\\Gracias,\%4', Comment = '%1 = proveedor, %2 = folio, %3 = total, %4 = empresa';
+        ComplementPdfTok: Label 'Llegó el PDF de un complemento de pago sin su XML: pídele el XML al proveedor y súbelo al buzón.';
+        XmlArrivedTok: Label 'Llegó el XML (folio %1 del buzón): se procesa con el XML y esta lectura del PDF ya no se usa.', Comment = '%1 = folio';
+        XmlCompletesTok: Label 'Es el XML de la factura que se leyó del PDF (folio %1 del buzón); el UUID quedó en el documento de compra %2.', Comment = '%1 = folio, %2 = documento';
+        XmlCompletesPostedTok: Label 'Es el XML de la factura que se leyó del PDF (folio %1 del buzón); el documento %2 ya se registró: guarda este XML con la factura registrada.', Comment = '%1 = folio, %2 = documento';
         DuplicateTok: Label 'Ya había llegado (folio %1 del buzón).', Comment = '%1 = folio';
         AlreadyCapturedTok: Label 'Ya está capturada en Business Central como %1.', Comment = '%1 = documento';
         PdfCompanionTok: Label 'PDF del XML %1 que llegó en el mismo correo.', Comment = '%1 = archivo';
@@ -71,6 +85,8 @@ codeunit 50531 "KFA Payables Mgt"
         LettersTok: Label 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', Locked = true;
         SeparatorTok: Label ', ', Locked = true;
         FilterSeparatorTok: Label '|', Locked = true;
+        AIConfidence: Decimal;
+        AIWarnings: Text;
 
     /// <summary>Recibe un archivo en el buzón único y lo procesa. Devuelve el folio del buzón.</summary>
     procedure Receive(FileName: Text; Sender: Text; Subject: Text; MessageId: Text; Content: InStream; SourceName: Text): Integer
@@ -109,6 +125,7 @@ codeunit 50531 "KFA Payables Mgt"
     /// <summary>Clasifica el archivo y lo manda a su módulo. Se puede repetir con «Procesar de nuevo».</summary>
     procedure Process(var MailboxItem: Record "KFA Mailbox Item")
     var
+        AIReader: Codeunit "KFA AI Reader";
         Extension: Text;
     begin
         if MailboxItem.Status in [MailboxItem.Status::Processed, MailboxItem.Status::Ignored, MailboxItem.Status::Duplicate] then
@@ -117,7 +134,7 @@ codeunit 50531 "KFA Payables Mgt"
         if Extension.EndsWith('.xml') then
             ProcessXml(MailboxItem)
         else
-            if Extension.EndsWith('.pdf') then
+            if AIReader.DocumentMediaType(Extension) <> '' then
                 ProcessPdf(MailboxItem)
             else
                 SetResult(MailboxItem, MailboxItem.Kind::Other, MailboxItem.Status::Ignored, OtherFileTok);
@@ -128,6 +145,7 @@ codeunit 50531 "KFA Payables Mgt"
     var
         AgentTask: Record "KFA Agent Task";
         AgentMgt: Codeunit "KFA Agent Mgt";
+        ReceiptMgt: Codeunit "KFA Customer Receipt Mgt";
     begin
         if MailboxItem.Status <> MailboxItem.Status::"Needs Attention" then
             exit;
@@ -135,14 +153,24 @@ codeunit 50531 "KFA Payables Mgt"
             AgentMgt.Stop(AgentTask, ReprocessedTok);
         MailboxItem.Status := MailboxItem.Status::New;
         MailboxItem.Modify();
-        Process(MailboxItem);
+        // Lo que ya se leyó con IA no se vuelve a leer: se vuelve a empatar con lo que hay hoy en Business Central.
+        case true of
+            MailboxItem.Kind = MailboxItem.Kind::"Customer Payment Receipt":
+                ReceiptMgt.Rematch(MailboxItem, ReprocessedTok);
+            MailboxItem."Read By AI" and (MailboxItem.Kind in [MailboxItem.Kind::"Vendor Invoice", MailboxItem.Kind::"Vendor Credit Memo"]):
+                begin
+                    AIConfidence := 70;
+                    AIWarnings := '';
+                    ProcessAIFields(MailboxItem);
+                end;
+            else
+                Process(MailboxItem);
+        end;
     end;
 
     local procedure ProcessXml(var MailboxItem: Record "KFA Mailbox Item")
     var
-        Collections: Codeunit "KFA Collections Mgt";
         Document: XmlDocument;
-        CompanyRfc: Text;
     begin
         if not ReadXml(MailboxItem, Document) then begin
             SetResult(MailboxItem, MailboxItem.Kind::Other, MailboxItem.Status::Ignored, NotReadableTok);
@@ -153,41 +181,240 @@ codeunit 50531 "KFA Payables Mgt"
             SetResult(MailboxItem, MailboxItem.Kind::Other, MailboxItem.Status::Ignored, NotCfdiTok);
             exit;
         end;
+        if not IsForUs(MailboxItem) then
+            exit;
+        if SupersedeAIRead(MailboxItem) then
+            exit;
+        if IsDuplicate(MailboxItem) then
+            exit;
+        RouteByType(MailboxItem);
+        MarkPdfCompanions(MailboxItem);
+    end;
+
+    /// <summary>Lo que emitió la propia empresa o está a nombre de otro RFC se archiva. Devuelve false si se archivó.</summary>
+    local procedure IsForUs(var MailboxItem: Record "KFA Mailbox Item"): Boolean
+    var
+        Collections: Codeunit "KFA Collections Mgt";
+        CompanyRfc: Text;
+    begin
         CompanyRfc := Collections.CompanyRfc();
         if (CompanyRfc <> '') and (MailboxItem."Issuer RFC" = CompanyRfc) then begin
             SetResult(MailboxItem, MailboxItem.Kind::"Own Document", MailboxItem.Status::Ignored, OwnDocumentTok);
-            exit;
+            exit(false);
         end;
         if (CompanyRfc <> '') and (MailboxItem."Receiver RFC" <> '') and (MailboxItem."Receiver RFC" <> CompanyRfc) then begin
             SetResult(MailboxItem, MailboxItem.Kind::"Not For Us", MailboxItem.Status::Ignored, StrSubstNo(NotForUsTok, MailboxItem."Receiver RFC"));
-            exit;
+            exit(false);
         end;
-        if IsDuplicate(MailboxItem) then
-            exit;
+        exit(true);
+    end;
 
+    local procedure RouteByType(var MailboxItem: Record "KFA Mailbox Item")
+    begin
         case MailboxItem."Document Type" of
             'I':
                 ProcessVendorInvoice(MailboxItem);
             'E':
                 ProcessVendorCredit(MailboxItem);
             'P':
-                ProcessComplement(MailboxItem);
+                if MailboxItem."Read By AI" then
+                    SetResult(MailboxItem, MailboxItem.Kind::"Vendor Payment Complement", MailboxItem.Status::"Needs Attention", ComplementPdfTok)
+                else
+                    ProcessComplement(MailboxItem);
             'N':
                 SetResult(MailboxItem, MailboxItem.Kind::Payroll, MailboxItem.Status::Ignored, PayrollTok);
             else
                 SetResult(MailboxItem, MailboxItem.Kind::Other, MailboxItem.Status::Ignored, TransferTok);
         end;
-        MarkPdfCompanions(MailboxItem);
     end;
 
+    /// <summary>
+    /// PDF o foto. Si su XML llegó en el mismo correo, es sólo la representación impresa. Si no, se lee con IA: factura de
+    /// proveedor, comprobante de pago de un cliente u otra cosa. Si la IA no está configurada o falla, se pide el XML.
+    /// </summary>
     local procedure ProcessPdf(var MailboxItem: Record "KFA Mailbox Item")
     var
         XmlItem: Record "KFA Mailbox Item";
+        ReceiptMgt: Codeunit "KFA Customer Receipt Mgt";
+        Json: Codeunit "KFA Json";
+        Document: JsonObject;
+        Payment: JsonObject;
+        ErrorText: Text;
     begin
-        if FindXmlOfMessage(MailboxItem, XmlItem) then
-            SetResult(MailboxItem, MailboxItem.Kind::"PDF Companion", MailboxItem.Status::Processed, StrSubstNo(PdfCompanionTok, XmlItem."File Name"))
-        else
-            SetResult(MailboxItem, MailboxItem.Kind::"PDF Without XML", MailboxItem.Status::"Needs Attention", PdfAloneTok);
+        if FindXmlOfMessage(MailboxItem, XmlItem) then begin
+            SetResult(MailboxItem, MailboxItem.Kind::"PDF Companion", MailboxItem.Status::Processed, StrSubstNo(PdfCompanionTok, XmlItem."File Name"));
+            exit;
+        end;
+        if not ReadWithAI(MailboxItem, Document, ErrorText) then begin
+            SetResult(MailboxItem, MailboxItem.Kind::"PDF Without XML", MailboxItem.Status::"Needs Attention", PdfAloneTok + ' ' + StrSubstNo(NotReadByAITok, ErrorText));
+            exit;
+        end;
+        MailboxItem."Read By AI" := true;
+        AIConfidence := Json.GetInteger(Document, 'confianza');
+        AIWarnings := JoinTexts(Document, 'advertencias');
+        case Json.GetText(Document, 'tipo') of
+            'factura':
+                ProcessAIInvoice(MailboxItem, Document);
+            'comprobante_pago':
+                begin
+                    if not Json.GetObject(Document, 'pago', Payment) then
+                        Clear(Payment);
+                    ReceiptMgt.Process(MailboxItem, Payment, AIConfidence, AIWarnings);
+                end;
+            else
+                SetResult(MailboxItem, MailboxItem.Kind::Other, MailboxItem.Status::Ignored, StrSubstNo(AIOtherTok, AIWarnings));
+        end;
+    end;
+
+    local procedure ReadWithAI(var MailboxItem: Record "KFA Mailbox Item"; var Document: JsonObject; var ErrorText: Text): Boolean
+    var
+        Setup: Record "KFA Setup";
+        Base64Convert: Codeunit "Base64 Convert";
+        InStr: InStream;
+        ContentBase64: Text;
+        Handled: Boolean;
+    begin
+        MailboxItem.CalcFields(Content);
+        if not MailboxItem.Content.HasValue() then begin
+            ErrorText := EmptyFileTok;
+            exit(false);
+        end;
+        MailboxItem.Content.CreateInStream(InStr);
+        ContentBase64 := Base64Convert.ToBase64(InStr);
+        OnBeforeReadWithAI(MailboxItem."File Name", ContentBase64, Document, Handled);
+        if Handled then
+            exit(true);
+        Setup.GetRecordOnce();
+        ClearLastError();
+        if TryReadDocument(MailboxItem."File Name", ContentBase64, Document) then
+            exit(true);
+        ErrorText := GetLastErrorText();
+        exit(false);
+    end;
+
+    [TryFunction]
+    local procedure TryReadDocument(FileName: Text; ContentBase64: Text; var Document: JsonObject)
+    var
+        AIReader: Codeunit "KFA AI Reader";
+    begin
+        AIReader.ReadDocument(FileName, ContentBase64, Document);
+    end;
+
+    /// <summary>Factura impresa o en foto: se toman los datos que leyó la IA y sigue el camino de un XML.</summary>
+    local procedure ProcessAIInvoice(var MailboxItem: Record "KFA Mailbox Item"; Document: JsonObject)
+    var
+        Json: Codeunit "KFA Json";
+        Invoice: JsonObject;
+        DocumentType: Text;
+        Uuid: Text;
+        Currency: Text;
+    begin
+        if not Json.GetObject(Document, 'factura', Invoice) then
+            Clear(Invoice);
+        DocumentType := UpperCase(CopyStr(Json.GetText(Invoice, 'tipo_comprobante'), 1, 1));
+        if DocumentType = '' then
+            DocumentType := 'I';
+        MailboxItem."Document Type" := CopyStr(DocumentType, 1, MaxStrLen(MailboxItem."Document Type"));
+        Uuid := UpperCase(Json.GetText(Invoice, 'uuid').Trim());
+        if StrLen(Uuid) <> 36 then
+            Uuid := '';
+        MailboxItem.UUID := CopyStr(Uuid, 1, MaxStrLen(MailboxItem.UUID));
+        MailboxItem."Issuer RFC" := CopyStr(CleanRfc(Json.GetText(Invoice, 'rfc_emisor')), 1, MaxStrLen(MailboxItem."Issuer RFC"));
+        MailboxItem."Issuer Name" := CopyStr(Json.GetText(Invoice, 'nombre_emisor'), 1, MaxStrLen(MailboxItem."Issuer Name"));
+        MailboxItem."Receiver RFC" := CopyStr(CleanRfc(Json.GetText(Invoice, 'rfc_receptor')), 1, MaxStrLen(MailboxItem."Receiver RFC"));
+        MailboxItem."Vendor Invoice No." := CopyStr(UpperCase(DelChr(Json.GetText(Invoice, 'serie') + Json.GetText(Invoice, 'folio'), '=', ' ')), 1, MaxStrLen(MailboxItem."Vendor Invoice No."));
+        if MailboxItem."Vendor Invoice No." = '' then
+            MailboxItem."Vendor Invoice No." := CopyStr(MailboxItem.UUID, 1, MaxStrLen(MailboxItem."Vendor Invoice No."));
+        MailboxItem."Document Date" := Json.GetDate(Invoice, 'fecha');
+        MailboxItem.Subtotal := Json.GetDecimal(Invoice, 'subtotal');
+        MailboxItem.Discount := Json.GetDecimal(Invoice, 'descuento');
+        MailboxItem.Total := Json.GetDecimal(Invoice, 'total');
+        Currency := UpperCase(Json.GetText(Invoice, 'moneda'));
+        if not (Currency in ['', 'MXN', 'XXX']) then
+            MailboxItem."Currency Code" := CopyStr(Currency, 1, MaxStrLen(MailboxItem."Currency Code"));
+        MailboxItem."Mentioned References" := CopyStr(JoinTexts(Invoice, 'referencias'), 1, MaxStrLen(MailboxItem."Mentioned References"));
+        MailboxItem.Modify();
+        ProcessAIFields(MailboxItem);
+    end;
+
+    local procedure ProcessAIFields(var MailboxItem: Record "KFA Mailbox Item")
+    begin
+        if not IsForUs(MailboxItem) then
+            exit;
+        if IsDuplicate(MailboxItem) then
+            exit;
+        RouteByType(MailboxItem);
+    end;
+
+    /// <summary>
+    /// Llegó el XML de una factura que antes se leyó del PDF. Si todavía no había documento de compra, la lectura del PDF
+    /// se hace a un lado y sigue el XML. Si ya lo había, el XML sólo completa el UUID. Devuelve true si ya no hay más que hacer.
+    /// </summary>
+    local procedure SupersedeAIRead(var MailboxItem: Record "KFA Mailbox Item"): Boolean
+    var
+        Earlier: Record "KFA Mailbox Item";
+        AgentTask: Record "KFA Agent Task";
+        PurchaseHeader: Record "Purchase Header";
+        AgentMgt: Codeunit "KFA Agent Mgt";
+    begin
+        if not (MailboxItem."Document Type" in ['I', 'E']) then
+            exit(false);
+        if not FindAIReadTwin(MailboxItem, Earlier) then
+            exit(false);
+        if Earlier."Purchase Document No." = '' then begin
+            if FindOpenTask(Earlier, AgentTask) then
+                AgentMgt.Stop(AgentTask, StrSubstNo(XmlArrivedTok, MailboxItem."Entry No."));
+            SetResult(Earlier, Earlier.Kind::"PDF Companion", Earlier.Status::Processed, StrSubstNo(XmlArrivedTok, MailboxItem."Entry No."));
+            exit(false);
+        end;
+        MailboxItem.Kind := Earlier.Kind;
+        MailboxItem."Vendor No." := Earlier."Vendor No.";
+        MailboxItem."Purchase Document No." := Earlier."Purchase Document No.";
+        PurchaseHeader.SetFilter("Document Type", '%1|%2', PurchaseHeader."Document Type"::Invoice, PurchaseHeader."Document Type"::"Credit Memo");
+        PurchaseHeader.SetRange("No.", Earlier."Purchase Document No.");
+        if not PurchaseHeader.FindFirst() then begin
+            SetResult(MailboxItem, MailboxItem.Kind, MailboxItem.Status::Processed, StrSubstNo(XmlCompletesPostedTok, Earlier."Entry No.", Earlier."Purchase Document No."));
+            exit(true);
+        end;
+        if PurchaseHeader."Fiscal Invoice Number PAC" = '' then begin
+            PurchaseHeader."Fiscal Invoice Number PAC" := MailboxItem.UUID;
+            PurchaseHeader.Modify();
+        end;
+        SetResult(MailboxItem, MailboxItem.Kind, MailboxItem.Status::Processed, StrSubstNo(XmlCompletesTok, Earlier."Entry No.", Earlier."Purchase Document No."));
+        exit(true);
+    end;
+
+    /// <summary>La lectura con IA de la misma factura: por UUID, por RFC y folio, o porque llegó en el mismo correo.</summary>
+    local procedure FindAIReadTwin(MailboxItem: Record "KFA Mailbox Item"; var Earlier: Record "KFA Mailbox Item"): Boolean
+    begin
+        Earlier.SetRange("Read By AI", true);
+        Earlier.SetFilter(Kind, '%1|%2', Earlier.Kind::"Vendor Invoice", Earlier.Kind::"Vendor Credit Memo");
+        Earlier.SetFilter(Status, '%1|%2', Earlier.Status::Processed, Earlier.Status::"Needs Attention");
+        Earlier.SetFilter("Entry No.", '<>%1', MailboxItem."Entry No.");
+        if MailboxItem.UUID <> '' then begin
+            Earlier.SetRange(UUID, MailboxItem.UUID);
+            if Earlier.FindFirst() then
+                exit(true);
+            Earlier.SetRange(UUID);
+        end;
+        if (MailboxItem."Issuer RFC" <> '') and (MailboxItem."Vendor Invoice No." <> '') then begin
+            Earlier.SetRange("Issuer RFC", MailboxItem."Issuer RFC");
+            Earlier.SetRange("Vendor Invoice No.", MailboxItem."Vendor Invoice No.");
+            if Earlier.FindFirst() then
+                exit(true);
+            Earlier.SetRange("Issuer RFC");
+            Earlier.SetRange("Vendor Invoice No.");
+        end;
+        if MailboxItem."Message ID" = '' then
+            exit(false);
+        Earlier.SetRange("Message ID", MailboxItem."Message ID");
+        exit(Earlier.FindFirst());
+    end;
+
+    /// <summary>Para pruebas e integraciones: entrega la lectura del documento sin llamar a la IA.</summary>
+    [IntegrationEvent(false, false)]
+    procedure OnBeforeReadWithAI(FileName: Text; ContentBase64: Text; var Document: JsonObject; var Handled: Boolean)
+    begin
     end;
 
     /// <summary>Si el PDF llegó antes que su XML en el mismo correo, ahora ya tiene pareja.</summary>
@@ -221,10 +448,23 @@ codeunit 50531 "KFA Payables Mgt"
     var
         Earlier: Record "KFA Mailbox Item";
     begin
-        if MailboxItem.UUID = '' then
-            exit(false);
-        Earlier.SetCurrentKey(UUID);
-        Earlier.SetRange(UUID, MailboxItem.UUID);
+        case true of
+            MailboxItem.UUID <> '':
+                begin
+                    Earlier.SetCurrentKey(UUID);
+                    Earlier.SetRange(UUID, MailboxItem.UUID);
+                end;
+            MailboxItem."Read By AI" and (MailboxItem."Issuer RFC" <> '') and (MailboxItem."Vendor Invoice No." <> ''):
+                begin
+                    Earlier.SetRange("Issuer RFC", MailboxItem."Issuer RFC");
+                    Earlier.SetRange("Vendor Invoice No.", MailboxItem."Vendor Invoice No.");
+                end;
+            else
+                exit(false);
+        end;
+        // Un XML no es duplicado de la lectura con IA de su PDF: la reemplaza (SupersedeAIRead).
+        if not MailboxItem."Read By AI" then
+            Earlier.SetRange("Read By AI", false);
         Earlier.SetFilter("Entry No.", '<>%1', MailboxItem."Entry No.");
         Earlier.SetFilter(Status, '%1|%2', Earlier.Status::Processed, Earlier.Status::"Needs Attention");
         if not Earlier.FindFirst() then
@@ -307,7 +547,10 @@ codeunit 50531 "KFA Payables Mgt"
             Clear(Vendor);
         Net := MailboxItem.Subtotal - MailboxItem.Discount;
         Tolerance := AmountTolerance();
-        XmlText := Compact(ContentText(MailboxItem));
+        if MailboxItem."Read By AI" then
+            XmlText := Compact(MailboxItem."Mentioned References")
+        else
+            XmlText := Compact(ContentText(MailboxItem));
         CollectPending(MailboxItem."Vendor No.", Pending, Orders);
         foreach Receipt in Pending.Keys() do begin
             AllReceipts := AddItem(AllReceipts, Receipt);
@@ -486,6 +729,8 @@ codeunit 50531 "KFA Payables Mgt"
         Title: Text;
         Name: Text;
     begin
+        if MailboxItem."Read By AI" then
+            AddAIReading(MailboxItem, Reason, Confidence, Doubt);
         Name := MailboxItem."Issuer Name";
         if MailboxItem."Vendor No." <> '' then
             Name := VendorName(MailboxItem."Vendor No.");
@@ -506,6 +751,37 @@ codeunit 50531 "KFA Payables Mgt"
         CheckVendor(MailboxItem, Problems);
         if AgentMgt.Route(AgentTask, Problems, Doubt) then
             ExecuteAutomatically(AgentTask, MailboxItem);
+    end;
+
+    /// <summary>Sin XML nunca va solo: la duda dice que se leyó con IA y la razón trae el correo para pedir el XML.</summary>
+    local procedure AddAIReading(MailboxItem: Record "KFA Mailbox Item"; var Reason: Text; var Confidence: Decimal; var Doubt: Text)
+    var
+        Vendor: Record Vendor;
+        CompanyInformation: Record "Company Information";
+        Collections: Codeunit "KFA Collections Mgt";
+        AIDoubt: Text;
+        Recipient: Text;
+        Body: Text;
+    begin
+        if not CompanyInformation.Get() then
+            Clear(CompanyInformation);
+        if not Vendor.Get(MailboxItem."Vendor No.") then begin
+            Clear(Vendor);
+            Vendor.Name := CopyStr(MailboxItem."Issuer Name", 1, MaxStrLen(Vendor.Name));
+        end;
+        Recipient := Vendor."E-Mail";
+        if Recipient = '' then
+            Recipient := MailboxItem.Sender;
+        AIDoubt := StrSubstNo(AIDoubtTok, MailboxItem."File Name");
+        if AIWarnings <> '' then
+            AIDoubt += ' ' + StrSubstNo(AIWarningsTok, AIWarnings);
+        if Doubt <> '' then
+            AIDoubt += ' ' + Doubt;
+        Doubt := AIDoubt;
+        if (AIConfidence > 0) and (Confidence > AIConfidence) then
+            Confidence := AIConfidence;
+        Body := StrSubstNo(XmlBodyTok, Vendor.Name, MailboxItem."Vendor Invoice No.", Collections.Money(MailboxItem.Total), CompanyInformation.Name);
+        Reason += NewLine() + NewLine() + Lines(StrSubstNo(DraftTok, Recipient, StrSubstNo(XmlSubjectTok, MailboxItem."Vendor Invoice No."), Body));
     end;
 
     local procedure CheckVendor(MailboxItem: Record "KFA Mailbox Item"; var Problems: List of [Text])
@@ -857,6 +1133,27 @@ codeunit 50531 "KFA Payables Mgt"
     local procedure Source(MailboxItem: Record "KFA Mailbox Item"): Text
     begin
         exit(StrSubstNo(SourceTok, InvoiceKindTok, Format(MailboxItem."Entry No.", 0, 9)));
+    end;
+
+    local procedure JoinTexts(JObject: JsonObject; KeyName: Text): Text
+    var
+        Json: Codeunit "KFA Json";
+        Values: JsonArray;
+        Value: JsonToken;
+        Result: Text;
+    begin
+        if not Json.GetArray(JObject, KeyName, Values) then
+            exit('');
+        foreach Value in Values do
+            if Value.IsValue() then
+                if not Value.AsValue().IsNull() then
+                    Result := AddItem(Result, Value.AsValue().AsText().Trim());
+        exit(Result);
+    end;
+
+    local procedure CleanRfc(Value: Text): Text
+    begin
+        exit(UpperCase(DelChr(Value, '=', ' -.')));
     end;
 
     local procedure Lines(Value: Text): Text

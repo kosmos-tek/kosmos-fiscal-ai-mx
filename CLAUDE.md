@@ -167,6 +167,9 @@ Son nombres internos del código.
 
 | Variable | Uso |
 |---|---|
+| `KOSMOS_BUZON_LLAVE` | Base64 de 32 bytes (AES-256-GCM) para guardar los adjuntos del buzón por correo; sin ella el buzón está apagado |
+| `KOSMOS_BUZON_DIR`, `KOSMOS_BUZON_DOMINIO` | Carpeta del buzón (por defecto `/var/lib/kosmos-fiscal/buzon`) y dominio de las direcciones (`buzon.kosmostek.mx`) |
+| `KOSMOS_BUZON_SECRETO` | Secreto en la ruta del webhook `POST /v1/correo/entrante/{secreto}` (Postmark, Mailgun o SendGrid) |
 | `KOSMOS_URL_PUBLICA` | URL base de los enlaces `/a/{token}` |
 | `KOSMOS_APROBACIONES` | Archivo de solicitudes (por defecto `/var/lib/kosmos-fiscal/aprobaciones.json`) |
 | `KOSMOS_TELEGRAM_TOKEN` | Bot de Telegram |
@@ -175,6 +178,7 @@ Son nombres internos del código.
 
 - **Licencias**: se recargan cada minuto.
 - **Solicitudes de aprobación**: se purgan a los 30 días.
+- **Buzón por correo**: los adjuntos se guardan cifrados y se borran al confirmarlos Business Central o a los 7 días.
 
 ## 7. Marca
 

@@ -1,0 +1,51 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tipo", "confianza", "factura", "pago", "advertencias"],
+  "properties": {
+    "tipo": { "type": "string", "enum": ["factura", "comprobante_pago", "otro"], "description": "factura: CFDI o factura impresa; comprobante_pago: transferencia, SPEI, depósito o ficha de pago; otro: cualquier otra cosa" },
+    "confianza": { "type": "integer", "description": "0 a 100: qué tan seguro estás del tipo y de los importes" },
+    "factura": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tipo_comprobante", "rfc_emisor", "nombre_emisor", "rfc_receptor", "serie", "folio", "uuid", "fecha", "subtotal", "descuento", "total", "moneda", "referencias"],
+      "properties": {
+        "tipo_comprobante": { "type": "string", "description": "I ingreso, E egreso o nota de crédito, P pago; cadena vacía si no es factura" },
+        "rfc_emisor": { "type": "string" },
+        "nombre_emisor": { "type": "string" },
+        "rfc_receptor": { "type": "string" },
+        "serie": { "type": "string" },
+        "folio": { "type": "string" },
+        "uuid": { "type": "string", "description": "Folio fiscal de 36 caracteres o cadena vacía" },
+        "fecha": { "type": "string", "description": "AAAA-MM-DD" },
+        "subtotal": { "type": "number" },
+        "descuento": { "type": "number" },
+        "total": { "type": "number" },
+        "moneda": { "type": "string", "description": "MXN, USD o EUR" },
+        "referencias": { "type": "array", "items": { "type": "string" }, "description": "Órdenes de compra, remisiones, pedidos o recepciones que menciona" }
+      }
+    },
+    "pago": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fecha", "importe", "moneda", "banco_ordenante", "nombre_ordenante", "rfc_ordenante", "cuenta_ordenante", "banco_beneficiario", "nombre_beneficiario", "cuenta_beneficiario", "clave_rastreo", "referencia", "concepto", "facturas"],
+      "properties": {
+        "fecha": { "type": "string", "description": "AAAA-MM-DD" },
+        "importe": { "type": "number" },
+        "moneda": { "type": "string", "description": "MXN, USD o EUR" },
+        "banco_ordenante": { "type": "string" },
+        "nombre_ordenante": { "type": "string", "description": "Quien paga" },
+        "rfc_ordenante": { "type": "string" },
+        "cuenta_ordenante": { "type": "string", "description": "Cuenta o CLABE de quien paga, tal como aparece (puede venir enmascarada)" },
+        "banco_beneficiario": { "type": "string" },
+        "nombre_beneficiario": { "type": "string", "description": "Quien recibe" },
+        "cuenta_beneficiario": { "type": "string", "description": "Cuenta o CLABE que recibe, tal como aparece (puede venir enmascarada)" },
+        "clave_rastreo": { "type": "string", "description": "Clave de rastreo SPEI o cadena vacía" },
+        "referencia": { "type": "string", "description": "Referencia numérica, folio u operación" },
+        "concepto": { "type": "string" },
+        "facturas": { "type": "array", "items": { "type": "string" }, "description": "Folios, serie y folio o UUID de facturas que dice pagar" }
+      }
+    },
+    "advertencias": { "type": "array", "items": { "type": "string" }, "description": "Dudas de lectura en español: datos cortados, ilegibles o contradictorios" }
+  }
+}

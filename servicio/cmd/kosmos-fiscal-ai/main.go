@@ -16,6 +16,7 @@
 package main
 
 import (
+	"encoding/base64"
 	"log/slog"
 	"net/http"
 	"os"
@@ -23,6 +24,7 @@ import (
 
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/api"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/aprobaciones"
+	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/buzon"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/ia"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/licencias"
 	"github.com/kosmos-tek/kosmos-fiscal-ai-mx/servicio/internal/medidor"
@@ -72,6 +74,29 @@ func main() {
 			for range time.Tick(6 * time.Hour) {
 				if _, err := alm.Purgar(time.Now(), 30*24*time.Hour); err != nil {
 					log.Error("purga de aprobaciones", "err", err)
+				}
+			}
+		}()
+	}
+	// Buzón por correo: sin llave no se activa (las rutas responden 503).
+	if llave := os.Getenv("KOSMOS_BUZON_LLAVE"); llave != "" {
+		b, err := base64.StdEncoding.DecodeString(llave)
+		if err != nil {
+			log.Error("KOSMOS_BUZON_LLAVE debe ser Base64 de 32 bytes", "err", err)
+			os.Exit(1)
+		}
+		alm, err := buzon.Abrir(env("KOSMOS_BUZON_DIR", "/var/lib/kosmos-fiscal/buzon"), b, env("KOSMOS_BUZON_DOMINIO", "buzon.kosmostek.mx"))
+		if err != nil {
+			log.Error("no se pudo abrir el buzón", "err", err)
+			os.Exit(1)
+		}
+		srv.Buzon, srv.SecretoBuzon = alm, os.Getenv("KOSMOS_BUZON_SECRETO")
+		go func() {
+			for range time.Tick(time.Hour) {
+				if n, err := alm.Purgar(time.Now(), buzon.Vigencia); err != nil {
+					log.Error("purga del buzón", "err", err)
+				} else if n > 0 {
+					log.Info("purga del buzón", "archivos", n)
 				}
 			}
 		}()

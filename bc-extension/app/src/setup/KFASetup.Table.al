@@ -263,10 +263,16 @@ table 50500 "KFA Setup"
         }
         field(85; "AP Amount Tolerance"; Decimal)
         {
-            Caption = 'Tolerancia al empatar facturas de proveedores';
+            Caption = 'Tolerancia al empatar importes';
             AutoFormatType = 1;
             InitValue = 1;
             MinValue = 0;
+        }
+        field(86; "Mailbox Address"; Text[250])
+        {
+            Caption = 'Dirección para reenviar facturas@';
+            Editable = false;
+            ExtendedDatatype = EMail;
         }
         field(50; "Defaults Version"; Integer)
         {

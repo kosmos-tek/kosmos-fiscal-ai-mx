@@ -215,10 +215,12 @@ codeunit 50530 "KFA Collections Mgt"
 
     // ───────────── Cobranza ─────────────
 
+    /// <summary>Recordatorios de facturas vencidas y por vencer. No se le recuerda a quien ya mandó su comprobante de pago.</summary>
     procedure ScanReminders()
     var
         Setup: Record "KFA Setup";
         Invoice: Record "Cust. Ledger Entry";
+        ReceiptMgt: Codeunit "KFA Customer Receipt Mgt";
     begin
         Setup.GetRecordOnce();
         CloseReminderTasks(Setup);
@@ -230,7 +232,8 @@ codeunit 50530 "KFA Collections Mgt"
             if Invoice.FindSet() then
                 repeat
                     if (Invoice."Remaining Amount" > 0) and ReminderDue(Source(ReminderTok, Invoice."Entry No."), Setup."Overdue Reminder Every (Days)") then
-                        CreateReminderTask(Invoice, false, 0);
+                        if not ReceiptMgt.PaymentAnnounced(Invoice."Customer No.", Invoice."Document No.") then
+                            CreateReminderTask(Invoice, false, 0);
                 until Invoice.Next() = 0;
         end;
         if Setup."Reminder Days Before Due" > 0 then begin
@@ -240,7 +243,8 @@ codeunit 50530 "KFA Collections Mgt"
                     if Invoice."Remaining Amount" > 0 then
                         if IsLateCustomer(Invoice."Customer No.", Setup."Late Customer Days") then
                             if ReminderDue(Source(PreventiveTok, Invoice."Entry No."), 0) then
-                                CreateReminderTask(Invoice, true, AverageDaysLate(Invoice."Customer No."));
+                                if not ReceiptMgt.PaymentAnnounced(Invoice."Customer No.", Invoice."Document No.") then
+                                    CreateReminderTask(Invoice, true, AverageDaysLate(Invoice."Customer No."));
                 until Invoice.Next() = 0;
         end;
     end;
@@ -833,6 +837,19 @@ codeunit 50530 "KFA Collections Mgt"
         Vendor.Reset();
         Vendor.SetRange("VAT Registration No.", CopyStr(Rfc, 1, MaxStrLen(Vendor."VAT Registration No.")));
         exit(Vendor.FindFirst());
+    end;
+
+    /// <summary>Cliente por su RFC (campo RFC de México y, si no, el RFC/NIF). El RFC genérico no identifica a nadie.</summary>
+    procedure FindCustomerByRfc(Rfc: Text; var Customer: Record Customer): Boolean
+    begin
+        if (Rfc = '') or (Rfc in ['XAXX010101000', 'XEXX010101000']) then
+            exit(false);
+        Customer.SetRange("RFC No.", CopyStr(Rfc, 1, MaxStrLen(Customer."RFC No.")));
+        if Customer.FindFirst() then
+            exit(true);
+        Customer.Reset();
+        Customer.SetRange("VAT Registration No.", CopyStr(Rfc, 1, MaxStrLen(Customer."VAT Registration No.")));
+        exit(Customer.FindFirst());
     end;
 
     local procedure AttributeOf(Document: XmlDocument; ElementName: Text; AttributeName: Text): Text

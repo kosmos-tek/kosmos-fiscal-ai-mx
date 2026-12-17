@@ -13,6 +13,7 @@ codeunit 50524 "KFA OpenAI Compat Client"
     var
         BearerTok: Label 'Bearer %1', Locked = true;
         DataUrlTok: Label 'data:application/pdf;base64,%1', Locked = true;
+        ImageDataUrlTok: Label 'data:%1;base64,%2', Locked = true;
         SchemaInPromptTok: Label '%1\n\nResponde sólo con un objeto JSON que cumpla este esquema: %2', Locked = true;
         NoConfigErr: Label 'Faltan la dirección o el modelo de tu IA en Configuración de KOSMOS Fiscal AI.';
         NoKeyErr: Label 'Falta la llave de tu IA en Configuración de KOSMOS Fiscal AI.';
@@ -50,6 +51,33 @@ codeunit 50524 "KFA OpenAI Compat Client"
         UserContent.Add(TextPart(Hint));
         Statement := Ask(SystemPrompt, Schema, UserContent, 32000);
         ModelUsed := Setup."Compatible Model";
+    end;
+
+    /// <summary>Lee un PDF o una foto sin XML. Sólo con OpenAI, que acepta el archivo completo.</summary>
+    procedure ReadDocument(SystemPrompt: Text; Schema: Text; FileName: Text; MediaType: Text; ContentBase64: Text; var Document: JsonObject)
+    var
+        Setup: Record "KFA Setup";
+        UserContent: JsonArray;
+        FilePart: JsonObject;
+        FileObject: JsonObject;
+        ImageObject: JsonObject;
+    begin
+        Setup.GetRecordOnce();
+        if Setup."AI Provider" <> Setup."AI Provider"::OpenAI then
+            Error(CannotReadErr);
+        if MediaType = 'application/pdf' then begin
+            FileObject.Add('filename', FileName);
+            FileObject.Add('file_data', StrSubstNo(DataUrlTok, ContentBase64));
+            FilePart.Add('type', 'file');
+            FilePart.Add('file', FileObject);
+        end else begin
+            ImageObject.Add('url', StrSubstNo(ImageDataUrlTok, MediaType, ContentBase64));
+            FilePart.Add('type', 'image_url');
+            FilePart.Add('image_url', ImageObject);
+        end;
+        UserContent.Add(FilePart);
+        UserContent.Add(TextPart('Lee este documento siguiendo el esquema.'));
+        Document := Ask(SystemPrompt, Schema, UserContent, 8000);
     end;
 
     procedure Ping()

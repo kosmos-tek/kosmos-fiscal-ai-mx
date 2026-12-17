@@ -12,6 +12,7 @@ enum 50515 "KFA Mailbox Kind"
     value(5; "Own Document") { Caption = 'Emitido por esta empresa'; }
     value(6; "Not For Us") { Caption = 'A nombre de otra empresa'; }
     value(7; "PDF Companion") { Caption = 'PDF de un XML recibido'; }
-    value(8; "PDF Without XML") { Caption = 'PDF sin XML'; }
+    value(8; "PDF Without XML") { Caption = 'PDF o foto sin XML'; }
     value(9; Other) { Caption = 'Otro'; }
+    value(10; "Customer Payment Receipt") { Caption = 'Comprobante de pago de cliente'; }
 }

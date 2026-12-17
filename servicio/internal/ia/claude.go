@@ -135,3 +135,37 @@ func (c *Claude) Responder(ctx context.Context, pregunta, contexto string) (stri
 	}
 	return r.Respuesta, consumo, nil
 }
+
+// LeerDocumento lee una factura impresa o un comprobante de pago (PDF, JPEG o PNG). Nunca aplica nada: Business
+// Central propone y una persona confirma.
+func (c *Claude) LeerDocumento(ctx context.Context, archivo []byte, tipoMedio string) (Documento, Consumo, error) {
+	datos := base64.StdEncoding.EncodeToString(archivo)
+	var bloque anthropic.BetaContentBlockParamUnion
+	if tipoMedio == "application/pdf" {
+		bloque = anthropic.NewBetaDocumentBlock(anthropic.BetaBase64PDFSourceParam{Data: datos})
+	} else {
+		bloque = anthropic.NewBetaImageBlock(anthropic.BetaBase64ImageSourceParam{Data: datos, MediaType: anthropic.BetaBase64ImageSourceMediaType(tipoMedio)})
+	}
+	crudo, consumo, err := c.pedir(ctx, TareaLectura, PromptDocumento, EsquemaDocumento, anthropic.BetaOutputConfigEffortLow, 8000,
+		bloque, anthropic.NewBetaTextBlock("Lee este documento siguiendo el esquema."))
+	if err != nil {
+		return Documento{}, consumo, err
+	}
+	var d Documento
+	if err := json.Unmarshal(crudo, &d); err != nil {
+		return Documento{}, consumo, fmt.Errorf("respuesta inválida del modelo: %w", err)
+	}
+	if d.Advertencias == nil {
+		d.Advertencias = []string{}
+	}
+	if d.Factura.Referencias == nil {
+		d.Factura.Referencias = []string{}
+	}
+	if d.Pago.Facturas == nil {
+		d.Pago.Facturas = []string{}
+	}
+	if d.Confianza < 0 || d.Confianza > 100 {
+		d.Confianza = 0
+	}
+	return d, consumo, nil
+}

@@ -274,7 +274,11 @@ page 50500 "KFA Setup"
                 Caption = 'Cuentas por pagar y buzón único';
                 field(APAmountTolerance; Rec."AP Amount Tolerance")
                 {
-                    ToolTip = 'Diferencia máxima entre el subtotal de la factura del proveedor y lo recibido y no facturado para considerar que cuadran. Arriba de esto, el asistente redacta el correo de la diferencia.';
+                    ToolTip = 'Diferencia máxima para considerar que dos importes cuadran: el subtotal de la factura del proveedor contra lo recibido y no facturado, y el comprobante de pago de un cliente contra el saldo de sus facturas. Arriba de esto, el asistente pregunta.';
+                }
+                field(MailboxAddress; Rec."Mailbox Address")
+                {
+                    ToolTip = 'Reenvía aquí el correo facturas@ de la empresa (una regla de reenvío en Outlook o Gmail). El servicio KOSMOS guarda los archivos cifrados y Business Central los recoge cada 10 minutos. Se obtiene con «Dirección para reenviar».';
                 }
             }
             group(AgentGroup)
@@ -380,6 +384,20 @@ page 50500 "KFA Setup"
                     AIReader: Codeunit "KFA AI Reader";
                 begin
                     Message(AIReader.TestConnection());
+                end;
+            }
+            action(GetMailboxAddress)
+            {
+                Caption = 'Dirección para reenviar';
+                ToolTip = 'Pide al servicio KOSMOS la dirección a la que reenvías facturas@ y programa la revisión del correo cada 10 minutos.';
+                Image = MailSetup;
+
+                trigger OnAction()
+                var
+                    MailboxPull: Codeunit "KFA Mailbox Pull";
+                begin
+                    MailboxPull.ShowAddress();
+                    CurrPage.Update(false);
                 end;
             }
             action(AssignAdmin)

@@ -36,6 +36,12 @@ func (m *motorFalso) Responder(_ context.Context, pregunta, _ string) (string, i
 	return "Abre Estados de cuenta con IA.", ia.Consumo{Modelo: "claude-haiku-5-5", TokensEntrada: 400, TokensSalida: 30}, nil
 }
 
+func (m *motorFalso) LeerDocumento(_ context.Context, _ []byte, tipo string) (ia.Documento, ia.Consumo, error) {
+	m.llamadas++
+	return ia.Documento{Tipo: "comprobante_pago", Confianza: 92, Pago: ia.Pago{Importe: 2320, ClaveRastreo: "MBAN01002612170001", Facturas: []string{"A-15"}}},
+		ia.Consumo{Modelo: "claude-sonnet-5-5", TokensEntrada: 1500, TokensSalida: 300}, nil
+}
+
 func TestAsistente(t *testing.T) {
 	s, _, logs := preparar(t, licencias.Licencia{})
 	w := pedir(s, "/v1/asistente/preguntar", "llave-prueba", `{"pregunta":"¿Cómo importo un estado de cuenta de RFC XAXX010101000?","contexto":"temas"}`)

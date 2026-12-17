@@ -19,6 +19,11 @@ codeunit 50505 "KFA AI Reader"
 #endif
         AssistantTermsErr: Label 'Para usar la IA, primero acepta los términos y condiciones de KOSMOS Fiscal AI MX.';
         NotStatementErr: Label 'El PDF no parece un estado de cuenta bancario. Revisa que subiste el archivo correcto.';
+        DocumentTermsErr: Label 'Para leer PDF y fotos con IA, primero acepta los términos y condiciones de KOSMOS Fiscal AI MX.';
+        NotReadableTypeErr: Label 'Sólo se leen con IA archivos PDF, JPG o PNG.';
+#if KOSMOS_COMPLETA
+        AzureCannotReadDocumentErr: Label 'Azure OpenAI sólo se usa para sugerencias. Para leer PDF y fotos elige Claude, OpenAI o el servicio KOSMOS.';
+#endif
 
     procedure ReadStatement(PdfBase64: Text; Hint: Text; var Statement: JsonObject; var ModelUsed: Text; var PagesUsed: Integer)
     var
@@ -47,6 +52,56 @@ codeunit 50505 "KFA AI Reader"
         end;
         if not Json.GetBoolean(Statement, 'es_estado_de_cuenta') then
             Error(NotStatementErr);
+    end;
+
+    /// <summary>
+    /// Lee un PDF o una foto que llegó sin XML (factura o comprobante de pago) con el proveedor configurado. No pide
+    /// aceptar términos con una ventana: corre en la cola de proyectos; si no están aceptados, falla con el motivo.
+    /// </summary>
+    procedure ReadDocument(FileName: Text; ContentBase64: Text; var Document: JsonObject)
+    var
+        Setup: Record "KFA Setup";
+        ServiceClient: Codeunit "KFA Service Client";
+#if KOSMOS_COMPLETA
+        ClaudeClient: Codeunit "KFA Claude Client";
+        CompatClient: Codeunit "KFA OpenAI Compat Client";
+        AIResources: Codeunit "KFA AI Resources";
+#endif
+        MediaType: Text;
+    begin
+        if not TermsMgt.IsAcceptedByAnyone() then
+            Error(DocumentTermsErr);
+        MediaType := DocumentMediaType(FileName);
+        if MediaType = '' then
+            Error(NotReadableTypeErr);
+        Setup.GetRecordOnce();
+        case Setup."AI Provider" of
+            Setup."AI Provider"::"KOSMOS Service":
+                ServiceClient.ReadDocument(FileName, ContentBase64, Document);
+#if KOSMOS_COMPLETA
+            Setup."AI Provider"::Claude:
+                ClaudeClient.ReadDocument(MediaType, ContentBase64, Document);
+            Setup."AI Provider"::"Azure OpenAI":
+                Error(AzureCannotReadDocumentErr);
+            else
+                CompatClient.ReadDocument(AIResources.DocumentPrompt(), AIResources.DocumentSchema(), FileName, MediaType, ContentBase64, Document);
+#endif
+        end;
+    end;
+
+    /// <summary>Tipo de los archivos que la IA puede leer, o '' si no se puede.</summary>
+    procedure DocumentMediaType(FileName: Text): Text
+    begin
+        FileName := LowerCase(FileName);
+        case true of
+            FileName.EndsWith('.pdf'):
+                exit('application/pdf');
+            FileName.EndsWith('.jpg'), FileName.EndsWith('.jpeg'):
+                exit('image/jpeg');
+            FileName.EndsWith('.png'):
+                exit('image/png');
+        end;
+        exit('');
     end;
 
     /// <summary>Pide una sugerencia. Devuelve el id del candidato elegido ('' si ninguno), la confianza y la razón.</summary>

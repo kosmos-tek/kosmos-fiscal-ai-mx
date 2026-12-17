@@ -1,6 +1,7 @@
 /// <summary>
 /// Cada archivo que llega al buzón único (facturas@): por correo a través del servicio KOSMOS o Power Automate, por la
 /// API o subido a mano. El asistente lo clasifica y lo manda a su módulo; lo que no es de cuentas por pagar se archiva.
+/// Un PDF o una foto sin XML se lee con IA: factura de proveedor o comprobante de pago de un cliente.
 /// </summary>
 table 50519 "KFA Mailbox Item"
 {
@@ -120,6 +121,36 @@ table 50519 "KFA Mailbox Item"
         field(26; "Related Entry No."; Integer)
         {
             Caption = 'Complemento registrado';
+        }
+        field(27; "Read By AI"; Boolean)
+        {
+            Caption = 'Leído con IA';
+        }
+        field(28; "Customer No."; Code[20])
+        {
+            Caption = 'Cliente';
+            TableRelation = Customer;
+        }
+        field(29; "Mentioned References"; Text[250])
+        {
+            Caption = 'Referencias que menciona';
+        }
+        field(30; "Applies-to Invoices"; Text[250])
+        {
+            Caption = 'Facturas que liquida';
+        }
+        field(31; "Bank Account No."; Code[20])
+        {
+            Caption = 'Cuenta bancaria';
+            TableRelation = "Bank Account";
+        }
+        field(32; "Payment Reference"; Text[100])
+        {
+            Caption = 'Referencia del pago';
+        }
+        field(33; "Journal Document No."; Code[20])
+        {
+            Caption = 'Documento del diario';
         }
     }
 

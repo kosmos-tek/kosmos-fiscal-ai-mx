@@ -39,4 +39,9 @@ func TestEsquema(t *testing.T) {
 		t.Fatal(err)
 	}
 	revisar(t, "sugerencia", s)
+	var d map[string]any
+	if err := json.Unmarshal(EsquemaDocumento, &d); err != nil {
+		t.Fatal(err)
+	}
+	revisar(t, "documento", d)
 }

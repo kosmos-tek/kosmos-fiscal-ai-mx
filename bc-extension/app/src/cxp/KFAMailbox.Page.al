@@ -1,4 +1,4 @@
-/// <summary>Buzón único: todo lo que llega a facturas@ y en qué quedó.</summary>
+/// <summary>Buzón único: todo lo que llega a facturas@ (facturas, PDF, fotos y comprobantes de pago) y en qué quedó.</summary>
 page 50521 "KFA Mailbox"
 {
     Caption = 'Buzón único';
@@ -33,7 +33,11 @@ page 50521 "KFA Mailbox"
                 }
                 field(Kind; Rec.Kind)
                 {
-                    ToolTip = 'Qué es: factura, nota de crédito o complemento de proveedor, recibo de nómina, PDF, o algo que no es de esta empresa.';
+                    ToolTip = 'Qué es: factura, nota de crédito o complemento de proveedor, comprobante de pago de un cliente, recibo de nómina, PDF, o algo que no es de esta empresa.';
+                }
+                field(ReadByAI; Rec."Read By AI")
+                {
+                    ToolTip = 'Llegó en PDF o foto sin XML y los datos se leyeron con IA: revísalos antes de confirmar.';
                 }
                 field(Note; Rec.Note)
                 {
@@ -75,6 +79,31 @@ page 50521 "KFA Mailbox"
                 {
                     ToolTip = 'Factura o nota de crédito de compra que quedó lista.';
                 }
+                field(CustomerNo; Rec."Customer No.")
+                {
+                    ToolTip = 'Cliente que mandó el comprobante de pago.';
+                }
+                field(AppliesToInvoices; Rec."Applies-to Invoices")
+                {
+                    ToolTip = 'Facturas del cliente a las que se aplica el cobro.';
+                }
+                field(BankAccountNo; Rec."Bank Account No.")
+                {
+                    ToolTip = 'Cuenta bancaria a la que llegó el pago.';
+                }
+                field(PaymentReference; Rec."Payment Reference")
+                {
+                    ToolTip = 'Clave de rastreo SPEI o referencia del comprobante de pago.';
+                }
+                field(JournalDocumentNo; Rec."Journal Document No.")
+                {
+                    ToolTip = 'Documento del cobro en el diario, sin registrar.';
+                }
+                field(MentionedReferences; Rec."Mentioned References")
+                {
+                    ToolTip = 'Órdenes, recepciones o facturas que menciona el documento leído con IA.';
+                    Visible = false;
+                }
                 field(UUID; Rec.UUID)
                 {
                     ToolTip = 'Folio fiscal del CFDI.';
@@ -105,8 +134,8 @@ page 50521 "KFA Mailbox"
         {
             action(Upload)
             {
-                Caption = 'Subir XML o PDF';
-                ToolTip = 'Sube un XML o PDF como si hubiera llegado a facturas@. El asistente lo clasifica y lo manda a su módulo.';
+                Caption = 'Subir XML, PDF o foto';
+                ToolTip = 'Sube un XML, PDF o foto como si hubiera llegado a facturas@. El asistente lo clasifica y lo manda a su módulo; un PDF o foto sin XML se lee con IA.';
                 Image = Import;
 
                 trigger OnAction()
@@ -123,10 +152,37 @@ page 50521 "KFA Mailbox"
                     CurrPage.Update(false);
                 end;
             }
+            action(PullMail)
+            {
+                Caption = 'Revisar el correo ahora';
+                ToolTip = 'Recoge ya lo que llegó a facturas@ sin esperar la revisión automática de cada 10 minutos.';
+                Image = Refresh;
+
+                trigger OnAction()
+                var
+                    MailboxPull: Codeunit "KFA Mailbox Pull";
+                begin
+                    MailboxPull.PullNow();
+                    CurrPage.Update(false);
+                end;
+            }
+            action(MailboxAddress)
+            {
+                Caption = 'Dirección para reenviar';
+                ToolTip = 'Te da la dirección a la que reenvías facturas@ y programa la revisión del correo cada 10 minutos.';
+                Image = MailSetup;
+
+                trigger OnAction()
+                var
+                    MailboxPull: Codeunit "KFA Mailbox Pull";
+                begin
+                    MailboxPull.ShowAddress();
+                end;
+            }
             action(ProcessAgain)
             {
                 Caption = 'Procesar de nuevo';
-                ToolTip = 'Vuelve a procesar el documento, por ejemplo después de dar de alta al proveedor o registrar la recepción.';
+                ToolTip = 'Vuelve a procesar el documento, por ejemplo después de dar de alta al proveedor o al cliente, o de registrar la recepción. Lo leído con IA no se vuelve a leer.';
                 Image = Refresh;
 
                 trigger OnAction()
@@ -142,7 +198,7 @@ page 50521 "KFA Mailbox"
             action(Download)
             {
                 Caption = 'Descargar archivo';
-                ToolTip = 'Descarga el XML o PDF tal como llegó.';
+                ToolTip = 'Descarga el XML, PDF o foto tal como llegó.';
                 Image = Export;
 
                 trigger OnAction()
@@ -181,10 +237,32 @@ page 50521 "KFA Mailbox"
                         Page.Run(Page::"Purchase Credit Memo", PurchaseHeader);
                 end;
             }
+            action(OpenJournal)
+            {
+                Caption = 'Abrir el diario del cobro';
+                ToolTip = 'Abre el diario donde quedó el cobro del cliente, sin registrar.';
+                Image = Journal;
+
+                trigger OnAction()
+                var
+                    Setup: Record "KFA Setup";
+                    GenJournalLine: Record "Gen. Journal Line";
+                begin
+                    if Rec."Journal Document No." = '' then
+                        Error(NoJournalErr);
+                    Setup.GetRecordOnce();
+                    GenJournalLine.SetRange("Journal Template Name", Setup."Journal Template Name");
+                    GenJournalLine.SetRange("Journal Batch Name", Setup."Journal Batch Name");
+                    GenJournalLine.SetRange("Document No.", Rec."Journal Document No.");
+                    if GenJournalLine.IsEmpty() then
+                        Error(JournalPostedErr, Rec."Journal Document No.");
+                    Page.Run(Page::"General Journal", GenJournalLine);
+                end;
+            }
             action(Inbox)
             {
                 Caption = 'Bandeja KOSMOS AI';
-                ToolTip = 'Facturas de proveedores que esperan tu decisión.';
+                ToolTip = 'Facturas de proveedores y cobros de clientes que esperan tu decisión.';
                 Image = TaskList;
                 RunObject = page "KFA Agent Tasks";
             }
@@ -199,6 +277,7 @@ page 50521 "KFA Mailbox"
         area(Promoted)
         {
             actionref(Upload_Promoted; Upload) { }
+            actionref(PullMail_Promoted; PullMail) { }
             actionref(ProcessAgain_Promoted; ProcessAgain) { }
             actionref(OpenPurchaseDocument_Promoted; OpenPurchaseDocument) { }
         }
@@ -218,8 +297,10 @@ page 50521 "KFA Mailbox"
 
     var
         StatusStyle: Text;
-        UploadTitleTxt: Label 'Subir XML o PDF al buzón único';
-        FileFilterTxt: Label 'XML o PDF (*.xml;*.pdf)|*.xml;*.pdf', Locked = true;
+        UploadTitleTxt: Label 'Subir XML, PDF o foto al buzón único';
+        FileFilterTxt: Label 'XML, PDF o foto (*.xml;*.pdf;*.jpg;*.jpeg;*.png)|*.xml;*.pdf;*.jpg;*.jpeg;*.png', Locked = true;
+        NoJournalErr: Label 'Este documento no dejó un cobro en el diario.';
+        JournalPostedErr: Label 'El cobro %1 ya no está en el diario: probablemente ya se registró. Búscalo en Movimientos de clientes.', Comment = '%1 = documento';
         OnlyAttentionErr: Label 'Sólo se vuelve a procesar lo que necesita tu atención.';
         NoDocumentErr: Label 'El documento de compra %1 ya no existe o ya se registró. Búscalo en Facturas de compra registradas.', Comment = '%1 = documento';
 }
