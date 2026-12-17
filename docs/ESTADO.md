@@ -7,7 +7,7 @@
 
 ## Hecho y probado
 
-Las pruebas corren dentro de Business Central, en un contenedor de GitHub Actions: **50 de 50 en BC 21.5 y en la
+Las pruebas corren dentro de Business Central, en un contenedor de GitHub Actions: **62 de 62 en BC 21.5 y en la
 última versión**. El servicio Go tiene sus propias pruebas en verde.
 
 | Pieza | Qué hace |
@@ -15,22 +15,23 @@ Las pruebas corren dentro de Business Central, en un contenedor de GitHub Action
 | Núcleo del asistente | Bandeja KOSMOS AI (Confirmar, Corregir, Rechazar, confirmar en bloque), autonomía ganada por proceso, muestreo con reversión, candado contable sin IA, bitácora SHA-256 |
 | Estados de cuenta | Lee el PDF de cualquier banco, valida saldos, concilia y manda las dudas a la bandeja; las comisiones pasan por el candado |
 | Depósitos y cargos sin capturar, y diferencias | Lo que el banco tiene y Business Central no: identifica al cliente o proveedor por su factura abierta y propone el cobro o el pago; si BC lo tiene con una diferencia pequeña, propone el ajuste y concilia los dos movimientos juntos. Sólo llega al diario (nunca registra); si no sabe de quién es, pregunta en la bandeja y aprende de la respuesta. **Con esto queda completa la parte de bancos.** |
+| Cobranza y complementos de pago | Cada cobro de facturas a crédito (PPD) sin complemento timbrado llega a la bandeja con la fecha límite del SAT (día 5 del mes siguiente) y una persona lo timbra desde la tarea; se cierra solo al timbrarse. Facturas vencidas (y, a clientes que pagan tarde, antes del vencimiento) reciben un recordatorio redactado que se manda por correo con XML y PDF. Revisión diaria en la cola de proyectos |
+| Complementos de proveedores | Cada pago a facturas PPD espera el complemento del proveedor: el asistente lo pide por correo, se registra subiendo el XML (se encuentra por RFC e importe) y, si la empresa lo activa, Business Central detiene el siguiente pago a ese proveedor (apagado de fábrica) |
+| Cuentas por pagar sin captura y buzón único | Todo lo que llega a facturas@ (o se sube a mano, o por API) entra al Buzón único: cada factura de proveedor se empata con lo recibido y no facturado (primero la recepción u orden que menciona el XML, luego el importe) y, al confirmarla, queda la factura de compra lista con sus líneas, folio y UUID (nunca se registra). Si no cuadra, la bandeja trae el correo de la diferencia para el proveedor. Notas de crédito igual; complementos van a su módulo; nómina, documentos propios, de otra empresa y duplicados se archivan; un PDF sin XML se señala |
 | Aprobaciones | Business Central, correo, WhatsApp, Telegram, Slack, Google Chat, Teams y portal; enlace de un solo uso |
 | IA | Suscripción: Claude administrado por KOSMOS. Licencia empresarial: Claude, OpenAI, Azure OpenAI, Gemini, Grok, Mistral, DeepSeek (no recomendado), IA local u otra compatible |
-| Kosmo (asistente en BC) | Temas, respuestas con datos reales, preguntas a la IA con cifras agregadas y 18 temas «Próximamente» |
+| Kosmo (asistente en BC) | Temas, respuestas con datos reales, preguntas a la IA con cifras agregadas y 14 temas «Próximamente» |
 | Términos y licencias | Aceptación obligatoria por versión; corte por falta de pago, total o por módulo |
 | API de movimientos esperados | Recibe pagos de KOSMOS Gastos, Nómina e Impuestos para reconocerlos en el estado de cuenta |
 
 ## Falta programar (en orden)
 
-1. **Cobranza y complementos de pago** (clientes y proveedores).
-2. **Cuentas por pagar sin captura y buzón único** (facturas@).
-3. **Auditoría de CFDI con descarga masiva del SAT** (e.Firma): cruce contra Business Central, 69-B y complementos
+1. **Auditoría de CFDI con descarga masiva del SAT** (e.Firma): cruce contra Business Central, 69-B y complementos
    faltantes. **La descarga masiva todavía no existe.**
-4. **Gastos y reembolsos** (módulo 6): hojas con varios tickets, reutilizando la lectura y la autofactura de
+2. **Gastos y reembolsos** (módulo 6): hojas con varios tickets, reutilizando la lectura y la autofactura de
    KOSMOS Gastos-Reembolso.
-5. **Conector con KOSMOS Impuestos** y **reglas en español**.
-6. Después: flujo de efectivo, antifraude, cierre mensual, pedidos por correo o WhatsApp, Asistente de Dirección
+3. **Conector con KOSMOS Impuestos** y **reglas en español**.
+4. Después: flujo de efectivo, antifraude, cierre mensual, pedidos por correo o WhatsApp, Asistente de Dirección
    Financiera (MCP), compras, alta de proveedores y Administración.
 
 ## Diagramas

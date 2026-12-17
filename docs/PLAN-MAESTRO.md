@@ -39,7 +39,7 @@ Del diseño de los agentes de Business Central tomamos lo que funciona. Todo lo 
 | Tareas con línea de tiempo | Sí | `KFA Agent Task` y `KFA Agent Task Step` (como la guía de una paquetería) |
 | «Necesita tu atención» y confirmar | Sí | Bandeja KOSMOS AI: Confirmar, Corregir, Rechazar, Dar instrucción |
 | Instrucciones en lenguaje natural | Sí | «Dar instrucción» y reglas en español |
-| Filtro de relevancia de correos y adjuntos | Sí | Buzón único (siguiente fase): sólo procesa lo que es de su módulo |
+| Filtro de relevancia de correos y adjuntos | Sí | Buzón único: sólo procesa lo que es de su módulo y archiva el resto con el motivo |
 | No registra: deja documentos sin registrar | Sí (CxP) | Igual, y además el **candado contable** |
 | Proveedor nuevo bloqueado hasta revisión | Sí | Igual en «Alta de proveedores» |
 | **Autonomía ganada y medida** | No | Racha de aciertos por proceso; se pierde con un error |
@@ -109,12 +109,12 @@ Está en `KFA Posting Guard`. Se ejecuta antes de crear cualquier diario y es de
 | 0 | Términos y condiciones obligatorios | Cada persona los acepta por versión; sin aceptarlos no se continúa; evidencia en BC y en el servicio | Hecho |
 | 1 | Bancos | Lee PDF de todas las cuentas; detecta depósitos sin capturar; propone qué hacer con las diferencias; hace asientos; concilia | Hecho (lectura, conciliación conectada a la bandeja, depósitos y cargos sin capturar, diferencias con ajuste, autonomía, muestreo y candado) |
 | 2 | Auditoría de CFDI contra Business Central | Descarga masiva con e.Firma; cruce de ingresos, egresos, pagos y nómina; IVA, IEPS y retenciones; duplicados; 69-B; complementos faltantes | Siguiente |
-| 3 | Cuentas por pagar sin captura | Lee XML y PDF del correo; empata OC y recepción; deja la factura lista; redacta el correo de diferencias | Siguiente |
-| 4 | Cobranza y complementos de pago | Predice atrasos; envía recordatorios con PDF, XML y estado de cuenta; lee comprobantes; prepara el cobro; timbra el complemento | Siguiente |
-| 5 | Complementos de proveedores | Exige el complemento del proveedor y bloquea su siguiente pago | Siguiente |
+| 3 | Cuentas por pagar sin captura | Lee XML y PDF del correo; empata OC y recepción; deja la factura lista; redacta el correo de diferencias | Hecho (empata por la recepción u orden que menciona el XML o por importe con tolerancia; factura o nota de crédito de compra lista con líneas, folio y UUID; correo de diferencias; aprende del proveedor y la recepción con «Dar instrucción»). Pendiente: leer el PDF sin XML con IA |
+| 4 | Cobranza y complementos de pago | Predice atrasos; envía recordatorios con PDF, XML y estado de cuenta; lee comprobantes; prepara el cobro; timbra el complemento | Hecho (complementos con fecha límite del SAT y timbrado desde la tarea; recordatorios de vencidas y preventivos por cliente tardado, con XML y PDF). Pendiente: leer comprobantes de pago del cliente y estado de cuenta adjunto |
+| 5 | Complementos de proveedores | Exige el complemento del proveedor y bloquea su siguiente pago | Hecho (lo pide por correo, registro del XML tipo P por RFC e importe, candado de pagos configurable, apagado de fábrica) |
 | 6 | Gastos y reembolsos | Separa hojas con varios tickets; lee; factura; arma la hoja del empleado; aplica presupuesto y topes; hace el asiento; paga con la quincena | Siguiente (reusa la lógica de lectura y autofactura) |
 | 7 | KOSMOS Impuestos (Hoja de Ayuda) | Envía pólizas y CFDI; prepara ISR, IVA, DIOT, contabilidad electrónica, NIF y 69-B | Siguiente (conector) |
-| 8 | Buzón único | facturas@ clasifica todo y lo manda a su módulo, con filtro de relevancia | Siguiente |
+| 8 | Buzón único | facturas@ clasifica todo y lo manda a su módulo, con filtro de relevancia | Hecho (entrada por API para el lector de correo, subida a mano; clasifica facturas, notas de crédito, complementos, nómina, propios, de otra empresa, duplicados y PDF con o sin XML). Pendiente: conectar el lector de facturas@ del servicio KOSMOS |
 | 9 | Reglas en español | El contador escribe y la IA compila la regla | Siguiente |
 | 10 | Flujo de efectivo a 13 semanas y propuesta de pagos | Cobros probables, pagos, nómina e impuestos; layout bancario | Después |
 | 11 | Antifraude | Cambio de CLABE por correo, pagos duplicados, proveedor fantasma, compras partidas, prueba de Benford | Después |
@@ -216,8 +216,14 @@ Está en `KFA Posting Guard`. Se ejecuta antes de crear cualquier diario y es de
    autonomía (procesos Cobranza y Cuentas por pagar). Pruebas en `KFA Unrecorded Tests`.
 2. **Auditoría de CFDI y descarga masiva.** La e.Firma va cifrada en la extensión y cada solicitud se autoriza con el
    servicio Go.
-3. **Cobranza y complementos de pago**, de clientes y de proveedores.
-4. **Cuentas por pagar sin captura y buzón único.**
+3. ~~Cobranza y complementos de pago.~~ **Hecho** (dic 2026): `KFA Collections Mgt` revisa una vez al día los cobros
+   de facturas PPD sin complemento (fecha límite del SAT; una persona timbra desde la tarea), prepara recordatorios de
+   cobranza con XML y PDF y lleva la tabla de complementos de proveedores con su candado de pagos opcional. Pruebas en
+   `KFA Collections Tests`.
+4. ~~Cuentas por pagar sin captura y buzón único.~~ **Hecho** (dic 2026): `KFA Payables Mgt` recibe cada archivo en
+   el Buzón único (página, API `mailboxItems` o subida a mano), lo clasifica y empata las facturas de proveedores con
+   lo recibido y no facturado; al confirmar deja la factura o nota de crédito de compra lista (nunca registra). Pruebas
+   en `KFA Payables Tests`.
 5. **Gastos y reembolsos con lectura de hojas con varios tickets.**
 6. **Conector a KOSMOS Impuestos.**
 

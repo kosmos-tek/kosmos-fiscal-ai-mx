@@ -12,8 +12,6 @@ flowchart TB
   end
   subgraph S["Siguiente"]
     direction TB
-    S3["Cobranza y<br/>complementos de pago"]
-    S4["Cuentas por pagar sin captura<br/>y buzón único"]
     S2["Auditoría de CFDI<br/>y descarga masiva SAT"]
     S7["Gastos y reembolsos<br/>reusa la lectura y autofactura<br/>de KOSMOS Gastos"]
     S5["Conector KOSMOS Impuestos"]
@@ -29,13 +27,15 @@ flowchart TB
     N5["Kosmo: temas y Próximamente"]
     N6["API de movimientos esperados<br/>(Gastos, Nómina, Impuestos)"]
     N7["Depósitos y cargos sin capturar<br/>y diferencias"]
+    N8["Cobranza y<br/>complementos de pago"]
+    N9["Cuentas por pagar sin captura<br/>y buzón único"]
   end
-  N0 ~~~ N1 ~~~ N2 ~~~ N3 ~~~ N4 ~~~ N7 ~~~ N5 ~~~ N6
-  S3 ~~~ S4 ~~~ S2 ~~~ S7 ~~~ S5 ~~~ S6
+  N0 ~~~ N1 ~~~ N2 ~~~ N3 ~~~ N4 ~~~ N7 ~~~ N8 ~~~ N9 ~~~ N5 ~~~ N6
+  S2 ~~~ S7 ~~~ S5 ~~~ S6
   D1 ~~~ D2 ~~~ D3 ~~~ D4 ~~~ D5 ~~~ D6
   classDef ok stroke:#34d399,color:#d1fae5;
   classDef sig stroke:#f5b942,color:#ffe9b8;
   classDef des stroke:#66719b,color:#9aa5cc;
-  class N0,N1,N2,N3,N4,N7,N5,N6 ok;
-  class S2,S3,S4,S7,S5,S6 sig;
+  class N0,N1,N2,N3,N4,N7,N8,N9,N5,N6 ok;
+  class S2,S7,S5,S6 sig;
   class D1,D2,D3,D4,D5,D6 des;
