@@ -1,0 +1,25 @@
+%% titulo: Interacción · Kosmo, el asistente dentro de Business Central
+%% sub: Primero temas y datos reales sin IA; la IA sólo recibe cifras agregadas
+sequenceDiagram
+  autonumber
+  actor U as Usuario
+  participant K as Kosmo (KOSMOS Business Assistant)
+  participant BR as Puente de Fiscal AI MX
+  participant GO as Servicio KOSMOS
+  participant IA as IA
+  U->>K: Pregunta en español
+  K->>K: Busca entre los temas (sin IA)
+  alt Pregunta de datos («¿cuántas tareas tengo?»)
+    K->>BR: Pide los datos reales
+    BR-->>K: Conteos, sólo si el usuario puede leer esas tablas
+  else Módulo que todavía no existe
+    K-->>U: «Próximamente», sin abrir ninguna página
+  else No hay tema que responda
+    K->>BR: Cifras agregadas, nunca nombres, RFC ni cuentas
+    BR->>GO: POST /v1/asistente/preguntar (licencia)
+    GO->>IA: Pregunta con contexto
+    IA-->>GO: Respuesta
+    GO->>GO: El medidor registra los tokens
+    GO-->>K: Respuesta
+  end
+  K-->>U: Respuesta con enlaces a las páginas

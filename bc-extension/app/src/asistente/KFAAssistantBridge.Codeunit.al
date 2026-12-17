@@ -13,7 +13,7 @@ codeunit 50527 "KFA Assistant Bridge"
     SingleInstance = false;
 
     var
-        KnowledgeVersionTok: Label '+KFA-3', Locked = true;
+        KnowledgeVersionTok: Label '+KFA-4', Locked = true;
         SoonTxt: Label 'Está en el plan de KOSMOS Fiscal AI MX y todavía no está disponible; no tiene fecha comprometida. Cuando llegue, este tema te llevará a su pantalla.';
         EnterpriseTok: Label 'EMPRESARIAL', Locked = true;
         TermsActionTok: Label 'KFA-TERMS', Locked = true;
@@ -117,11 +117,16 @@ codeunit 50527 "KFA Assistant Bridge"
             'Cada lectura, propuesta, decisión y cambio queda en una bitácora de sólo inserción encadenada con hash: si alguien altera un renglón, la cadena lo delata.',
             'Abre Bitácora de KOSMOS Fiscal AI|Filtra por fecha, usuario o documento',
             Page::"KFA Audit Log", 0, '', '', 'KFA-SENSITIVE');
-        Knowledge.AddTopic('KFA-EXPECTED', Cat::Explain, 'Movimientos esperados de nómina y gastos',
-            'movimientos esperados,nomina,dispersion,reembolsos,kosmos gastos,pagos esperados,expected movements,payroll',
-            'Otras apps de KOSMOS (nómina, gastos) avisan qué pagos van a salir del banco. Así la conciliación los reconoce aunque todavía no estén registrados en contabilidad.',
+        Knowledge.AddTopic('KFA-EXPECTED', Cat::Explain, 'Movimientos esperados de otros productos KOSMOS',
+            'movimientos esperados,nomina,dispersion,pagos esperados,expected movements,payroll',
+            'Otros productos de KOSMOS TEK (KOSMOS Gastos, KOSMOS Nómina, KOSMOS Impuestos) avisan qué pagos van a salir del banco. Así la conciliación los reconoce aunque todavía no estén registrados en contabilidad.',
             'Abre Movimientos esperados|Revisa los que siguen abiertos|Concílialos al llegar el estado de cuenta',
             Page::"KFA Expected Movements", 0, '', '', 'KFA-IMPORT,KFA-REVIEW');
+        Knowledge.AddTopic('KFA-EXPENSES-PRODUCT', Cat::Explain, 'Gastos y reembolsos: producto KOSMOS Gastos',
+            'hacer un reembolso,pedir un reembolso,comprobar gastos,comprobacion de gastos,gastos de viaje,viaticos,tickets,hoja de gastos,kosmos gastos,expense report',
+            'Los gastos y reembolsos de empleados no son parte de KOSMOS Fiscal AI MX: los atiende KOSMOS Gastos, un producto aparte de KOSMOS TEK. Si tu empresa lo usa, sus reembolsos llegan aquí como movimientos esperados para conciliarlos.',
+            'Abre Movimientos esperados|Busca los que vienen de KOSMOS Gastos',
+            Page::"KFA Expected Movements", 0, '', '', 'KFA-EXPECTED');
         RegisterComingSoon();
     end;
 
@@ -141,9 +146,6 @@ codeunit 50527 "KFA Assistant Bridge"
         Soon('KFA-SOON-VENDOR-REP', 'Complementos de pago de proveedores',
             'complemento del proveedor,complementos de proveedores,proveedor no manda complemento,bloquear pago al proveedor',
             'Planeado: pedir al proveedor el complemento de pago que falta y detener su siguiente pago hasta que lo mande.');
-        Soon('KFA-SOON-EXPENSES', 'Gastos y reembolsos de empleados',
-            'hacer un reembolso,pedir un reembolso,comprobar gastos,comprobacion de gastos,gastos de viaje,viaticos,tickets,hoja de gastos,expense report',
-            'Planeado: separar hojas con varios tickets, leerlos, facturarlos, armar la hoja del empleado con presupuesto y topes, hacer el asiento y pagar con la quincena.');
         Soon('KFA-SOON-TAX', 'KOSMOS Impuestos: hoja de ayuda',
             'impuestos,isr,diot,declaracion mensual,contabilidad electronica,hoja de ayuda,pago provisional,taxes',
             'Planeado: enviar pólizas y CFDI a KOSMOS Impuestos para preparar ISR, IVA, DIOT y contabilidad electrónica.');

@@ -120,7 +120,7 @@ codeunit 50601 "KFA Autonomy Tests"
 
     local procedure PrepareProcess(var Autonomy: Record "KFA Autonomy"; RequiredStreak: Integer; AutoGraduation: Boolean)
     begin
-        AutonomyMgt.GetOrCreate(Enum::"KFA Agent Process"::Expenses, Autonomy);
+        AutonomyMgt.GetOrCreate(Enum::"KFA Agent Process"::Purchasing, Autonomy);
         Autonomy."Required Streak" := RequiredStreak;
         Autonomy."Allow Auto Graduation" := AutoGraduation;
         Autonomy."Max Auto Amount" := 0;

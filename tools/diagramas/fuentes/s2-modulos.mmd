@@ -1,0 +1,40 @@
+%% titulo: Módulos y estado
+%% sub: Verde = hecho y probado en Business Central · ámbar = siguiente · gris = después
+flowchart TB
+  subgraph D["Después"]
+    direction TB
+    D1["Flujo de efectivo 13 semanas"]
+    D2["Antifraude"]
+    D3["Cierre mensual"]
+    D4["Pedidos desde correo / WhatsApp"]
+    D5["Asistente de Dirección Financiera (MCP)"]
+    D6["Compras, alta de proveedores,<br/>simulador SAT, Administración"]
+  end
+  subgraph S["Siguiente"]
+    direction TB
+    S1["Depósitos sin capturar<br/>y diferencias"]
+    S2["Auditoría de CFDI<br/>y descarga masiva SAT"]
+    S3["Cobranza y<br/>complementos de pago"]
+    S4["Cuentas por pagar sin captura<br/>y buzón único"]
+    S5["Conector KOSMOS Impuestos"]
+    S6["Reglas en español"]
+  end
+  subgraph H["Hecho"]
+    direction TB
+    N0["Núcleo: tareas, candado,<br/>autonomía, muestreo, bitácora"]
+    N1["Aprobaciones multicanal"]
+    N2["Multi-IA"]
+    N3["Términos obligatorios"]
+    N4["Estados de cuenta: lectura PDF<br/>y conciliación con bandeja"]
+    N5["Kosmo: temas y Próximamente"]
+    N6["API de movimientos esperados<br/>(Gastos, Nómina, Impuestos)"]
+  end
+  N0 ~~~ N1 ~~~ N2 ~~~ N3 ~~~ N4 ~~~ N5 ~~~ N6
+  S1 ~~~ S2 ~~~ S3 ~~~ S4 ~~~ S5 ~~~ S6
+  D1 ~~~ D2 ~~~ D3 ~~~ D4 ~~~ D5 ~~~ D6
+  classDef ok stroke:#34d399,color:#d1fae5;
+  classDef sig stroke:#f5b942,color:#ffe9b8;
+  classDef des stroke:#66719b,color:#9aa5cc;
+  class N0,N1,N2,N3,N4,N5,N6 ok;
+  class S1,S2,S3,S4,S5,S6 sig;
+  class D1,D2,D3,D4,D5,D6 des;

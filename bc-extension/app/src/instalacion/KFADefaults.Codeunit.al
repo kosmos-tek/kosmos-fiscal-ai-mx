@@ -35,7 +35,7 @@ codeunit 50502 "KFA Defaults"
         BankGuardLbl: Label 'Cuenta de banco: se mueve con movimientos bancarios';
         ReceivablesGuardLbl: Label 'Clientes: se mueve con facturas y cobros';
         PayablesGuardLbl: Label 'Proveedores: se mueve con facturas y pagos';
-        EmployeeGuardLbl: Label 'Empleados: se mueve con gastos y reembolsos';
+        EmployeeGuardLbl: Label 'Empleados: se mueve con nómina y reembolsos';
         VatGuardLbl: Label 'IVA: lo calcula la configuración de IVA, no la IA';
         JobDescriptionLbl: Label 'KOSMOS Fiscal AI: aplicar aprobaciones de correo, WhatsApp y otros canales';
         AdminRoleTok: Label 'KFA ADMIN', Locked = true;
@@ -276,7 +276,6 @@ codeunit 50502 "KFA Defaults"
         AddAutonomy(Process::Payables, 200, 20000, 10, true);
         AddAutonomy(Process::Collections, 100, 0, 5, true);
         AddAutonomy(Process::"Payment Complement", 200, 50000, 5, true);
-        AddAutonomy(Process::Expenses, 200, 5000, 10, true);
         AddAutonomy(Process::Purchasing, 200, 0, 10, false);
         AddAutonomy(Process::"Month Close", 200, 0, 20, false);
         AddAutonomy(Process::"Vendor Onboarding", 200, 0, 20, false);

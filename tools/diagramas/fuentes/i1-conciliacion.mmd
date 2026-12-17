@@ -1,0 +1,27 @@
+%% titulo: Interacción · conciliación bancaria con la Bandeja KOSMOS AI
+%% sub: La IA propone, el código verifica, una persona decide lo que el asistente todavía no se ha ganado
+sequenceDiagram
+  autonumber
+  actor T as Tesorería
+  participant BC as Fiscal AI MX (BC)
+  participant GO as Servicio KOSMOS
+  participant IA as IA
+  participant B as Bandeja KOSMOS AI
+  actor C as Contador
+  T->>BC: Sube el PDF del estado de cuenta
+  BC->>GO: POST /v1/estados-cuenta/leer (licencia)
+  GO->>IA: Extraer renglones
+  IA-->>GO: Renglones y confianza
+  GO-->>BC: Renglones (el servicio no los guarda)
+  BC->>BC: Valida saldos y empareja con movimientos y esperados
+  alt Autonomía ganada, sin dudas y dentro del tope
+    BC->>BC: Aplica sola y deja evidencia
+    BC->>B: Tarea «Hecha por el asistente» (entra al muestreo)
+  else Aprendiendo, varias opciones o sugerencia de IA
+    BC->>B: Tarea «Necesita tu atención»
+    C->>B: Confirmar, Corregir o Rechazar
+    B->>BC: Ejecuta la decisión y suma o resta a la racha
+  end
+  BC->>BC: Candado contable antes de crear el diario de comisiones
+  C->>B: Muestra con error
+  B->>BC: Revierte la conciliación y quita la autonomía

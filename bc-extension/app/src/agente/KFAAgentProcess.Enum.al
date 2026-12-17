@@ -9,7 +9,6 @@ enum 50507 "KFA Agent Process"
     value(2; Payables) { Caption = 'Cuentas por pagar sin captura'; }
     value(3; Collections) { Caption = 'Cobranza'; }
     value(4; "Payment Complement") { Caption = 'Complementos de pago'; }
-    value(5; Expenses) { Caption = 'Gastos y reembolsos'; }
     value(6; Purchasing) { Caption = 'Compras e inventario'; }
     value(7; "Month Close") { Caption = 'Cierre mensual'; }
     value(8; "Vendor Onboarding") { Caption = 'Alta de proveedores'; }

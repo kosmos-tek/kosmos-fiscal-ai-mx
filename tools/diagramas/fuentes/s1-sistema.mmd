@@ -1,0 +1,38 @@
+%% titulo: Diagrama del sistema
+%% sub: Qué vive en Business Central, qué vive en el servicio KOSMOS y con qué se conecta
+flowchart TB
+  OTROS["Otros productos KOSMOS, aparte<br/>KOSMOS Gastos · KOSMOS Nómina · KOSMOS Impuestos<br/>sólo publican movimientos esperados por API"]
+  subgraph BC["Business Central del cliente · BC 21+ · en línea u on-premises"]
+    direction LR
+    KOSMO["Kosmo<br/>KOSMOS Business Assistant"]
+    EXT["KOSMOS Fiscal AI MX<br/>extensión AL"]
+    BAND["Bandeja KOSMOS AI<br/>tareas · autonomía · muestreo"]
+    CAND["Candado contable<br/>sin IA"]
+    BIT["Bitácora SHA-256"]
+    COLA["Cola de proyectos<br/>cada 5 min"]
+    KOSMO --> EXT --> BAND --> CAND
+    EXT --> BIT
+    COLA --> EXT
+  end
+  subgraph GO["Servicio KOSMOS en Go"]
+    direction LR
+    NOGUARDA["No guarda documentos"]
+    LIC["Licencias y corte"]
+    IAS["IA administrada"]
+    APR["Relevo de aprobaciones"]
+    TER["Términos"]
+    MED["Medidor de uso"]
+  end
+  IA["IA · Suscripción: Claude administrado por KOSMOS<br/>Licencia empresarial: Claude, OpenAI, Azure OpenAI, Gemini, Grok, Mistral, DeepSeek, local u otra"]
+  CAN["Canales: correo · WhatsApp · Telegram · Slack · Google Chat · Teams · portal"]
+  SAT["SAT · descarga masiva de CFDI · siguiente fase"]
+  OTROS -- "API v1.0 · permiso KFA INTEGRATION" --> EXT
+  EXT -- "HTTPS + licencia" --> GO
+  IAS --> IA
+  APR --> CAN
+  EXT -. "Licencia empresarial: directo" .-> IA
+  EXT -.-> SAT
+  classDef pend stroke:#f5b942,stroke-dasharray:6 4,color:#ffe9b8;
+  classDef otro stroke:#a78bfa,color:#ddd6fe;
+  class SAT pend;
+  class OTROS otro;

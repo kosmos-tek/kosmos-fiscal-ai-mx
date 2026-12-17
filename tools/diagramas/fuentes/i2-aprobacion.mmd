@@ -1,0 +1,20 @@
+%% titulo: Interacción · aprobación fuera de Business Central
+%% sub: Funciona on-premises: Business Central jala las decisiones, nadie entra a él desde internet
+sequenceDiagram
+  autonumber
+  participant BC as Fiscal AI MX (BC)
+  participant GO as Servicio KOSMOS
+  participant CH as Canal del aprobador
+  actor A as Aprobador
+  BC->>GO: POST /v1/aprobaciones (monto, nivel, aprobador)
+  GO->>CH: Enlace personal, de un solo uso, vence en 72 h
+  CH->>A: Correo, WhatsApp, Telegram, Slack, Google Chat o Teams
+  A->>GO: GET /a/{token} (abrir no decide nada)
+  A->>GO: POST /a/{token} · botón Aprobar o Rechazar
+  GO->>GO: Guarda la decisión y sólo el hash del token
+  loop Cada 5 minutos (cola de proyectos)
+    BC->>GO: GET /v1/aprobaciones/decisiones
+  end
+  BC->>BC: Vuelve a validar: segregación, tope y que nada cambió
+  BC->>GO: POST /v1/aprobaciones/confirmar
+  Note over BC,GO: Cambios de cuenta bancaria y montos arriba del tope nunca se aprueban fuera

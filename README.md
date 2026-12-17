@@ -10,6 +10,11 @@ Central, correo, WhatsApp, Telegram, Slack, Google Chat, Teams o el portal.
 
 *Parte de KOSMOS TEK Software Grupo.*
 
+> **Producto aparte de KOSMOS Gastos.** Los gastos y reembolsos de empleados viven en KOSMOS Gastos; aquí sólo llegan
+> sus pagos por API para conciliarlos, igual que los de KOSMOS Nómina y KOSMOS Impuestos.
+>
+> Estado en breve: [`docs/ESTADO.md`](docs/ESTADO.md) · Diagramas de sistema e interacción: [`docs/diagramas/`](docs/diagramas/)
+
 ## Qué incluye
 
 | Carpeta | Contenido |
@@ -18,7 +23,7 @@ Central, correo, WhatsApp, Telegram, Slack, Google Chat, Teams o el portal.
 | `servicio/` | Servicio KOSMOS Fiscal AI en Go: IA administrada, licencias y relevo de aprobaciones multicanal |
 | `brand/` | Logos oficiales KOSMOS TEK SOFTWARE y del producto |
 | `docs/` | Documentación en PDF (`docs/KOSMOS-Fiscal-AI-MX-Documentacion.pdf`, fuente en `docs/fuente/`) y blog para kosmostek.com |
-| `tools/` | Compilación AL, generación de recursos y de logos |
+| `tools/` | Compilación AL, generación de recursos, logos, maquetas, diagramas y el Word |
 
 ## Arranque rápido (Business Central)
 
